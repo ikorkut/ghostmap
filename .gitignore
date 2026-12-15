@@ -5,3 +5,4 @@ __pycache__/
 evidence/raw/
 research/js/
 .env
+*.egg-info/
