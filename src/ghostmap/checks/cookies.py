@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from email.utils import parsedate_to_datetime
 
-from ghostmap.checks.base import Fact, Response
+from ghostmap.checks.base import Fact, Response, relevant
 
 CHECK_IDS = ("cookies.httponly", "cookies.secure", "cookies.samesite", "cookies.domain")
 NOTHING_TO_CHECK = "no cookie was set; requests are sent without a session, so session cookies cannot be seen"
@@ -25,7 +25,7 @@ def parse_cookie(value: str) -> tuple[str, dict[str, str]]:
 
 
 def check(responses: list[Response]) -> Iterator[tuple[Response, Fact]]:
-    for response in responses:
+    for response in relevant(responses):
         for value in response.values("set-cookie"):
             name, attributes = parse_cookie(value)
             if _is_deleted(attributes):

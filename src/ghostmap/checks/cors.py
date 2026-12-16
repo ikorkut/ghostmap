@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 
-from ghostmap.checks.base import Fact, Response
+from ghostmap.checks.base import Fact, Response, relevant
 
 CHECK_IDS = ("cors.allow_origin",)
 NOTHING_TO_CHECK = "no response was received"
@@ -17,7 +17,7 @@ REJECTED_CONTEXT = "browsers reject the combination of * and credentials for req
 
 
 def check(responses: list[Response]) -> Iterator[tuple[Response, Fact]]:
-    for response in responses:
+    for response in relevant(responses):
         yield response, _allow_origin(response)
 
 

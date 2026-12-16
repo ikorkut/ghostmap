@@ -5,9 +5,12 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
+from typing import Any, Literal
 
 from ghostmap.fingerprint import media_type
-from ghostmap.models import CheckOutcome, CheckResult
+from ghostmap.models import MATCHING_LEVELS, CheckOutcome, CheckResult
+
+Role = Literal["page", "canary", "source_map"]
 
 
 @dataclass(frozen=True)
@@ -20,6 +23,10 @@ class Response:
     headers: list[tuple[str, str]]
     is_default: bool = False  # matches the server's answer to unknown paths (D7)
     body: bytes | None = field(default=None, repr=False)
+    role: Role = "page"
+    json_fields: dict[str, bool | None] | None = None  # field name -> empty; None if it was not recorded
+    fields_complete: bool = True
+    note: str | None = None  # a limitation of this response, shown in every result that uses it
 
     def values(self, name: str) -> list[str]:
         return [value for key, value in self.headers if key.lower() == name]
@@ -31,6 +38,42 @@ class Response:
     @property
     def is_redirect(self) -> bool:
         return self.status_code in (301, 302, 303, 307, 308)
+
+
+def relevant(responses: list[Response]) -> list[Response]:
+    """Without canaries and without paths that only return the server's default response (D7, D22)."""
+    return [response for response in responses if response.role != "canary" and not response.is_default]
+
+
+def attempt_response(evidence_id: str, payload: dict[str, Any], body: bytes | None = None) -> Response | None:
+    """The response of a stored ``attempt`` record; None if the request failed."""
+    if payload["status_code"] is None:
+        return None
+    role: Role = "page"
+    if payload["role"] == "source_map":
+        role = "source_map"
+    elif payload["role"].endswith("_canary"):
+        role = "canary"
+    shape = (payload["fingerprint"] or {}).get("json_shape")
+    fields: dict[str, bool | None] | None = None
+    if shape is not None:
+        fields = {}
+        for item in shape["fields"]:
+            if isinstance(item, str):  # older evidence has only the names
+                fields[item] = None
+            else:
+                fields[item["name"]] = item["empty"]
+    return Response(
+        request_target=payload["request_target"],
+        evidence_id=evidence_id,
+        status_code=payload["status_code"],
+        headers=[(name, value) for name, value in payload["headers"]],
+        is_default=(payload["baseline"] or {}).get("level") in MATCHING_LEVELS,
+        body=body,
+        role=role,
+        json_fields=fields,
+        fields_complete=shape is None or not shape["fields_truncated"],
+    )
 
 
 @dataclass(frozen=True)
@@ -59,12 +102,16 @@ def group(check_ids: tuple[str, ...], facts: Iterable[tuple[Response, Fact]], no
                     check_id=check_id,
                     outcome=fact.outcome,
                     summary=fact.summary,
-                    context=list(fact.context),
+                    context=[*fact.context, *_notes(responses)],
                     affected=list(dict.fromkeys(response.request_target for response in responses)),
                     evidence_ids=list(dict.fromkeys(response.evidence_id for response in responses)),
                 )
             )
     return results
+
+
+def _notes(responses: list[Response]) -> list[str]:
+    return list(dict.fromkeys(f"{r.request_target}: {r.note}" for r in responses if r.note))
 
 
 class _MetaParser(HTMLParser):

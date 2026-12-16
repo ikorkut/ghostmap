@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 
-from ghostmap.checks.base import Fact, Response, meta_contents
+from ghostmap.checks.base import Fact, Response, meta_contents, relevant
 from ghostmap.checks.csp import enforced_policies, is_broad
 
 CHECK_IDS = (
@@ -24,7 +24,7 @@ _GOOD_REFERRER = frozenset(
 
 
 def check(responses: list[Response]) -> Iterator[tuple[Response, Fact]]:
-    for response in responses:
+    for response in relevant(responses):
         if not response.is_redirect:  # browsers do not show the content of a redirect
             yield response, _nosniff(response)
             if response.is_html:

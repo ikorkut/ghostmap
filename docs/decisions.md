@@ -608,9 +608,15 @@ installation could get other versions of indirect packages, and results or tests
 - **CORS:** GhostMap sends no `Origin` header, so reflection of the origin is not tested. This is reported as a
   limitation. For `*` without credentials the result carries the context "Access-Control-Allow-Origin: * without
   credentials – browsers do not send cookies to such endpoints cross-origin".
-- **Sensitive JSON fields** (one list in one place): password, passwordHash, hash, salt, totpSecret, secret, token,
-  deluxeToken, jwt, session, apiKey, privateKey, mnemonic, seed, cardNum, cvv, email, lastLoginIp. The last part of
-  the field name is compared, ignoring case (`User.password` → `password`).
+- **Sensitive JSON fields** (one list in one place): password, password hash, hash, salt, secret, totp secret, token,
+  deluxe token, jwt, session, api key, private key, mnemonic, seed, card num, cvv, email, login ip, security answer.
+  The last part of the field name (`User.password` → `password`) is split into words at camelCase and snake_case
+  (`geoStalkingMetaSecurityAnswer` → geo, stalking, meta, security, answer). The last word or the last two words are
+  compared with the list, ignoring case. The end of a name says what the field is: `resetPasswordToken` is a token,
+  `passwordPolicy` is a policy. Very general words such as "key" are not on the list.
+- **Public exception:** `privacyContactEmail` is not sensitive. It is the contact address for privacy questions, which
+  an application publishes on purpose, and not personal data of a user. The exception is only for this full name:
+  `contactEmail` alone can belong to a customer and stays sensitive.
 - **Cache rule:** a JSON response with a sensitive field needs `Cache-Control: no-store`, or `private` together with
   `no-cache`; otherwise it is an `issue`. Other responses are not judged.
 - **Challenge answer:** a separate rule, "challenge answer disclosed with the challenge", for now only for captcha paths.
@@ -624,6 +630,14 @@ The cache rule is limited to sensitive responses so that it does not warn about 
 
 **Consequences**
 - A missing CORS header is `inconclusive`, not `pass`: some servers send it only if the request has an `Origin`.
+- **Inferred headers:** evidence from before this decision has no headers of the index page. Only when the checks are
+  run again offline, and only for a trial run, they are taken from a `/` canary whose answer was byte-identical. Every
+  result that uses them says "headers inferred from the / canary, not observed on /". A scan never infers headers,
+  and stored headers always win. For an official run, results are never inferred.
+- **Other disclosure rules:** a top-level `version` field; `Server` and `X-Powered-By`; framework name with version in
+  an error page; source map. A source map address that gives the default response is a `pass`.
+- If not all JSON fields were recorded (more than 200, or deeper than 4 levels), a missing sensitive field is
+  `inconclusive` and not `pass`.
 - Results are stored as `check` records in the evidence chain; `verify` also checks their references.
 - Masked CSP values in quotes are nonces or hashes: no CSP keyword has the form of a masked token.
 - If several policies are sent, a browser enforces all of them, so a weakness counts only if every policy that has the directive has it.

@@ -22,13 +22,13 @@ from typing import Annotated, Any
 import typer
 
 from ghostmap.checks import run_checks
-from ghostmap.checks.base import Response
+from ghostmap.checks.base import Response, attempt_response
 from ghostmap.collector import DEFAULT_BASE_URL, CollectorError, collect
 from ghostmap.evidence import EvidenceWriter, canonical_json, late_redaction_warning
 from ghostmap.evidence import verify as verify_folder
 from ghostmap.extractor import extract
 from ghostmap.http import GhostMapClient
-from ghostmap.models import MATCHING_LEVELS, ProbeAttempt, ProbeRun, RunMetadata
+from ghostmap.models import ProbeAttempt, ProbeRun, RunMetadata
 from ghostmap.probe_policy import ApprovedProbes, load_approved_probes
 from ghostmap.prober import probe
 from ghostmap.scope import ScopeGuard
@@ -197,18 +197,9 @@ def _pipeline(client: GhostMapClient, approved: ApprovedProbes, evidence: Eviden
         record = evidence.append("attempt", {"role": role, "label": label, **attempt.model_dump(mode="json")})
         if role == "probe":
             attempt_ids.setdefault(attempt.request_target, []).append(record.evidence_id)
-        if role in ("probe", "source_map") and attempt.status_code is not None:
-            is_default = attempt.baseline is not None and attempt.baseline.level in MATCHING_LEVELS
-            responses.append(
-                Response(
-                    attempt.request_target,
-                    record.evidence_id,
-                    attempt.status_code,
-                    attempt.headers,
-                    is_default,
-                    attempt.body,
-                )
-            )
+        response = attempt_response(record.evidence_id, record.payload, attempt.body)
+        if response is not None:
+            responses.append(response)
 
     result = probe(client, collection, extraction.candidates, approved, on_attempt=record_attempt)
     for observation in result.observations:

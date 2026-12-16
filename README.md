@@ -4,8 +4,8 @@ GhostMap maps the attack surface of a web application from its client-side JavaS
 paths with a small number of GET requests and stores the results as tamper-evident evidence.
 
 It is a learning project for the "Operation Phantom – Challenge 001" training challenge. The only allowed target is a
-local OWASP Juice Shop at `http://127.0.0.1:3000`. Checks for security headers, CSP, cookies and CORS
-exist; information disclosure checks, the trust engine and the report are not implemented yet.
+local OWASP Juice Shop at `http://127.0.0.1:3000`. Checks for security headers, CSP, cookies, CORS and
+information disclosure exist; the trust engine and the report are not implemented yet.
 
 ## Installation
 

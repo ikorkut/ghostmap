@@ -20,7 +20,7 @@ from ghostmap.http import HttpResult
 from ghostmap.models import BaselineMatch, Fingerprint, JsonField, JsonShape, JsonType, MatchLevel
 from ghostmap.redaction import mask_text
 
-SIMILAR_SIZE_TOLERANCE = 0.05  # D7: to be revisited after the first live run
+SIMILAR_SIZE_TOLERANCE = 0.05  # D7: not validated, no similar response occurred in the first live run
 MAX_JSON_FIELDS = 200
 MAX_JSON_DEPTH = 4
 MAX_TITLE_LENGTH = 200
@@ -112,7 +112,7 @@ def _json_shape(body: bytes) -> JsonShape | None:
     try:
         data = json.loads(body)
         fields: dict[str, tuple[set[JsonType], bool]] = {}
-        _collect_fields(data, "", 1, fields)
+        too_deep = _collect_fields(data, "", 1, fields)
     except (ValueError, RecursionError):
         return None
     names = sorted(fields)
@@ -120,7 +120,7 @@ def _json_shape(body: bytes) -> JsonShape | None:
         fields=[
             JsonField(name=name, types=sorted(fields[name][0]), empty=fields[name][1]) for name in names[:MAX_JSON_FIELDS]
         ],
-        fields_truncated=len(names) > MAX_JSON_FIELDS,
+        fields_truncated=too_deep or len(names) > MAX_JSON_FIELDS,
         record_count=_record_count(data),
     )
 
@@ -141,19 +141,30 @@ def _is_empty(value: Any) -> bool:
     return value is None or value in ("", [], {})
 
 
-def _collect_fields(value: Any, prefix: str, depth: int, fields: dict[str, tuple[set[JsonType], bool]]) -> None:
-    """Fields as paths, for example ``data[].id``. Names are masked; of a value only type and emptiness are kept."""
+def _collect_fields(value: Any, prefix: str, depth: int, fields: dict[str, tuple[set[JsonType], bool]]) -> bool:
+    """Fields as paths, for example ``data[].id``. Names are masked; of a value only type and emptiness are kept.
+
+    Returns True if fields were left out because they are too deep.
+    """
     if depth > MAX_JSON_DEPTH:
-        return
+        return _has_fields(value)
+    too_deep = False
     if isinstance(value, list):
         for item in value:
-            _collect_fields(item, prefix + "[]", depth, fields)
+            too_deep |= _collect_fields(item, prefix + "[]", depth, fields)
     elif isinstance(value, dict):
         for key, item in value.items():
             name = f"{prefix}.{mask_text(key)}" if prefix else mask_text(key)
             types, empty = fields.get(name, (set(), True))
             fields[name] = (types | {_json_type(item)}, empty and _is_empty(item))
-            _collect_fields(item, name, depth + 1, fields)
+            too_deep |= _collect_fields(item, name, depth + 1, fields)
+    return too_deep
+
+
+def _has_fields(value: Any) -> bool:
+    if isinstance(value, list):
+        return any(_has_fields(item) for item in value)
+    return isinstance(value, dict) and bool(value)
 
 
 def _record_count(data: Any) -> int | None:

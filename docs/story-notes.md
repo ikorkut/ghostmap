@@ -16,3 +16,10 @@ Material for the narrative README that will be written before the submission. Ev
 - **First checks on the trial evidence (offline, no new request):** no CSP and no `Referrer-Policy` on 9 HTML pages,
   `Access-Control-Allow-Origin: *` on all 35 judged paths. 35 paths became one result, not 35 findings. "No cookie seen"
   is reported as inconclusive and not as passed, because GhostMap only looks without a session.
+- **A wrong `pass` in our own CSP check:** with two policies on one page (one with `unsafe-inline`, one that does not
+  restrict scripts at all), the first version compared the two lists of weaknesses, found nothing in common and reported
+  `pass`. Found in review before any use; fixed and tested. A security tool's false "all clear" is worse than a false alarm.
+- **Missing data must not look like a pass:** JSON fields deeper than 4 levels were left out without a trace, so the
+  sensitive field check could have passed on data it never saw. The cut is now recorded and gives `inconclusive`.
+- **A name list that was too literal:** `geoStalkingMetaSecurityAnswer` in the application configuration was missed,
+  because only exact names counted. Instead of one more exception, names are now split into words and the end is compared.

@@ -170,6 +170,17 @@ def test_personal_data_in_names_and_titles_is_masked() -> None:
     assert html_page("<title>Hi user@example.com</title>").title == "Hi <email>"
 
 
+@pytest.mark.parametrize(
+    ("deepest", "truncated"),
+    [(1, False), ({}, False), ([1], False), ({"e": 1}, True), ([[{"e": 1}]], True)],
+)
+def test_fields_that_are_too_deep_are_reported_as_missing(deepest: object, truncated: bool) -> None:
+    shape = json_body({"a": [{"b": {"c": {"d": deepest}}}], "z": 1}).json_shape
+    assert shape is not None
+    assert names(shape) == ["a", "a[].b", "a[].b.c", "a[].b.c.d", "z"]
+    assert shape.fields_truncated is truncated
+
+
 def test_many_fields_are_cut() -> None:
     shape = json_body({f"f{i:04}": 1 for i in range(250)}).json_shape
     assert shape is not None and (len(shape.fields), shape.fields_truncated) == (200, True)

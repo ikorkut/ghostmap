@@ -557,3 +557,23 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 **Kanıt:** Her sonuç zincire `check` kaydı olarak yazılır. `verify`, bu kayıtların gösterdiği kanıtların var olduğunu da kontrol eder.
 
 **Kontroller:** 742 test geçti. 18 koruma bozma denemesinden 17'si yakalandı; kaçan biri için test sıkılaştırıldı. Yeni karar: D22.
+
+---
+
+## checks/ ikinci grup: disclosure ve çevrimdışı okuma (2026-12-16)
+
+**`checks/disclosure.py`**
+- **Hassas alanlar:** Alan adının son parçasını kelimelere ayırır ve son kelimeye ya da son iki kelimeye bakar (`resetPasswordToken` → token, hassas; `passwordPolicy` → policy, değil). `privacyContactEmail` herkese açık iletişim adresi olduğu için istisnadır. Dolu, boş veya bilinmeyen alanlar ayrı yazılır. Dolu olması gerçek bir değer olduğunu kanıtlamaz; maskeli veya örnek değer de olabilir.
+- **Önbellek kuralı:** Yalnızca hassas alanlı yanıtlarda `no-store` veya `private` + `no-cache` arar.
+- **Captcha:** Cevap soruyla birlikte geliyorsa `issue`. Yalnızca captcha yollarında.
+- **Stack trace:** En az iki "çerçeve" satırı arar, tek benzer satır yetmez. Kanaryaların hata sayfaları da incelenir. Metin hiçbir yere yazılmaz.
+- **Sürüm bilgisi:** En üst düzey `version` alanı, `Server`/`X-Powered-By` ve hata sayfasındaki framework sürümü.
+- **Source map:** Varsayılan yanıt geliyorsa `pass`.
+
+**`checks/offline.py`:** Kontrolleri saklanan kanıt üzerinde yeniden çalıştırır. Ana sayfa başlıkları eski kanıtta yoksa kanaryadan **çıkarım** yapar ve bunu sonuçta açıkça yazar. Resmi çalıştırma kanıtında çıkarım yapmaz; `scan` bu modülü hiç kullanmaz.
+
+**Derinlik düzeltmesi:** 4 düzeyden derin JSON alanları iz bırakmadan atlanıyordu. Artık kayda geçiyor ve sonuç `inconclusive` oluyor. Görmediğimiz veriye `pass` diyemeyiz.
+
+**Kontroller:** 854 test geçti. 26 koruma bozma denemesinin 25'i yakalandı, kaçan biri için test eklendi.
+
+**Sırada:** `trial-2`. Stack trace ve dolu/boş bilgisi ancak yeni taramada görülebilir.

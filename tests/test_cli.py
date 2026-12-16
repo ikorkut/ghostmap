@@ -109,6 +109,29 @@ def test_checks_use_received_responses_and_point_to_them(project: Path, server) 
     assert checks["headers.nosniff"]["affected"] == ["/", "/rest/a"]
 
 
+def test_error_pages_of_canaries_are_examined_but_not_stored(project: Path, server) -> None:
+    trace = "<li>at f (/srv/pathmarker/a.js:1:2)</li><li>at g (/srv/pathmarker/b.js:3:4)</li>"
+    server.route(host="127.0.0.1", port=3000, path__startswith="/rest/ghostmap-canary").respond(500, html=trace)
+    server.routes._routes.insert(0, server.routes._routes.pop())  # before the general 404 route
+    folder = run_scan("trial", root=project, client=make_client()).folder
+    records = records_of(folder)
+    canaries = {
+        r["evidence_id"] for r in records
+        if r["type"] == "attempt" and r["payload"]["request_target"].startswith("/rest/ghostmap-canary")
+    }
+    (found,) = [
+        r["payload"] for r in records
+        if r["type"] == "check" and r["payload"]["check_id"] == "disclosure.stack_trace" and r["payload"]["outcome"] == "issue"
+    ]
+    assert set(found["evidence_ids"]) <= canaries and len(found["evidence_ids"]) >= 2
+    assert "pathmarker" not in (folder / "evidence.jsonl").read_text()
+
+
+def test_scan_never_infers_index_headers(project: Path, server) -> None:
+    folder = run_scan("trial", root=project, client=make_client()).folder
+    assert "inferred" not in (folder / "evidence.jsonl").read_text()
+
+
 def test_no_secret_body_or_personal_data_in_any_file(project: Path, server) -> None:
     folder = run_scan("trial", root=project, client=make_client()).folder
     content = b"".join(path.read_bytes() for path in folder.iterdir()).decode()

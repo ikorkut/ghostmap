@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
-from ghostmap.checks.base import Fact, Response, meta_contents
+from ghostmap.checks.base import Fact, Response, meta_contents, relevant
 from ghostmap.redaction import MASK
 
 CHECK_IDS = ("csp.present", "csp.script_src", "csp.object_src", "csp.base_uri")
@@ -40,7 +40,7 @@ def enforced_policies(response: Response) -> list[Policy]:
 
 
 def check(responses: list[Response]) -> Iterator[tuple[Response, Fact]]:
-    for response in responses:
+    for response in relevant(responses):
         if not response.is_html or response.is_redirect:
             continue
         policies = enforced_policies(response)
