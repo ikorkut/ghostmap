@@ -96,3 +96,13 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
   - 157 synthetic tests (328 total); one always-true test and one wrong boundary test were found and fixed; seven mutation checks each made tests fail.
   - jsscan measurement on the real `main.js` (offline, not a test): 290/0 in extractor contexts; 43 of 28,294 call positions unreadable (42 length limit, 1 measurement artefact); 393/393 class bodies balanced.
 - **İdil changed/decided:** D9–D12 (step order; secret rule with URL exception; `/redirect?to=` probed once, never with own values; confidence-ordered probing later; Angular parameter names kept; i18n parametric candidate without invented file names; matcher routes as "detected but path not extractable"; `jsscan.py` and `redaction.py` as modules; CLAUDE.md architecture update; research correction as a dated note; jsscan measurement on real `main.js`).
+
+## 2026-12-16 — extractor.py step 2 (pattern A, service bases)
+
+- **Module/files:** `src/ghostmap/{extractor,jsscan,models}.py`, `tests/test_{extractor,jsscan}.py`, `docs/decisions.md` (D13), `docs/backlog.md`, `docs/aciklamalar.md`
+- **AI generated:**
+  - Spot-check table of 12 candidates with grep commands, without a verdict.
+  - Regression test for service bases, written first and seen failing on the old code; one old test that expected the wrong behaviour was corrected.
+  - Pattern A: class scopes, service bases, `this.host` and local variable resolution, `unresolved` reasons; `enclosing_braces()` in `jsscan.py`.
+  - 25 more tests (353 total); eight mutation checks each made tests fail; independent regex comparison of 59 `this.host` calls on the real `main.js` (offline) showed no differences.
+- **İdil changed/decided:** Did the manual spot check (11 correct, 1 wrong) and found that service bases were hidden as noise; decided D13 (`server_api` + `service_base`, not probed unless called, visible as `unresolved`); started the backlog.

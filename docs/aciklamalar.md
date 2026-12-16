@@ -332,3 +332,49 @@ Yedek dosyasını sil: `/home/kali/projects/ghostmap-backup-2026-12-15.bundle`
 ## Yarın
 
 Yarın: manual spot check, ardından A kalıbı.
+
+---
+
+## Manual spot check (2026-12-16)
+
+Extractor 1. adımının sonuçlarından 12 adayı İdil `main.js` ile elle karşılaştırdı.
+
+**Sonuç: 12 aday, 11 doğru, 1 yanlış sınıflandırma bulundu ve düzeltildi.**
+
+- 1–11 doğru.
+  - 4 (`/file-upload`): POST bir varsayım olduğu için güvenin medium olması doğru.
+  - 6 (`/profile`): iki kaynağın birleşip korunması doğru.
+- 12 (`/api/Products`) yanlış: gürültü değil, bir servis sınıfının kök adresi. `concat_fragment` kuralı bu adresleri gürültüye atıyordu. Bu yüzden rapordaki gürültü sayısı yanıltıcıydı ve A çözümlemesi başarısız olursa kök adres kaybolacaktı.
+- `concat_fragment` ile elenen 27 adayın 24'ü servis kök adresi, 3'ü yerel değişkendeki son ekti (`/submitKey`, `/walletExploitAddress`, `/walletNFTVerify`).
+- Eski testlerden biri bu yanlış davranışı doğru kabul ediyordu. Testlerin geçmesi tek başına yetmedi; hatayı elle kontrol buldu.
+
+Karar: `decisions.md` D13. Fikir listesi: `docs/backlog.md`.
+
+---
+
+## extractor.py — 2. adım: A kalıbı (2026-12-16)
+
+**Ne yapıyor?**
+1. Dosyadaki `class…{` gövdelerinin başını ve sonunu bulur.
+2. Her sınıfta `host=X.hostServer+…` atamasını okur. Bu adres `service_base` olarak kaydedilir.
+3. `this.host` görünce, çağrıyı saran **en içteki** sınıfın kök adresini yerine koyar.
+4. `http.post(r, …)` gibi çağrılarda `r`'nin aynı metottaki tanımını bulur.
+
+**Neden medium güven?** Sınıf sınırı ve değişken takibi sezgiseldir; JavaScript gerçekten çalıştırılmıyor.
+
+**Tahmin etmediği durumlar** (`unresolved` kalır, nedeni yazılır): sınıf bulunamadı, sınıfta `host` yok, birden fazla farklı `host` var, `host` okunamıyor, değişken bulunamadı, değişken yeniden atanmış, değişkenin değeri sabit bir adresle başlamıyor.
+
+**Gerçek `main.js` üzerinde (çevrimdışı) önce ve sonra:**
+
+| | 1. adım | 2. adım |
+|---|---|---|
+| unresolved aday | 20 | 1 |
+| unresolved çağrı | 63 | 1 |
+| server_api | 49 | 100 |
+| gürültü | 53 | 26 |
+| `concat_fragment` | 27 | 0 |
+| yoklanabilir | 16 | 37 |
+
+Kalan tek `unresolved`: `fetchNotification(t){return this.http.get(t)}`. Adres metoda dışarıdan parametre olarak geliyor.
+
+**Kontroller:** 353 test geçti. 8 koruma tek tek bozuldu, 8'i de testlerce yakalandı. Extractor'dan bağımsız bir regex ile 59 `this.host` çağrısı karşılaştırıldı, fark çıkmadı. Ağa istek gönderilmedi.

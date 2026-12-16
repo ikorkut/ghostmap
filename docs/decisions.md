@@ -303,3 +303,30 @@ at runtime; hiding it would make the inventory look more complete than it is.
 **Consequences**
 - `Candidate` carries `extraction_confidence`; ordering is implemented in `prober.py`.
 - The extraction result has a list of unextractable routes next to the candidates.
+
+---
+
+## D13. Service bases are server API addresses, not noise
+
+**Context**
+In the manual spot check İdil found that `/api/Products` (candidate #12) was classified as noise by the
+`concat_fragment` rule. The code is ``host=this.hostServer+`/api/Products` ``: the base address of an
+Angular service class (pattern A, D3). 24 of the 27 `concat_fragment` entries were service bases. The
+other 3 were suffixes held in local variables, which step 2 of D9 resolves.
+
+**Decision**
+- The address in ``host=X.hostServer+`…` `` is a `server_api` candidate marked as `service_base`.
+- If no `http` call uses exactly this address, it is not probed (`service_base_not_called`).
+- If its class cannot be resolved, it stays in the report as `unresolved`, with the reason.
+
+**Rationale**
+Counting real API addresses as noise makes the noise number in the report misleading. If resolving
+pattern A fails, the base address would also disappear from the server inventory. A base that is never
+called directly is only known as a prefix, so requesting it would go beyond what the code shows.
+
+**Consequences**
+- `Candidate` has `service_base` and `unresolved_reasons`. A base and a direct call to the same address
+  are merged into one candidate, which then follows the normal probe rules.
+- A path with and without a trailing slash (`/api/Products`, `/api/Products/`) is kept as two
+  candidates, because only the second one is called in the code.
+- `concat_fragment` still applies to other string fragments that follow a `+`.
