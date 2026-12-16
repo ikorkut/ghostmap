@@ -176,3 +176,10 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** `src/ghostmap/trust.py` (new), `src/ghostmap/models.py` (`Finding`), `tests/test_trust.py` (new), `docs/aciklamalar.md`
 - **AI generated:** Data model and structure (cases, order of the rules, rationale), four marked placeholders that raise an error, test harness with replacement rules; 11 more tests (866 total, 1 skipped until the rules exist). **No trust rule was written by the AI.**
 - **İdil changed/decided:** Trust engine before D20. The rules are still to be designed by İdil.
+
+## 2026-12-16 — trust rules (document)
+
+- **Module/files:** `docs/trust-rules.md` (new)
+- **How the rules were made:** These rules were drafted in discussion with AI assistants (a chat assistant and Claude Code). Every rule was decided and approved by İdil, who can explain each of them. The document shows for every rule who proposed the level and who worded the rationale.
+- **AI generated:** Comparison of the rules with the trial evidence and with everything the checks can report; the questions about gaps and contradictions with proposals; wording of many rationales; drafts of the remediation texts.
+- **İdil changed/decided:** The levels, the two principles behind the AI's single exceptions (T-CONF-7, T-CONF-8), "different from the canary" only for claims of existence, the priority rule T-CONF-10, grouping by root cause, remediation as principle plus example, the visible authorship; read the whole document before approving it.
