@@ -249,3 +249,38 @@ Claude Code'un her görevden sonra yaptığı Türkçe açıklamaların kaydı. 
 - Git kurulum kaydından e-posta adresi silindi. Bu dosya artık commit ediliyor (öğrenme günlüğü ve karar sürecinin kanıtı); `.git/info/exclude`'dan çıkarıldı.
 - `research/js-analysis.md` başına kaynak notu eklendi: Kod parçaları OWASP Juice Shop'tan, MIT lisansı. Telif satırı hafızadan değil, indirilen `index.html`'deki lisans başlığından birebir alındı (`Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors`, `SPDX-License-Identifier: MIT`).
 - `pytest -q`: 171 passed.
+
+---
+
+## 2026-12-15 — Git geçmişindeki e-posta adresinin değiştirilmesi
+
+**Ne yapıldı:**
+- `git config user.email` GitHub noreply adresine çevrildi (sadece bu repo).
+- 6 commit'in yazar ve committer e-postası `git filter-branch --env-filter` ile güncellendi. İsim, tarih, mesaj ve dosyalar değişmedi.
+- `rebase --reset-author` kullanılmadı, çünkü commit tarihlerini bugüne çekerdi.
+- Push öncesi kontroller:
+  - eski adres 0 commit'te, 0 dosyada ve 0 mesajda kaldı,
+  - eski ve yeni HEAD arasındaki `git diff` boş,
+  - commit sayısı 6 → 6,
+  - tarihler ve mesajlar aynı.
+- `git push --force-with-lease` ile gönderildi, `git fetch` ile GitHub'daki durum doğrulandı. Sonra `filter-branch`'in bıraktığı `refs/original` silindi.
+- `--force-with-lease` neden: GitHub'da bizim görmediğimiz bir değişiklik varsa push'u durdurur.
+- Repo private olduğu için GitHub Support'tan önbellek temizliği istenmedi.
+- GitHub'da "Keep my email addresses private" ve "Block command line pushes that expose my email" açıldı (İdil).
+
+**Hash eşleme tablosu** (bu dosyadaki ve `AI_USAGE.md`'deki eski kayıtlar değiştirilmedi; oralarda geçen eski hash'lerin yenisi burada):
+
+| Eski | Yeni | Commit |
+|------|------|--------|
+| `d91e033` | `e36debd` | chore: add project rules and gitignore |
+| `940a5df` | `e1ce5c5` | docs: add AI usage log |
+| `6e0402e` | `5c71e12` | feat(scope): add target allowlist, redirect check, budget and rate limit |
+| `3fdef61` | `a05a789` | feat(http): add scoped httpx client wrapper |
+| `4e4cc57` | `82b6b1c` | docs: add design decisions and JS extraction research |
+| `e3b8dd4` | `fb4150e` | feat(collector): collect same-origin scripts and follow module imports |
+
+Not: `967917c` (Co-Authored-By satırı kaldırılmadan önceki ilk commit) zaten daha önce `d91e033` ile değiştirilmişti; artık karşılığı `e36debd`.
+
+**⏰ HATIRLATMA — 2026-12-22:**
+Yedek dosyasını sil: `/home/kali/projects/ghostmap-backup-2026-12-15.bundle`
+(Eski geçmişi ve eski e-posta adresini içeriyor. Geçmiş değişikliği 2026-12-15'te doğrulandı; bir hafta içinde sorun çıkmazsa `rm /home/kali/projects/ghostmap-backup-2026-12-15.bundle`.)

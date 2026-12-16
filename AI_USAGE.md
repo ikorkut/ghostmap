@@ -79,3 +79,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
   - Pinned `pydantic==2.13.5`.
 - **İdil changed/decided:** modulepreload at depth 0; strict origin; add pydantic now (pinned); soft-404 content-type rule with test; exclude content from serialisation with test; accept `.mjs`.
 - **Follow-up (İdil decided):** Accept five JavaScript content types (`application/javascript`, `text/javascript`, `application/x-javascript`, `text/ecmascript`, `application/ecmascript`, with charset); D1 risk note updated; tests extended (171 total). Added an MIT source note to `research/js-analysis.md` (license header taken from the served `index.html`). `docs/aciklamalar.md` is now committed as İdil's learning log, with her e-mail address removed.
+
+## 2026-12-15 — Git history e-mail rewrite
+
+- **Module/files:** git history (all 6 commits), `docs/aciklamalar.md`
+- **AI generated:** Backup bundle outside the repo; `git filter-branch --env-filter` changing only author/committer e-mail on `main`; pre-push checks (no old address in commits/files/messages, empty diff, same commit count, same dates and messages); `--force-with-lease` push and fetch verification; old→new hash mapping table and a backup deletion reminder in `docs/aciklamalar.md`.
+- **İdil changed/decided:** Switch to the GitHub noreply address and rewrite history; approved the plan and the push after reviewing the check output; keep old log entries unchanged and add a mapping table; delete the backup one week after verification; no GitHub Support cache purge (private repo); enabled GitHub e-mail privacy settings.
