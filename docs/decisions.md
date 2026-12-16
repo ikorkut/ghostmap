@@ -1,0 +1,208 @@
+# Design Decisions
+
+Decisions made by İdil after the JavaScript research (`research/js-analysis.md`, 2026-12-15).
+Each decision lists what was decided, why, and what follows from it.
+
+---
+
+## D1. Collector follows module imports
+
+**Decision**
+The collector collects the `<script src>` files of the index page and also follows chunks loaded
+by static `import` and dynamic `import()`. It only follows same-origin `.js` files, at most
+depth 2, at most 25 files. Within the run budget of 150 requests, the collector may use at most 25.
+
+- Depth: `<script src>` files of the index page are depth 0, the files they import are depth 1,
+  and the files those import are depth 2. Nothing deeper is fetched.
+- The index page request counts toward the collector's 25 requests, so at most 24 JavaScript
+  files are fetched.
+- `<link rel="modulepreload" href>` tags of the index page are depth-0 sources, like `<script src>`.
+- Same origin is strict: only the exact origin (scheme, host, port) of the base URL is accepted.
+  `localhost:3000` and `127.0.0.1:3000` are different origins, consistent with the narrow
+  allowlist in `scope.py`.
+- Accepted file extensions: `.js` and `.mjs`.
+- Soft-404 protection: a 200 response whose `Content-Type` is not JavaScript
+  (`application/javascript`, `text/javascript`, `application/x-javascript`, `text/ecmascript`
+  or `application/ecmascript`; a `charset` parameter is allowed) is not treated as a
+  JavaScript file; it is recorded as skipped with reason `unexpected_content_type`.
+- The file content is kept in memory only for the extractor. It is excluded from serialisation:
+  persistent records (JSON report, evidence) contain only the file's `sha256` and `size`.
+
+**Rationale**
+In the local Juice Shop, `main.js` loads 4 chunks with static imports and 8 with `import()`.
+None of them appear as `<script src>`, so a collector that only reads `<script src>` misses part
+of the attack surface. Hard limits on depth, file count and requests keep this extra discovery
+bounded and predictable.
+The index page already lists the static chunks as `modulepreload`, and the browser fetches them
+immediately, so they belong at depth 0. Single-page applications may answer a missing file with
+`index.html` and status 200; without the content-type check that HTML would be passed to the
+extractor as JavaScript. Excluding file content from persistent records keeps reports and evidence
+small and avoids copying third-party code into them, while the hash still proves which file was analysed.
+
+**Consequences**
+- The collector parses JavaScript for import references, not only HTML for `<script>` tags.
+- The accepted list covers the current standard type (`text/javascript`) and the common legacy
+  JavaScript/ECMAScript types. A server that uses any other type (for example
+  `application/octet-stream` or `text/plain`) would have its files skipped; they appear in the
+  skipped list with reason `unexpected_content_type`, so the cause is visible in the report.
+- Every followed URL goes through the scope guard; cross-origin or non-`.js` references are recorded but not fetched.
+- Files beyond the depth or file limit are recorded as "not collected (limit)" so the report shows what was skipped.
+- Coverage depends on the limits. If a future build has more chunks, some will be skipped, and the report shows this.
+
+---
+
+## D2. Classification by context
+
+**Decision**
+Every extracted candidate gets exactly one category: `server_api`, `server_page`, `client_route`,
+`external_url` or `noise`. Two properties are independent of the category:
+`parametric` (bool) and `extraction_confidence` (`high` / `medium` / `low`).
+Classification uses the **context** in which the string appears, not the shape of the path:
+an argument of `http.<method>(`, a `path:` key in the route array, `navigate` / `routerLink`,
+or `window.location` / `href` / uploader `url`.
+
+**Rationale**
+The research showed that the same shape means different things: `/search` is a client route
+in `navigate([`/search`])`, while `/engine.io` under a `path:` key is a library option.
+Only the surrounding code tells them apart. Keeping `parametric` and `extraction_confidence`
+separate from the category lets the report and the trust engine reason about each one independently.
+
+**Consequences**
+- The extractor stores the context (pattern name, source file, offset) with each candidate, for evidence.
+- Only `server_api` and `server_page` candidates can ever be probed; `client_route`, `external_url` and `noise` are inventory only.
+- Strings found without a known context get `low` confidence, or are classified as `noise`.
+
+---
+
+## D3. Pattern A resolved per class, in a separate step
+
+**Decision**
+`this.host` is resolved per class (pattern A: `host=this.hostServer+`/api/X`` followed by
+`this.host+`/suffix``). Paths resolved this way get `extraction_confidence=medium`.
+Suffixes that cannot be resolved are recorded as `unresolved` and are never probed.
+Implementation order: first patterns B/C/D and the route array, then pattern A as a separate step.
+
+**Rationale**
+Resolving pattern A depends on a guess about where a class ends in minified code. Marking these
+results `medium` makes that uncertainty visible. Implementing the deterministic patterns first
+gives a working, tested extractor before the heuristic part is added.
+
+**Consequences**
+- Pattern A can be changed or switched off without touching the deterministic patterns.
+- `unresolved` suffixes appear in the inventory, so the report is honest about what could not be mapped.
+- The pattern A heuristic needs its own synthetic test fixtures, including class boundaries that are hard to find.
+
+---
+
+## D4. Parametric path normalisation; only fully constant paths are probed
+
+**Decision**
+`${...}` and `+identifier` parts are normalised to numbered placeholders `{param1}`, `{param2}`, ….
+The query string is kept separate from the path. Two kinds of query values are treated differently:
+
+- **Dynamic values** (filled in at runtime, `${...}` or `+identifier`): only the parameter
+  **name** is recorded, never a value, and the path is parametric.
+- **Constant values** (literal text written in the public JavaScript, e.g. `?key=nftMintChallenge`):
+  the value is stored and the path is probed exactly as written in the code, query included.
+- **Exception:** a constant value that looks like a secret (token, API key, JWT-like string) is
+  masked in the inventory and evidence, and that path is not probed.
+
+Rule: only fully constant paths are probed, and a fully constant path is probed as written.
+
+**Rationale**
+This follows CLAUDE.md rule 5 (parametric routes are never probed with guessed values).
+Numbered placeholders make paths comparable and deduplicable.
+A request without the constant query is a different request, so dropping the query would stop us
+from observing the call the application really makes. The rule "never store values" exists for
+dynamic values that arrive at runtime, which may be personal or session data. Constant text that is
+already published in public JavaScript is outside that rule. A constant that looks like a secret is
+still masked (CLAUDE.md rule 6) and not probed, because sending it would mean using a credential.
+
+**Consequences**
+- `/rest/basket/${t}/coupon/${i}` becomes `/rest/basket/{param1}/coupon/{param2}`, `parametric=true`, not probed.
+- `/rest/user/security-question?email=`+t becomes path `/rest/user/security-question`,
+  query parameter names `["email"]`, `parametric=true`, not probed.
+- `/api/Challenges/?key=nftMintChallenge` is recorded with path `/api/Challenges/`, query
+  `key=nftMintChallenge`, `parametric=false`, and probed as `/api/Challenges/?key=nftMintChallenge`.
+- The extractor needs a secret-looking detector for constant query values (shared with the
+  redaction rules in `evidence.py`); a masked value marks the candidate as not probeable.
+- Fewer endpoints are probed, but every probe is free of guesses.
+
+---
+
+## D5. Non-GET/HEAD endpoints are inventory only
+
+**Decision**
+Paths that the code calls with POST, PUT, PATCH or DELETE are recorded in the inventory together
+with their method, but are not probed. The report lists them separately as
+"inventory only - method outside GhostMap policy".
+
+**Rationale**
+GhostMap may only send GET and HEAD (CLAUDE.md rule 2). Sending GET to an endpoint built for POST
+gives no meaningful observation of that endpoint. Listing these endpoints still documents the full
+attack surface without breaking the policy.
+
+**Consequences**
+- The extractor records the HTTP method found at each call site.
+- A path called with several methods (for example GET and PUT) can still be probed with GET; only the non-GET uses are inventory only.
+- The report has a separate section for these endpoints.
+
+---
+
+## D6. One request for `main.js.map`
+
+**Decision**
+One GET request is sent to `main.js.map`. A publicly available source map is a candidate for an
+information disclosure finding.
+
+**Rationale**
+The research found no `sourceMappingURL` comment and no `SourceMap` header, but the map file could
+still be served. One request is a small cost for checking an issue that reveals the original source code.
+
+**Consequences**
+- The request comes from the source map budget (1), not from the collector's budget.
+- The response is compared against the soft-404 fingerprints (D7) before it is treated as "source map exists".
+- Only this one file is checked; maps for other chunks are not requested.
+
+---
+
+## D7. Soft-404 detection with canary requests
+
+**Decision**
+At the start of a scan, 3 canary requests are sent:
+`/ghostmap-canary-<random>`, `/rest/ghostmap-canary-<random>`, `/api/ghostmap-canary-<random>`.
+The status code, content type and body hash of each response are recorded as a fingerprint.
+Every probe response is compared with these fingerprints. A matching response is marked
+"indistinguishable from server default response", not "endpoint exists".
+
+**Rationale**
+Single-page applications often return the index page with status 200 for unknown paths. Without
+a baseline, every probe would look like a found endpoint. The three canaries cover the three
+areas that may behave differently (static/SPA fallback, `/rest`, `/api`). This comparison is the
+basis for the trust engine's separation of real findings from false alarms.
+
+**Consequences**
+- Canaries run before any probing; a scan cannot probe without fingerprints.
+- The random part is generated per run and recorded in the run metadata, so the evidence is reproducible.
+- An exact body hash only matches byte-identical responses. If the default response contains
+  changing content (time, request ID), matches are missed. **Open question, to be resolved
+  during the prober stage.**
+- The trust engine's rules for using these fingerprints are İdil's to define (see CLAUDE.md, trust engine rule).
+
+---
+
+## D8. Budget allocation
+
+**Decision**
+Out of the run budget of 150 requests: collector at most 25 (index page included), canaries 3, source map 1.
+The remaining requests are for probing and re-verification.
+
+**Rationale**
+Fixed shares for discovery stop one phase from using up the whole budget and leaving nothing for
+validation. The remainder (at least 121) stays available for the main work.
+
+**Consequences**
+- Each phase needs its own limit, checked in addition to the global budget in `scope.py`.
+  The global `RequestBudget` remains the final hard limit.
+- If the collector uses fewer than 25, the rest goes back to probing.
+- Re-verification requests count against the same budget (see the `http.py` no-retry decision).

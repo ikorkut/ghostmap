@@ -1,0 +1,251 @@
+# GhostMap — Adım Adım Açıklamalar
+
+Claude Code'un her görevden sonra yaptığı Türkçe açıklamaların kaydı. En yeni kayıt en altta.
+
+---
+
+## 2026-12-15 — Git kurulumu
+
+**Yapılanlar:**
+- Klasör bir git reposu değildi, `git init` çalıştırıldı.
+- `.gitignore` oluşturuldu: `.venv/`, `__pycache__/`, `*.pyc`, `.pytest_cache/`, `evidence/raw/`, `research/js/`, `.env`
+- Git kimliği bu repo için ayarlandı: `user.name` ve `user.email` İdil'in verdiği değerlerle (ayar sadece bu repoda geçerli, `--global` değil).
+- Commit öncesi `git status` gösterildi; repoda sadece `.gitignore` ve `CLAUDE.md` vardı. Onaydan sonra `chore: add project rules and gitignore` mesajıyla commit edildi.
+- Branch adı `main` yapıldı, `origin` olarak `https://github.com/ikorkut/ghostmap.git` eklendi.
+
+**Push sorunu ve çözümü:**
+- İlk `git push` GitHub kullanıcı adı ve şifre beklediği için Claude'un oturumunda takıldı ve durduruldu.
+- Push, `! git push -u origin main` ile elle yapıldı. GitHub normal şifre kabul etmiyor; şifre yerine **Personal Access Token** girilmesi gerekiyor (GitHub → Settings → Developer settings).
+- Kontrol: `git fetch` sonrası yerel `main` ile `origin/main` aynı commit'te.
+
+**Co-Authored-By satırının kaldırılması:**
+- Commit mesajının sonuna istenmeden bir `Co-Authored-By: Claude` satırı eklenmişti.
+- `git commit --amend` ile mesaj düzeltildi, `git push --force-with-lease` ile GitHub güncellendi (`967917c → d91e033`).
+- `--force-with-lease` neden: GitHub'da bizim görmediğimiz bir değişiklik varsa push'u durdurur; sade `--force` gibi körü körüne üzerine yazmaz.
+- Bundan sonraki commit'lerde bu satır eklenmeyecek.
+
+**AI_USAGE.md:**
+- `CLAUDE.md` her görevden sonra `AI_USAGE.md`'ye kayıt istiyor. Dosya İngilizce oluşturuldu, ilk kayıt git kurulumu.
+- `docs: add AI usage log` mesajıyla commit edilip push edildi (`940a5df`).
+
+---
+
+## 2026-12-15 — scope.py (R1)
+
+**Eklenen dosyalar:**
+- `src/ghostmap/scope.py`: kapsam koruması
+- `tests/test_scope.py`: testler (73 test, hepsi geçti; ağa hiç bağlanmıyor)
+- `src/ghostmap/__init__.py`: paket dosyası
+- `pyproject.toml`: ilk proje dosyası. Sadece `pytest==9.1.1` ekli. `httpx`, `respx` gibi paketler ilgili modüllere geçince sorularak eklenecek.
+
+**`scope.py` ne yapıyor:**
+- **`check_url`**: Sadece `http://127.0.0.1:3000` ve `http://localhost:3000` kabul. Başka şema/host/port → `OutOfScopeError`. Ayrıca reddedilenler:
+  - port yazılmamışsa,
+  - adreste `user@` kısmı varsa,
+  - boşluk, kontrol karakteri ya da `\` varsa. Neden: farklı URL kütüphaneleri bu karakterleri farklı yorumluyor; adres bize kapsam içinde görünüp istek başka yere gidebilir. Örnek: `http://127.0.0.1:3000\@evil.com` aslında `evil.com`'a gider.
+- **`check_method`**: Sadece GET ve HEAD; `get` gibi küçük harf de kabul.
+- **`check_redirect`**: Yönlendirmeyi takip etmez. Hedef adresi çıkarır, kapsam içinde mi bakar, kaydedilecek bir `RedirectCheck` döndürür. Kapsam dışı hedefte hata fırlatmaz, çünkü `CLAUDE.md` bunların kaydedilmesini istiyor.
+- **`RequestBudget`**: Varsayılan 150 istek; bitince `BudgetExhaustedError`.
+- **`RateLimiter`**: İki istek arası en az 0,2 sn. Saat ve bekleme fonksiyonu dışarıdan verilebiliyor; testler sahte saatle anında çalışıyor.
+- **`ScopeGuard.before_request`**: Hepsini tek yerden çağırır: metot → URL → bütçe → bekleme. Sıra bilerek böyle: reddedilen istek bütçeden düşmez, bekleme yaratmaz. İleride `http.py` her istekten önce bunu çağıracak.
+
+**İdil'in karar vermesi gereken noktalar:**
+1. `127.1`, `[::1]`, `localhost.` gibi aynı makineyi gösteren başka yazımlar da reddediliyor (katı kural). İzin verilsin mi?
+2. Metot kontrolü `scope.py`'de; `CLAUDE.md` yerini belirtmiyor, bu bir tasarım kararı.
+
+---
+
+## 2026-12-15 — Açıklamaların kaydı
+
+- Bu dosya (`docs/aciklamalar.md`) oluşturuldu; önceki açıklamalar buraya aktarıldı.
+- Bundan sonra her görevden sonraki Türkçe açıklama bu dosyanın sonuna eklenecek.
+
+---
+
+## 2026-12-15 — scope.py: alternatif yazımlar kararı
+
+- **Karar (İdil):** `127.1`, `[::1]`, `localhost.` gibi alternatif yazımlar reddedilmeye devam ediyor.
+- **Gerekçe:** Kapsam kontrolünde yalnızca bilinen iki yazımı (`127.0.0.1`, `localhost`) kabul eden dar bir beyaz liste, eşdeğer yazımları tanımaya çalışmaktan daha güvenli ve kanıtlanabilir.
+- Gerekçe `scope.py`'nin başındaki docstring'e İngilizce olarak eklendi ("Design decision (İdil): ..."). Kod davranışı değişmedi, sadece açıklama eklendi.
+- `AI_USAGE.md`'deki scope.py kaydının "İdil changed/decided" kısmına bu karar yazıldı.
+- `pytest -q`: 73 passed.
+
+---
+
+## 2026-12-15 — scope.py: metot kontrolü kararı ve yönlendirme testleri
+
+**Metot kontrolü (karar: İdil):**
+- GET/HEAD kontrolü `scope.py`'de kalıyor. Gerekçe: kapsam sadece "nereye istek atabilirim" değil, "orada ne yapabilirim" sorusunu da kapsıyor.
+- Gerekçe `scope.py` docstring'ine İngilizce eklendi.
+
+**Yönlendirme testleri:**
+- İki durum aslında zaten parametreli testlerde vardı (`//evil.com/path` ve `/login`). Ama protokolsüz durumda sadece "kapsam dışı" deniyordu; adresin neye çözüldüğü ve neden reddedildiği kontrol edilmiyordu.
+- İki açık test eklendi:
+  - `test_check_redirect_protocol_relative_is_out_of_scope`: `Location: //evil.com/x` → `http://evil.com/x` olarak çözülüyor (şema bizden, host evil.com), kapsam dışı ve red sebebinde `evil.com` geçiyor.
+  - `test_check_redirect_relative_path_resolves_against_current_url`: `Location: /rest/x` → `http://127.0.0.1:3000/rest/x`, kapsam içi.
+- **Kod değişikliği gerekmedi.** `check_redirect` `urljoin` kullandığı için ikisi de doğru çözülüyordu.
+- `pytest -q`: 75 passed.
+
+---
+
+## 2026-12-15 — scope.py commit'i ve açıklamaların yerel kalması
+
+- **Karar (İdil):** `docs/aciklamalar.md` GitHub'a gönderilmeyecek, sadece bilgisayarda kalacak.
+- Dosya `.git/info/exclude` içine eklendi. Bu dosya `.gitignore` gibi çalışır ama **commit edilmez**, sadece bu bilgisayardaki repoda geçerlidir. Böylece notların adı bile GitHub'da görünmez.
+- Dikkat: dosya git'te olmadığı için yedeği de yok. Klasör silinirse notlar da gider; istersen arada bir başka yere kopyala.
+- Commit: `6e0402e feat(scope): add target allowlist, redirect check, budget and rate limit` (`scope.py`, `__init__.py`, `test_scope.py`, `pyproject.toml`, `AI_USAGE.md`). Push başarılı, yerel `main` = `origin/main`.
+
+---
+
+## 2026-12-15 — http.py
+
+**Bağımlılıklar ve ortam:**
+- `pyproject.toml`: `httpx==0.28.1` (çalışma zamanı), `respx==0.23.1` (sadece test). Sürümler sabitlendi.
+- `respx` sistemde kurulu değildi. Kali'de sistem Python'una paket kurmak yerine projeye ait `.venv` oluşturuldu (zaten gitignore'da) ve `pip install -e '.[dev]'` ile kuruldu.
+- Bundan sonra testler: `.venv/bin/pytest -q` (veya önce `source .venv/bin/activate`, sonra `pytest -q`).
+- `pip install -e` bir `src/ghostmap.egg-info/` klasörü üretti; kurulum çıktısı olduğu için `.gitignore`'a `*.egg-info/` eklendi.
+
+**`http.py` ne yapıyor:**
+- **`GhostMapClient`**: Projede istek gönderen tek yer. Her istekten önce `ScopeGuard.before_request` çağrılıyor; böylece metot, adres, bütçe ve bekleme kuralları tek merkezden uygulanıyor.
+- Güvenlik ayarları:
+  - `follow_redirects=False`: Yönlendirmeler takip edilmez, sadece kaydedilir.
+  - `trust_env=False`: Ortam değişkenlerindeki proxy ayarları yok sayılır; trafik ortam tarafından başka yere yönlendirilemez.
+  - Her istekten sonra çerezler siliniyor: her gözlem bağımsız olsun, bir istekte gelen oturum bir sonrakine taşınmasın.
+  - Zaman aşımı varsayılan 10 sn; sabit bir `User-Agent` gönderiliyor.
+- **`HttpResult`**: Bir isteğin sonucu: metot, adres, durum kodu, başlıklar, gövde, süre ve `redirect`.
+  - Başlıklar liste olarak tutuluyor, çünkü `Set-Cookie` gibi başlıklar birden fazla gelebilir; sözlük kullanılsa biri kaybolurdu. İleride çerez kontrolü için gerekli.
+  - `redirect`: 301/302/303/307/308 ise `check_redirect` sonucu, değilse `None`. 304 (Not Modified) 3xx olsa da yönlendirme değil.
+- **`RequestFailedError`**: Zaman aşımı veya bağlantı hatası. Başarısız istek de bütçeden düşüyor, çünkü gönderilmeye çalışıldı.
+
+**Testler (29 yeni, toplam 104 passed):**
+- Hepsi `respx` ile taklit ediliyor; eşleşmeyen bir istek ağa gitmek yerine hata veriyor.
+- Kapsam dışı adres, POST/PUT/... ve bütçe aşımında isteğin **hiç gönderilmediği** kontrol ediliyor.
+- Yönlendirmede hedef adresin **hiç çağrılmadığı** kontrol ediliyor.
+- Çerez testi doğrulaması: `cookies.clear()` geçici olarak kaldırıldı, test başarısız oldu (yani test gerçekten işe yarıyor), sonra kod geri yüklendi.
+
+---
+
+## 2026-12-15 — http.py: İdil'in kararları uygulandı
+
+**1. Başarısız istekler ve tekrar deneme**
+- Başarısız istekler bütçeden düşmeye devam ediyor. Gerekçe (İdil): gönderilmeye çalışılan her istek hedefe yük bindirir; bütçe kontrolsüz otomasyonu önlemek için var.
+- `http.py` asla otomatik tekrar denemiyor: `httpx.HTTPTransport(retries=0)` açıkça yazıldı. Tekrar deneme kararı üst katmanın; her deneme yine kapsam kontrolünden geçer ve bütçeden düşer (test: iki deneme → bütçe 2).
+- **Önemli bulgu:** İlk yazdığım "tekrar denenmiyor" testi yetersizdi; `retries=3` yazınca da geçiyordu. Sebep: httpx tekrar denemeyi bağlantı katmanının içinde yapıyor, respx ise isteği bu katmanın üstünde yakalıyor; taklit edilen hata tekrar deneme mekanizmasına hiç ulaşmıyor. Ağa çıkmadan test etmek için ayarın kendisini kontrol eden bir test eklendi (`_pool._retries == 0`). Artık `retries=3` yazılırsa test başarısız oluyor.
+
+**2. Çerezler**
+- Her istekten sonra silinmeye devam ediyor. Gerekçe (İdil): gözlemler bağımsız olmalı, araç asla oturum açmış gibi davranmamalı.
+- `Set-Cookie` başlıkları `HttpResult` içinde kaydediliyor (test var).
+
+**3. Zaman aşımı**
+- İkiye ayrıldı: bağlantı 3 sn (`connect_timeout`), okuma 10 sn (`read_timeout`). İkisi de parametre; ileride CLI'dan verilecek.
+- httpx iki ayar daha istiyor: `write` (isteği gönderme süresi) okuma ile aynı, `pool` (boş bağlantı bekleme) bağlantı ile aynı tutuldu.
+- `RequestFailedError` docstring'ine not: zaman aşımı ve bağlantı hataları raporda "inconclusive" olacak.
+
+**4. Yanıt gövdesi boyut sınırı (yeni)**
+- Varsayılan 10 MiB (10 × 1024 × 1024 bayt), `max_body_bytes` ile ayarlanabilir.
+- Gövde parça parça okunuyor; sınır aşıldığı anda okuma duruyor ve `ResponseTooLargeError` fırlatılıyor. Gövde kesilip saklanmıyor.
+- `ResponseTooLargeError`, `RequestFailedError`'ın alt türü: hem "başarısız" sayılıyor hem de sebebi açıkça belli. Bu istek de bütçeden düşüyor.
+- Boyut **açıldıktan sonra** sayılıyor: küçük bir gzip yanıtı açılınca çok büyüyorsa (sıkıştırma bombası) yine yakalanıyor (test var).
+- `Content-Length` başlığına bakılmıyor, sadece gerçekten okunan bayt sayılıyor. Sebep: HEAD isteğinde gövde yok ama `Content-Length` dosyanın boyutunu gösterir; ona bakılsaydı büyük dosyalara yapılan HEAD istekleri boşuna başarısız olurdu (test var).
+- Doğrulama: boyut kontrolü kaldırılınca 2 test başarısız oldu.
+
+**Sonuç:** `pytest -q` → 122 passed.
+
+---
+
+## 2026-12-15 — http.py commit'i
+
+- Commit: `3fdef61 feat(http): add scoped httpx client wrapper` (`http.py`, `test_http.py`, `pyproject.toml`, `.gitignore`, `AI_USAGE.md`). Push başarılı, yerel `main` = `origin/main`.
+- `docs/aciklamalar.md` commit'e girmedi (yerel kalıyor).
+- Sıradaki modül (CLAUDE.md planı): `collector.py` — ana sayfayı alıp aynı kaynaktan gelen `<script src>` JS dosyalarını toplamak.
+
+---
+
+## 2026-12-15 — Araştırma: JS'den route ve API yolu çıkarma
+
+**Ne yapıldı:**
+- Kendi `GhostMapClient`'ımızla (sadece GET, 127.0.0.1:3000, bütçe 10) **4 istek** atıldı: `/`, `polyfills.js`, `scripts.js`, `main.js`. Dosyalar `research/js/` klasöründe (gitignore'da). Sonrası tamamen yerel inceleme.
+- İngilizce rapor: `research/js-analysis.md`. `src/` altında hiçbir şey oluşturulmadı; geçici script'ler proje dışında kaldı.
+
+**Önemli bulgular:**
+- Her şey `main.js`'de (1,27 MB). Diğer iki dosyada API yolu yok.
+- Kodda tırnak yerine neredeyse her yerde **backtick** (`` ` ``) var; sadece `"` veya `'` arayan regex hiçbir şey bulamaz.
+- API çağrıları 4 kalıpta:
+  - A: Servis sınıfında `host=this.hostServer+`/api/Products``, sonra `this.host+`/reviews`` gibi ekler. Tam yolu bulmak için hangi sınıfta olduğunu bilmek gerekiyor.
+  - B: `this.hostServer+`/rest/user/login``.
+  - C: `` `${this.hostServer}/rest/basket/${t}` ``. `/rest` ile başlamadığı için basit regex kaçırıyor.
+  - D: `` `/rest/continue-code/apply/`+e ``, yani sona ID ekleniyor.
+- `/rest` ve `/api` dışında da sunucu yolları var: `/file-upload`, `/profile`, `/dataerasure`, `/redirect?to=`, `/assets/i18n/`, `/socket.io`.
+- Angular route'ları tek bir dizide (`path:`...``), 48 tane. `useHash: true` olduğu için bunlar `/#/...` adresinde; **sunucu yolu değiller**.
+- Parametreli route'lar: istemcide `:id`, `:addressId` gibi. API'de `${t}` veya `+e` şeklinde; değişken adları küçültülmüş olduğu için anlamları okunamıyor.
+- Source map yok.
+- `<script src>` ile görünmeyen **12 dosya** var: 4 doğrudan import edilen chunk ve 8 sonradan yüklenen modül. İndirilmedi; içlerinde başka yollar olabilir.
+- Bir route bilerek gizlenmiş (karakter kodlarıyla çalışma anında oluşturuluyor). Hiçbir regex bulamaz.
+- Yanlış pozitifler: `/engine.io` ve `/socket.io` (kütüphane ayarı), `/10` ve `/2` (arayüz metni, "3/10" gibi), `/` ve `//` (URL yardımcıları), dış URL'ler, chunk dosya adları.
+
+**Bir günde yapılabilir mi?**
+- **Temel sürüm evet:** Üç tırnak türü, B/C/D kalıpları, route dizisi, bağlama göre sınıflandırma, parametreli yolları işaretleme, gürültü filtreleri ve sentetik testlerle bir günlük iş.
+- **Tam sürüm 1,5–2 gün:** A kalıbında sınıf bazında `this.host` çözümleme, chunk dosyalarını takip etme ve bunların testleri eklenince süre uzar.
+
+**Ana riskler:**
+1. Gözden kaçan dosyalar: Toplayıcı sadece `<script src>`'ye bakarsa 12 dosyadaki yollar kaçar. Takip ederse en az 12 istek daha gider.
+2. A kalıbı kırılgan: Küçültülmüş kodda "sınıfın sonu"nu bulmak tahmine dayalı. Yanlış çözümleme yanlış yol üretir.
+3. İstemci ve sunucu karışabilir: `/search` hem route hem yol gibi görünüyor; ayrım sadece bağlamla yapılabiliyor.
+4. Doğrulanmamış bir varsayım: Juice Shop bilinmeyen yollara muhtemelen ana sayfayı 200 ile döndürüyor. Doğruysa prober sahte "bulundu" sonuçları üretir; bu trust engine için önemli. Ek istek atılmadığı için test edilmedi.
+5. Sürüme bağımlılık: Dosya adları her derlemede değişiyor ve kalıplar Juice Shop sürümüne bağlı. Testler gerçek `main.js` ile değil, sentetik örneklerle yazılmalı (CLAUDE.md kural 7).
+
+**İdil'in vermesi gereken kararlar:**
+1. Toplayıcı `import`/`import()` ile yüklenen chunk'ları takip etsin mi? Ederse bütçeden ne kadar ayrılsın?
+2. Sınıflandırma kategorileri ne olsun? Örneğin: sunucu API'si / sunucu sayfası / istemci route'u / dış URL / gürültü.
+3. A kalıbı: Sınıf bazında çözümleme mi yapılsın, yoksa ekler "çözülemedi" diye mi kaydedilsin?
+4. Parametreli yollar nasıl gösterilsin (`{param}` gibi)? Sorgu parametreli yollar (`?email=`+t) nasıl ele alınsın?
+5. Kodda POST/PUT/DELETE ile çağrılan yollar: Envantere yöntemiyle birlikte kaydedilsin mi? GET ile yoklansın mı, atlansın mı?
+6. `main.js.map` için tek bir istek atılıp source map var mı diye bakılsın mı?
+
+---
+
+## 2026-12-15 — decisions.md ve collector.py
+
+**decisions.md:**
+- D1–D8 kararları "Decision / Rationale / Consequences" biçiminde yazıldı.
+- D4 İdil'in düzeltmesiyle güncellendi: sabit sorgu değerleri saklanıyor ve yol sorgusuyla birlikte yoklanıyor; dinamik değerler hiç saklanmıyor; sır gibi görünen sabitler maskeleniyor ve yoklanmıyor.
+- D1'e eklenenler: derinlik tanımı, ana sayfa isteğinin 25'e dahil olması, modulepreload, katı origin, `.mjs`, Content-Type kontrolü, içeriğin serileştirilmemesi.
+- D7'deki hash sorusu prober aşamasına bırakıldı.
+
+**collector.py ne yapıyor:**
+- Ana sayfayı alıyor (1. istek). Alınamazsa `CollectorError`.
+- Derinlik 0: `<script src>` ve `<link rel="modulepreload">`. Sonra import'ları takip ediyor: `from"x"`, `import"x"`, `export ... from"x"`, `import("x")`; üç tırnak türü de destekleniyor.
+- Genişlik öncelikli (BFS) çalışıyor: sınıra gelince önce sığ dosyalar alınmış oluyor.
+- Bir dosyanın indirilmesi için:
+  - origin taban adresle aynı olmalı (localhost ≠ 127.0.0.1),
+  - `.js`/`.mjs` olmalı,
+  - derinlik ≤ 2 olmalı,
+  - collector'ın 25 isteği dolmamış olmalı,
+  - daha önce görülmemiş olmalı.
+- Kabul için yanıt 200 olmalı, yönlendirme olmamalı ve Content-Type JavaScript olmalı (soft-404 koruması).
+- Alınmayan her şey bir sebeple `skipped` listesine giriyor (`cross_origin`, `depth_limit`, `file_limit`, `unexpected_content_type`…). Raporda neyin neden atlandığı görünecek.
+- `content` ve `index_html` sadece bellekte, extractor için duruyor. `model_dump`/JSON'a girmiyor; kalıcı kayıtta yalnızca `sha256` ve `size` var.
+- Modeller pydantic ile yazıldı (`pydantic==2.13.5` eklendi).
+
+**Önemli bulgu ve düzeltme:**
+- Gerçek `main.js` üzerinde, ağa çıkmadan bir deneme yapıldı. 12 chunk'ın hepsi bulundu ama 3 sahte "import" de çıktı (`,a,`, `+t.name,`).
+- Sebep: küçültülmüş kodda bir metin "from" ile bitip ardından değişken birleştirilince regex iki ayrı metnin tırnaklarını eşleştiriyor.
+- Çözüm: Sadece modül yolu şeklindeki değerleri kabul eden bir filtre (`_SPECIFIER_SHAPE`). Sentetik test eklendi; gerçek dosyada artık tam 12 sonuç var.
+
+**Testler:**
+- 42 yeni test, toplam **164 passed**.
+- Testler sentetik HTML/JS ile yazıldı, gerçek `main.js` kullanılmadı.
+- Kapsanan durumlar: import zinciri, derinlik sınırı, dosya sınırı (30 chunk → 24 dosya, 25 istek), farklı origin, döngüsel import, ortak chunk, soft-404 (`text/html` dönen chunk), hata kodları, yönlendirme, zaman aşımı, global bütçe ve serileştirme.
+- Doğrulama: 6 koruma (Content-Type, derinlik, origin, serileştirme, dosya sınırı, tekrar önleme) tek tek bozuldu; her seferinde testler başarısız oldu.
+
+**Risk:** Juice Shop JS dosyalarını hangi Content-Type ile sunuyor, araştırmada kaydedilmedi. `application/x-javascript` gibi bir değer gelirse dosyalar `unexpected_content_type` olarak atlanır. İlk gerçek çalıştırmada `skipped` listesinden görülür.
+
+---
+
+## 2026-12-15 — Commit öncesi düzeltmeler
+
+- **Content-Type listesi genişletildi:** `application/javascript`, `text/javascript`, `application/x-javascript`, `text/ecmascript`, `application/ecmascript` (charset parametresiyle birlikte). Bunların hepsi için test var. Reddedilenlerin testi de güncellendi: `text/html`, `text/plain`, `application/json`, `application/octet-stream`, `text/jscript` ve boş değer.
+- D1'deki risk notu güncellendi: Listede olmayan bir tür (örn. `application/octet-stream`) gelirse dosya `unexpected_content_type` ile atlanır ve raporda görünür.
+- Git kurulum kaydından e-posta adresi silindi. Bu dosya artık commit ediliyor (öğrenme günlüğü ve karar sürecinin kanıtı); `.git/info/exclude`'dan çıkarıldı.
+- `research/js-analysis.md` başına kaynak notu eklendi: Kod parçaları OWASP Juice Shop'tan, MIT lisansı. Telif satırı hafızadan değil, indirilen `index.html`'deki lisans başlığından birebir alındı (`Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors`, `SPDX-License-Identifier: MIT`).
+- `pytest -q`: 171 passed.
