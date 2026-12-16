@@ -590,3 +590,21 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 - **Düzeltme:** Alanları eksik kaydedilen yanıta sürüm alanı kontrolü de artık `pass` değil `inconclusive` diyor.
 
 **Kontroller:** 855 test geçti.
+
+---
+
+## trust.py: yapı, kurallar hariç (2026-12-16)
+
+**Ne yapıyor?** Kontrol sonuçlarını bulguya çevirecek yapı. Her durum (`Case`) bir kontrol + bir yoldur.
+
+**Dört kural yeri (İdil yazacak):** gözlem güveni, bağlama göre etki, son durum, çözüm önerisi. Şu an boşlar ve çağrılınca `RuleMissingError` veriyorlar. Varsayılan bir karar yok: yazılmamış kural sessizce "low" diyemez.
+
+**Anlatırken işe yarayacak noktalar**
+- Her kural cevabıyla birlikte **gerekçesini** de döndürür. Gerekçeler bulgunun `rationale` alanında birleşir.
+- Güven ile etki ayrı sorulardır: bir şeyi kesin görmüş olabiliriz ama önemsiz olabilir.
+- Kural, aynı yoldaki diğer sorunları da görür (`other_issues`).
+- Her durum yalnızca kendi yolunun kanıtını gösterir. Kanıtı olmayan yol hata verir.
+
+`scan` komutuna henüz bağlı değil; kurallar yazılınca bağlanacak.
+
+**Kontroller:** 866 test geçti, 1 test atlandı. Atlanan, İdil'in kural örneklerini bekleyen boş tablo.

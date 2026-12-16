@@ -1,7 +1,6 @@
 """Shared data models (R3) that cross module boundaries.
 
-Extraction, observation and evidence models exist so far; Finding will be added with ``checks/``
-and ``trust.py``.
+Extraction, observation, check, finding and evidence models.
 """
 
 from __future__ import annotations
@@ -9,7 +8,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, computed_field
 
 from ghostmap.probe_policy import is_denylisted, needs_review
 
@@ -318,6 +317,40 @@ class CheckResult(BaseModel):
     context: list[str] = []  # facts that help to judge the result
     affected: list[str] = []  # request targets
     evidence_ids: list[str] = []
+
+
+# --- findings (trust engine) ---------------------------------------------------------------------------
+
+ObservationConfidence = Literal["high", "medium", "low", "inconclusive"]
+Impact = Literal["high", "medium", "low", "none"]
+FindingStatus = Literal["finding", "potential", "false_alarm", "inconclusive", "pass"]
+
+
+class SourceLocation(BaseModel):
+    """Where a path was found in the JavaScript."""
+
+    model_config = ConfigDict(frozen=True)
+
+    file_url: str
+    offset: int
+
+
+class Finding(BaseModel):
+    """One judged check result for one path. The judgement comes from the rules in ``trust.py``."""
+
+    model_config = ConfigDict(frozen=True)
+
+    check_id: str
+    timestamp: AwareDatetime
+    target_path: str | None  # None: the check saw no suitable response
+    source: list[SourceLocation] = []  # empty for "/", canaries and the source map address
+    evidence_summary: str
+    evidence_id: list[str]
+    observation_confidence: ObservationConfidence
+    impact: Impact
+    status: FindingStatus
+    rationale: str = Field(min_length=1)
+    remediation: str
 
 
 # --- evidence (D19) ---------------------------------------------------------------------------------

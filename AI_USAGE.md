@@ -170,3 +170,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** `src/ghostmap/checks/disclosure.py`, `tests/test_disclosure.py`, `docs/{story-notes,aciklamalar}.md`
 - **AI generated:** Offline analysis of `trial-2` and comparison with the first run; the version field check no longer passes if fields are missing; 1 more test (855 total).
 - **İdil changed/decided:** Ran `trial-2` and verified the evidence.
+
+## 2026-12-16 — trust engine, structure only
+
+- **Module/files:** `src/ghostmap/trust.py` (new), `src/ghostmap/models.py` (`Finding`), `tests/test_trust.py` (new), `docs/aciklamalar.md`
+- **AI generated:** Data model and structure (cases, order of the rules, rationale), four marked placeholders that raise an error, test harness with replacement rules; 11 more tests (866 total, 1 skipped until the rules exist). **No trust rule was written by the AI.**
+- **İdil changed/decided:** Trust engine before D20. The rules are still to be designed by İdil.
