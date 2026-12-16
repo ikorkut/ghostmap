@@ -1,4 +1,4 @@
-"""Extractor: find route and endpoint candidates in the collected JavaScript (D2, D3, D4, D9–D13, D15).
+"""Extractor: find route and endpoint candidates in the collected JavaScript (D2, D3, D4, D9–D13, D15, D18).
 
 How it works:
 
@@ -53,7 +53,7 @@ UNRESOLVED_PREFIX = "{unresolved}"
 BODYLESS_METHODS = frozenset({"GET", "HEAD", "DELETE"})  # second argument is the options object, not a body
 
 ROUTE_KEYS = frozenset({"component", "loadComponent", "loadChildren", "children", "redirectTo", "canActivate", "canMatch"})
-CATEGORY_ORDER = {"server_api": 0, "server_page": 1, "client_route": 2, "external_url": 3, "noise": 4}
+CATEGORY_ORDER = {"server_api": 0, "server_page": 1, "client_route": 2, "external_url": 3, "unclassified": 4, "noise": 5}
 SNIPPET_BEFORE = 60
 SNIPPET_AFTER = 100
 SNIPPET_MAX = 200
@@ -64,6 +64,7 @@ _IDENTIFIER = re.compile(r"^[\w$]+$")
 CLASS_HEADER = re.compile(r"(?<![\w$.\-])class(?:\s+[\w$]+)?(?:\s+extends\s+[^{;]+)?\s*\{")
 HOST_ASSIGNMENT = re.compile(r"(?<![\w$.])(this\.)?host\s*=(?![=>])\s*")
 DECLARATION = re.compile(r"(?<![\w$.])(?:let|const|var)\s+")
+FETCH_CALL = re.compile(r"(?:(?<![\w$.])|(?<![\w$.])(?:window|globalThis|self)\.)fetch(?=\()")
 HTTP_CALL = re.compile(r"\.http\.(get|post|put|patch|delete|head)\(")
 ROUTER_CALL = re.compile(r"\.(?:forRoot|forChild)\(\s*")
 PATH_KEY = re.compile(r"(?<![\w$.])path\s*:\s*(?=[`'\"])")
@@ -387,6 +388,7 @@ class _Scanner:
         self.find_classes()
         self.service_bases()
         self.http_calls()
+        self.fetch_calls()
         self.route_arrays()
         self.route_objects()
         self.matchers()
@@ -539,6 +541,26 @@ class _Scanner:
                 method in BODYLESS_METHODS and _has_params_option(self.src, expression.end),
             )
 
+    def fetch_calls(self) -> None:
+        """Calls of the browser's ``fetch(url, options)``. ``this.fetch(`` is a library's own method."""
+        for match in FETCH_CALL.finditer(self.src):
+            if _is_function_definition(self.src, match.end()):
+                continue
+            expression = self.expression_at(match.end() + 1)
+            pieces = self.pieces_of(expression) if expression and expression.text else None
+            if expression is None or not pieces:
+                continue
+            pieces, heuristic, reason = self.resolve(pieces, expression.start)
+            self.add_url(
+                normalize_url(pieces, self.base_origin),
+                expression.start,
+                heuristic or "F_fetch",
+                "server_api",
+                "medium" if heuristic else "high",
+                _fetch_method(self.src, expression.end),
+                reason or "context_not_supported",
+            )
+
     def route_arrays(self) -> None:
         for match in ROUTER_CALL.finditer(self.src):
             array_start = self._route_array_start(match.end())
@@ -584,7 +606,7 @@ class _Scanner:
     def route_objects(self) -> None:
         """``path:`` keys outside a recognised route array (for example in lazy chunks)."""
         for match in PATH_KEY.finditer(self.src):
-            if self.is_consumed(match.start()):
+            if self.is_consumed(match.start()) or not _is_object_key(self.src, match.start()):
                 continue
             expression = self.expression_at(match.end())
             value = string_value(expression.text) if expression else None
@@ -602,6 +624,8 @@ class _Scanner:
 
     def matchers(self) -> None:
         for match in MATCHER_KEY.finditer(self.src):
+            if not _is_object_key(self.src, match.start()):
+                continue
             self.result.unextractable.append((match.start(), "R_matcher"))
 
     def navigation(self) -> None:
@@ -681,6 +705,8 @@ class _Scanner:
 
     def url_options(self) -> None:
         for match in URL_KEY.finditer(self.src):
+            if not _is_object_key(self.src, match.start()):
+                continue
             expression = self.expression_at(match.end())
             pieces = self.pieces_of(expression) if expression and expression.text else None
             if expression is None or not pieces:
@@ -699,6 +725,8 @@ class _Scanner:
 
     def translation_prefixes(self) -> None:
         for match in PREFIX_KEY.finditer(self.src):
+            if not _is_object_key(self.src, match.start()):
+                continue
             expression = self.expression_at(match.end())
             prefix = string_value(expression.text) if expression else None
             if expression is None or prefix is None or not prefix.startswith("/"):
@@ -751,7 +779,7 @@ def _category_by_shape(path: str) -> Category:
         return "server_api"
     if re.search(r"\.[A-Za-z0-9]{1,5}$", path):
         return "server_page"
-    return "client_route"
+    return "unclassified"  # the shape alone does not make a string a route (D18)
 
 
 def _previous_text(src: str, index: int, length: int = 40) -> str:
@@ -832,6 +860,38 @@ def _is_rebound(code: str, name: str) -> bool:
     assignments = re.findall(word + r"\s*\+?=(?![=>])", code)
     parameter = re.search(word + r"\s*=>|\([^()]*" + word + r"[^()]*\)\s*=>|function[^(]*\([^()]*" + word, code)
     return len(assignments) > 1 or parameter is not None
+
+
+def _is_object_key(src: str, start: int) -> bool:
+    """An object key follows ``{`` or ``,``. Text such as `` `Invalid path: `+s `` does not."""
+    return src[max(0, start - 200) : start].rstrip().endswith(("{", ","))
+
+
+def _is_function_definition(src: str, parenthesis: int) -> bool:
+    """``fetch(e,t){…}`` defines a method called fetch, it does not call the browser function."""
+    try:
+        end = skip_balanced(src, parenthesis)
+    except ScanError:
+        return False
+    return src[end : end + 20].lstrip().startswith("{")
+
+
+def _fetch_method(src: str, url_end: int) -> str | None:
+    """GET without a ``method`` option, otherwise that method. ``None`` if it cannot be read."""
+    if not src.startswith(",", url_end):
+        return "GET"
+    options = read_expression(src, url_end + 1)
+    if options is None or not (options.text.startswith("{") and options.text.endswith("}")):
+        return None
+    entries = split_top_level(options.text[1:-1], ",")
+    if entries is None:
+        return None
+    for entry in entries:
+        key = re.match(r"""(["']?)method\1\s*(:|$)""", entry)
+        if key:
+            value = string_value(entry[key.end() :].strip()) if key.group(2) else None
+            return value.upper() if value else None
+    return None if any(entry.startswith("...") for entry in entries) else "GET"
 
 
 def _has_params_option(src: str, url_end: int) -> bool:
@@ -931,6 +991,7 @@ def extract(collection: CollectionResult) -> ExtractionResult:
                 UnextractableRoute(file_url=file.url, offset=offset, line=line, column=column, pattern=pattern, snippet=_snippet(src, offset))
             )
 
+    _join_unclassified(merged, order)
     for entry in merged.values():
         # One resolved occurrence is enough: the path is then known.
         entry["unresolved"] = all(reason is not None for reason in entry["reasons"])
@@ -959,6 +1020,17 @@ def extract(collection: CollectionResult) -> ExtractionResult:
         unextractable=unextractable,
         stats=ExtractionStats(files_scanned=len(collection.files), expressions_read=read, expressions_unreadable=unreadable),
     )
+
+
+def _join_unclassified(merged: dict[tuple, dict], order: dict[tuple, tuple[int, int]]) -> None:
+    """A string without context that equals a known client route is another source of that route."""
+    for key in [key for key in merged if key[0] == "unclassified"]:
+        route = merged.get(("client_route", *key[1:]))
+        if route is not None:
+            entry = merged.pop(key)
+            del order[key]
+            route["sources"].extend(entry["sources"])
+            route["reasons"].extend(entry["reasons"])
 
 
 def _redirect_variants(merged: dict[tuple, dict], order: dict[tuple, tuple[int, int]]) -> set[tuple]:

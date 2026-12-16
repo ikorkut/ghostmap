@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 from ghostmap.probe_policy import is_denylisted, needs_review
 
-Category = Literal["server_api", "server_page", "client_route", "external_url", "noise"]
+Category = Literal["server_api", "server_page", "client_route", "external_url", "unclassified", "noise"]
 Confidence = Literal["high", "medium", "low"]
 QueryKind = Literal["constant", "dynamic", "masked"]
 

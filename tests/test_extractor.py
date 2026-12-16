@@ -323,7 +323,7 @@ def test_noise_rules(src: str, rule: str) -> None:
     [
         ("adminPath=`/rest/admin/application-version`", "server_api"),
         ("img=`/assets/public/images/logo.png`", "server_page"),
-        ("tab=`/accounting`", "client_route"),
+        ("tab=`/accounting`", "unclassified"),
         ("link=`https://owasp.org`", "external_url"),
         ("v=`/api/10`", "server_api"),
     ],
@@ -517,6 +517,82 @@ def test_no_note_when_the_code_also_calls_without_params() -> None:
 def test_no_note_when_nothing_is_probed() -> None:
     c = by_path(run(file("a.js", "this.http.get(`/rest/reset`,{params:e})")), "/rest/reset")
     assert (c.has_runtime_params, c.probe_eligible, c.probe_notes) == (True, False, [])
+
+
+# --- fetch calls (D18) ------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("call", "methods"),
+    [
+        ("fetch(`/rest/x`)", ["GET"]),
+        ("window.fetch('/rest/x')", ["GET"]),
+        ("fetch(`/rest/x`,{headers:h})", ["GET"]),
+        ("fetch(`/rest/x`,{method:`post`,body:b})", ["POST"]),
+        ("fetch(`/rest/x`,{'method':'DELETE'})", ["DELETE"]),
+        ("fetch(`/rest/x`,{method:m})", []),  # known only at runtime
+        ("fetch(`/rest/x`,options)", []),
+        ("fetch(`/rest/x`,{...options})", []),
+    ],
+)
+def test_fetch_method(call: str, methods: list[str]) -> None:
+    c = by_path(run(file("a.js", f"async()=>{{await {call}}}")), "/rest/x")
+    assert (c.category, c.http_methods, c.extraction_confidence) == ("server_api", methods, "high")
+    assert [s.pattern for s in c.sources] == ["F_fetch"]
+
+
+def test_fetch_with_dynamic_part_and_external_address() -> None:
+    result = run(file("a.js", "fetch(`/rest/x/${id}`);fetch(`https://example.com/list.json`)"))
+    assert by_path(result, "/rest/x/{param1}").probe_block_reasons == ["parametric"]
+    assert by_path(result, "https://example.com/list.json").category == "external_url"
+
+
+@pytest.mark.parametrize("src", ["this.fetch(`/rest/x`)", "class e{fetch(e,t){return 1}}", "prefetch(`/rest/x`)"])
+def test_other_functions_called_fetch_are_not_fetch_calls(src: str) -> None:
+    assert not [f for f in found(src) if f.pattern == "F_fetch" or f.unresolved_reason]
+
+
+def test_one_call_without_params_removes_the_note() -> None:
+    with_params = file("a.js", "this.http.get(`/rest/x`,{params:e})")
+    without = file("b.js", "fetch(`/rest/x`)")
+    assert by_path(run(with_params), "/rest/x").probe_notes != []
+    assert by_path(run(with_params, without), "/rest/x").probe_notes == []
+
+
+def test_post_without_params_does_not_remove_the_note() -> None:
+    src = "this.http.get(`/rest/x`,{params:e});fetch(`/rest/x`,{method:`POST`})"
+    assert by_path(run(file("a.js", src)), "/rest/x").probe_notes != []
+
+
+# --- strings without context (D18) --------------------------------------------------------------------------
+
+
+def test_string_without_context_is_unclassified_and_never_probed() -> None:
+    c = by_path(run(file("a.js", "x=`/WO!_$dX$`;")), "/WO!_$dX$")
+    assert (c.category, c.extraction_confidence) == ("unclassified", "low")
+    assert c.probe_block_reasons == ["category_not_probeable"]
+
+
+@pytest.mark.parametrize("names", [("a.js", "b.js"), ("b.js", "a.js")])
+def test_string_equal_to_a_known_route_is_one_more_source(names: tuple[str, str]) -> None:
+    sources = {"a.js": "this.router.navigate([`/search`])", "b.js": "tab=`/search`;"}
+    result = run(*[file(name, sources[name]) for name in names])
+    c = by_path(result, "/search")
+    assert (c.category, c.extraction_confidence) == ("client_route", "high")
+    assert {s.pattern for s in c.sources} == {"N_navigate", "S_sweep"}
+
+
+@pytest.mark.parametrize("word", ["path", "url", "prefix", "matcher"])
+def test_error_text_is_not_an_object_key(word: str) -> None:
+    src = f"if(!u)throw new RangeError(`Invalid {word}: `+s);if(a==`/`)r.push(u[0]==`*`?``:u[0]);b=`)`;"
+    result = run(file("a.js", src))
+    assert [c.category for c in result.candidates if c.category != "noise"] == []
+    assert result.unextractable == []
+    assert (result.stats.expressions_read, result.stats.expressions_unreadable) == (0, 0)
+
+
+def test_object_key_after_whitespace_is_still_found() -> None:
+    assert by_path(run(file("a.js", "x={\n  path: `lazy`, component: c}")), "/lazy").category == "client_route"
 
 
 # --- whole extraction: merge, sources, redirect rule, stats ---------------------------------------------------------

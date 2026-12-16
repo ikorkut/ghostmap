@@ -26,7 +26,7 @@ def test_constant_get_server_path_is_eligible() -> None:
     assert c.probe_block_reasons == []
 
 
-@pytest.mark.parametrize("category", ["client_route", "external_url", "noise"])
+@pytest.mark.parametrize("category", ["client_route", "external_url", "unclassified", "noise"])
 def test_non_server_categories_are_blocked(category: str) -> None:
     assert candidate(category=category).probe_block_reasons == ["category_not_probeable"]
 

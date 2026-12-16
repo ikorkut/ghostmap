@@ -1,6 +1,6 @@
 # Rules of Engagement
 
-What GhostMap may send to the target, and what it may not. Background: D5–D8, D11 and D14–D17 in
+What GhostMap may send to the target, and what it may not. Background: D5–D8, D11 and D14–D18 in
 [decisions.md](decisions.md).
 
 - **Approved by:** İdil Korkut
@@ -9,11 +9,32 @@ What GhostMap may send to the target, and what it may not. Background: D5–D8, 
 
 | File | SHA-256 |
 |---|---|
+| `http://127.0.0.1:3000/about.component-IIqZi-j4.js` | `729bcc56409945b2bfc604f03e0d16a74e637ed5a2943b193f856dcddfd60264` |
+| `http://127.0.0.1:3000/chunk-ChpS9ZCw.js` | `4d4949fe2a7984a0644c5005c0ff66f017dbcc10c2c7354c22edeba70b281c88` |
+| `http://127.0.0.1:3000/chunk-DBPdFzgj.js` | `97f1c69840855dfd1497f72d325d97f1c93caf45ed10ee0599c2967757a8b8aa` |
+| `http://127.0.0.1:3000/chunk-DLd71CGW.js` | `1ac6ae38c5973c6d41999534cc3cdf38bb227bdf06dfd0c6d6c2ca8587372b8d` |
+| `http://127.0.0.1:3000/chunk-DUxhVIAN.js` | `4546571781a8d7bd092564e662b344ba04bd1cd441066d43c56b45dcf9876b11` |
+| `http://127.0.0.1:3000/chunk-LgKEbQmx.js` | `141d3aef8fbb7b3bf594bea40210df8491bbdf97c399a33c7b27dcb978247cad` |
+| `http://127.0.0.1:3000/chunk-efcD3uPo.js` | `ebae935f2baeb979266199427c631c063681ed14ee0f4816fd2fbd3c26740026` |
+| `http://127.0.0.1:3000/coding-challenge-page.component-BOWkjkOR.js` | `ab22879bcceba403f1cdbc94bad698e6d1e357dee85d9d12a3972eb60a68a57b` |
+| `http://127.0.0.1:3000/confetti-CBIxuiwe.js` | `b5b2c663c63a35de3bc67a2a42effb3e5b61cf79474ef9d6d5f1066ae8f9b3c3` |
+| `http://127.0.0.1:3000/faucet.module-CoXa6ab1.js` | `c8775c70bf0bf9d80a02fd0be92be92c8ceb82e9e2c4c27fd7e30020f85a5453` |
+| `http://127.0.0.1:3000/hacking-instructor-DbmTMcjp.js` | `30be8a68d3535fac52e44e019696108ad9304cb8584969dd7a4c4aa0b3e6b6ea` |
 | `http://127.0.0.1:3000/main.js` | `fb1826ca37a7dfe5427735856de50d55a038d728f2cf2441595b2cf40aa3f36c` |
+| `http://127.0.0.1:3000/polyfills.js` | `15c6f58707b9b19116fde3a3f6a0ce9cf83427d64a91e95cb91fe1056c3da616` |
+| `http://127.0.0.1:3000/recycle.component-JGiJ1XBA.js` | `b24284cecb366d7ec1875c7b05fe9d6d8df07baa76d67b61f5859d054f5de457` |
+| `http://127.0.0.1:3000/rolldown-runtime-BoHGiXSq.js` | `68e9792c539bcfd8cb3a9516d0b216cfa70fcbd0fc02738f58ee7196f91e29fb` |
+| `http://127.0.0.1:3000/scripts.js` | `f9a518486ced55510682d2a2b5896b6a1d2cb9566c46291994180863810d894b` |
+| `http://127.0.0.1:3000/wallet-web3.module-DwWXfKLX.js` | `7b256f9f0d7574af03876b40a80d3eb5a630e885d52f2963207614c6cec57b91` |
+| `http://127.0.0.1:3000/web3-sandbox.module-DhjOzxRO.js` | `76b506c4b5f51cf7489f03b6b76bf65b4f099e5b12609fb21a5b0089b0d75a6b` |
 
-**The manifest is not complete yet.** It holds the `main.js` saved during the research phase, the only
-file the list was made from. Before the official run, only the collector and the extractor are run; İdil
-then reviews the new candidates and approves the full manifest. Until then the prober refuses to probe.
+Manifest approved against the currently installed Juice Shop image; if the organiser's official version
+differs, the manifest and probe list must be re-approved. Installed image: `bkimminich/juice-shop`, version
+20.5.0, digest `sha256:4ad6595d7d2163136f8e54aaf6a38dea37aa1d470f46cd4da1160e659f6ccccd`.
+
+The files were collected on 2026-12-16 in a run of only the collector and the extractor (19 GET requests, no
+probing). The files other than `main.js` contain one more probe-eligible candidate,
+`/assets/public/images/hackingInstructor.png`. İdil did not approve it; it is recorded as `not_approved`.
 
 The approval covers the requests listed here, for exactly these files. If any JavaScript file is changed,
 added or removed, or the extractor finds a new candidate, a new approval is needed.
@@ -68,7 +89,7 @@ shows: "probe differs from the code's request: runtime params omitted" (D15).
 |---|---|---|
 | 1 | `/api/Addresss` | Service base that the code calls directly with GET. |
 | 2 | `/api/Cards` | Service base that the code calls directly with GET. |
-| 3 | `/api/Challenges/` † | Constant path, called with GET in `find()`. |
+| 3 | `/api/Challenges/` | Constant path, called with GET in `find()`. |
 | 4 | `/api/Challenges/?key=nftMintChallenge` ‡ | Reads the challenge list with a filter written in the code. |
 | 5 | `/api/Deliverys` | Service base that the code calls directly with GET. |
 | 6 | `/api/Feedbacks/` † | Constant path, called with GET; its POST is not used. |

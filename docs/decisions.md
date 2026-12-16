@@ -55,7 +55,7 @@ small and avoids copying third-party code into them, while the hash still proves
 
 **Decision**
 Every extracted candidate gets exactly one category: `server_api`, `server_page`, `client_route`,
-`external_url` or `noise`. Two properties are independent of the category:
+`external_url`, `unclassified` (added by D18) or `noise`. Two properties are independent of the category:
 `parametric` (bool) and `extraction_confidence` (`high` / `medium` / `low`).
 Classification uses the **context** in which the string appears, not the shape of the path:
 an argument of `http.<method>(`, a `path:` key in the route array, `navigate` / `routerLink`,
@@ -69,7 +69,7 @@ separate from the category lets the report and the trust engine reason about eac
 
 **Consequences**
 - The extractor stores the context (pattern name, source file, offset) with each candidate, for evidence.
-- Only `server_api` and `server_page` candidates can ever be probed; `client_route`, `external_url` and `noise` are inventory only.
+- Only `server_api` and `server_page` candidates can ever be probed; `client_route`, `external_url`, `unclassified` and `noise` are inventory only.
 - Strings found without a known context get `low` confidence, or are classified as `noise`.
 
 ---
@@ -439,9 +439,8 @@ changed application is reviewed again, also when the change is in a lazily loade
 - Approval is for the exact path and query.
 - Loading and checking are in `probe_policy.py`; `prober.py` checks before its first request, and checks the
   list again directly before each probe.
-- The stored manifest currently holds only `main.js` from the research phase, so a live run stops with
-  "re-approval required". Before the official run, only the collector and the extractor are run; İdil then
-  reviews the candidates from the other files and approves the full manifest.
+- On 2026-12-16 the collector and the extractor were run alone; İdil reviewed the new candidates and
+  approved the manifest of 18 files. The probe list stays at 34 requests.
 
 ---
 
@@ -474,3 +473,33 @@ enough; servers often run the same code for HEAD, so it is not safer either.
 - The prober records facts only. Rules for judging them belong to the trust engine and are İdil's.
 - JSON field names are normally not personal data, but an API may use data as keys. Names that look like
   e-mail addresses or tokens are masked; other cases cannot be recognised.
+
+---
+
+## D18. `fetch` calls, strings without context, and keys inside text
+
+**Context**
+The pre-run over all 18 JavaScript files showed three gaps: `fetch(...)` calls were not recognised, strings
+such as `/WO!_$dX$` counted as client routes only because they start with `/`, and error texts such as
+`` `Invalid path: `+s `` were read as `path:` keys.
+
+**Decision**
+- `fetch(url, options)` is a context like `http.get(`. Without a `method` option it is GET, otherwise the
+  given method. If the options are not readable (a variable, a spread, a computed method), the method is
+  recorded as unknown.
+- A string found only by the sweep, without a route context, is `unclassified`, not `client_route`. The
+  report shows this group separately. If the same path is a known client route, the string is one more
+  source of that route.
+- `path:`, `url:`, `prefix:` and `matcher:` count as object keys only directly after `{` or `,`.
+
+**Rationale**
+D2 says that the context decides, not the shape; the sweep broke that rule for client routes. Counting such
+strings as routes makes the attack surface look larger than it is.
+
+**Consequences**
+- The note of D15 appears only if every GET call of a candidate uses runtime params. `/api/Challenges/` is
+  also called with `fetch` without params, so it no longer has the note.
+- `unclassified` is never probed.
+- `this.fetch(` and definitions of a method called `fetch` are ignored: they belong to libraries.
+- Sweep results that look like server addresses (`/rest/…`, `/api/…`) or files keep their category.
+- The approved probe list is unchanged (checked automatically: the same 34 requests).

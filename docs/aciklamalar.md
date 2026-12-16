@@ -457,3 +457,34 @@ Yükleme ve kontrol fonksiyonları `probe_policy.py`'de hazır. Prober yazıldı
 **Kontroller:** 517 test geçti. 27 koruma bozma denemesinin 25'i ilk seferde yakalandı. Kaçan 2'si için test eklendi ve onlar da yakalandı. Ağa istek gönderilmedi.
 
 **Sıradaki:** onaylı manifestoda şimdilik yalnızca `main.js` var, bu yüzden prober canlı çalıştırmada bilerek durur. Önce yalnızca collector + extractor çalışacak, yeni adayları ve tam manifestoyu İdil onaylayacak.
+
+---
+
+## Ön çalıştırma, tam manifesto ve D18 (2026-12-16)
+
+**Ön çalıştırma:** yalnızca collector + extractor, 19 GET, yoklama yok. 18 JS dosyası toplandı. `main.js` araştırmadakiyle birebir aynı. 34 onaylı adayın hepsi bulundu.
+
+**İdil'in kararları**
+- 18 dosyalık manifesto onaylandı. Onay, kurulu Juice Shop imajı (20.5.0) için geçerli; resmi sürüm farklıysa yeniden onay gerekir.
+- `hackingInstructor.png` onaylanmadı, raporda `not_approved` olarak görünecek.
+
+**D18: extractor'da düzeltilen üç eksik**
+1. `fetch(...)` artık tanınıyor. `method` yoksa GET; seçenekler okunamıyorsa metot "bilinmiyor".
+2. Yalnızca `/` ile başladığı için route sanılan metinler artık `unclassified`. Aynı yol gerçek bir route ise onun ek kaynağı oluyor.
+3. `Invalid path: ` gibi hata metinleri artık `path:` anahtarı sanılmıyor. Anahtar sayılması için hemen öncesinde `{` veya `,` olmalı.
+
+**Önce ve sonra (18 dosya, çevrimdışı)**
+
+| | Önce | Sonra |
+|---|---|---|
+| client_route | 63 | 52 |
+| unclassified | – | 11 |
+| okunamayan ifade | 3 | 0 |
+| "runtime params omitted" notu | 6 | 5 |
+| onaylı ve yoklanabilir | 34 | 34 (aynı istekler) |
+
+`/api/Challenges/` notu kalktı, çünkü kod bu adresi `fetch` ile parametresiz de çağırıyor. Bu aday ve `/rest/admin/application-configuration` artık high güvende; bu yalnızca yoklama sırasını etkiler.
+
+**Anahtar sayımı:** 91 dış adresin 0'ında sır var. Anahtarlar adresin içinde değil, ayrı sabitlerde duruyor. Ayrıntı `backlog.md`'de, değerler yazılmadı.
+
+**Kontroller:** 540 test geçti, 9 koruma bozma denemesinin hepsi yakalandı.

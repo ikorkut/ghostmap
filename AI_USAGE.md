@@ -133,3 +133,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
   - Two bugs found and fixed on the way: a body with broken compression (`http.py`) and an unparseable `Location` header (`scope.py`) would have crashed a scan.
   - 101 more tests (517 total). 27 mutation checks: 25 caught at once; tests were added for the 2 missed ones (approved but blocked by the rules; index content type), which are now caught.
 - **İdil changed/decided:** Approved the plan (6 opening canaries, match definition with 5% for `similar`, two passes, JSON field names without values, stop conditions, separate module); added the manifest of all JavaScript files as the scope of the approval and the closing canaries with the drift warning; new candidates from other files are reviewed before the official run.
+
+## 2026-12-16 — pre-run, full manifest, extractor fixes (D18)
+
+- **Module/files:** `src/ghostmap/{extractor,models}.py`, `tests/test_{extractor,models}.py`, `policy/approved_probes.json`, `docs/{decisions,rules-of-engagement,backlog,aciklamalar}.md`
+- **AI generated:** Pre-run of collector and extractor (19 GET requests, approved by İdil beforehand); manifest and list of 115 new candidates; found the missing `fetch` support, the wrong client routes and the wrong note; implemented the fixes; 23 more tests (540 total) and nine mutation checks, all caught; automatic comparison showing the same 34 approved requests; offline count of secret-like values without printing them.
+- **İdil changed/decided:** Approved the manifest of 18 files and rejected one new candidate; the re-approval note for a different Juice Shop version; `unclassified` as a separate category; the rule for the runtime params note; asked for the count as input for the backlog.
