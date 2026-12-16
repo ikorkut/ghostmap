@@ -157,6 +157,12 @@ def test_version_field(name: str, outcome: str) -> None:
     assert only("version_field", answer(json_fields={name: False})).outcome == outcome
 
 
+def test_version_field_with_missing_fields() -> None:
+    cut = {"fields_complete": False}
+    assert only("version_field", answer(json_fields={"a": False}, **cut)).outcome == "inconclusive"
+    assert only("version_field", answer(json_fields={"version": False}, **cut)).outcome == "issue"
+
+
 def test_server_header() -> None:
     assert only("server_header", answer()).outcome == "pass"
     named = only("server_header", answer("/a", ("X-Powered-By", "Express")))

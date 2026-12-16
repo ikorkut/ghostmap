@@ -23,3 +23,12 @@ Material for the narrative README that will be written before the submission. Ev
   sensitive field check could have passed on data it never saw. The cut is now recorded and gives `inconclusive`.
 - **A name list that was too literal:** `geoStalkingMetaSecurityAnswer` in the application configuration was missed,
   because only exact names counted. Instead of one more exception, names are now split into words and the end is compared.
+- **Second trial run (2026-12-16):** 98 requests, 34/34 approved probes, 0 late redactions, stable baseline, chain valid.
+  All 34 probes gave the same status, type and size as in the first run; only `/rest/captcha/` and `/rest/languages`
+  had other content.
+- **`/rest/memories/`, second look:** without authentication, `email`, `password` and `deluxeToken` are filled in at
+  least one record; `totpSecret` and `lastLoginIp` are empty in all of them. Recording "empty or not" answered the
+  question without storing a value. Whether the filled values are real or masked is not known. Pending Trust evaluation.
+- **Error pages talk too much:** the 500 pages for unknown `/rest` and `/api` paths contain a JavaScript stack trace and
+  the framework version. The canaries, sent only to detect soft 404s, found this as a side effect.
+- **Inference confirmed:** the index page's own headers are the same as those inferred from the canary, except the date.

@@ -164,3 +164,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** `src/ghostmap/checks/{disclosure,offline}.py` (new), `src/ghostmap/checks/{__init__,base,headers,csp,cookies,cors}.py`, `src/ghostmap/{cli,fingerprint}.py`, `tests/test_{disclosure,offline}.py` (new), `tests/test_{checks,cli,fingerprint}.py`, `README.md`, `docs/{decisions,story-notes,aciklamalar}.md`
 - **AI generated:** Disclosure checks; reading stored evidence for offline checks; record of JSON fields that are too deep; 112 more tests (854 total); 26 mutation checks, one of which showed a missing test (added); an offline run on the trial evidence.
 - **İdil changed/decided:** Pointed out that using the canary's headers for the index page is an inference: it must be marked in the results, used only when the headers are missing, and never for an official run. Asked for the CSP mistake in the story notes. Replaced the AI's proposal of a single exception for `securityAnswer` with a general rule (split names into words, compare the last one or two) and kept `privacyContactEmail` out as a public address. Runs `trial-2`.
+
+## 2026-12-16 — review of the second trial run
+
+- **Module/files:** `src/ghostmap/checks/disclosure.py`, `tests/test_disclosure.py`, `docs/{story-notes,aciklamalar}.md`
+- **AI generated:** Offline analysis of `trial-2` and comparison with the first run; the version field check no longer passes if fields are missing; 1 more test (855 total).
+- **İdil changed/decided:** Ran `trial-2` and verified the evidence.

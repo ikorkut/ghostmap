@@ -577,3 +577,16 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 **Kontroller:** 854 test geçti. 26 koruma bozma denemesinin 25'i yakalandı, kaçan biri için test eklendi.
 
 **Sırada:** `trial-2`. Stack trace ve dolu/boş bilgisi ancak yeni taramada görülebilir.
+
+---
+
+## trial-2 sonuçları (2026-12-16)
+
+**Sonuç:** 98 istek, 34/34 yoklama, zincir `valid`, geç maskeleme 0. İki denemenin durum kodları, türleri ve boyutları aynı.
+
+- **`/rest/memories/`:** `email`, `password`, `deluxeToken` en az bir kayıtta dolu; `totpSecret` ve `lastLoginIp` hep boş. Dolu değerlerin gerçek mi maskeli mi olduğunu bilmiyoruz.
+- **Stack trace:** `/rest` ve `/api` altındaki bilinmeyen yolların, `/dataerasure` ve `/rest/order-history` yollarının hata sayfalarında var.
+- **Ana sayfa başlıkları:** Kanaryadan yaptığımız çıkarım doğruymuş; tek fark tarih.
+- **Düzeltme:** Alanları eksik kaydedilen yanıta sürüm alanı kontrolü de artık `pass` değil `inconclusive` diyor.
+
+**Kontroller:** 855 test geçti.

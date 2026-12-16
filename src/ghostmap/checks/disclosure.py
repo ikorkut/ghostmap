@@ -137,6 +137,8 @@ def _version_field(response: Response) -> Fact:
     """Only a top-level ``version``: deeper ones often describe a record and not the application."""
     if any(name.lower() == "version" for name in response.json_fields or {}):
         return Fact("disclosure.version_field", "issue", "the response has a top-level version field")
+    if not response.fields_complete:
+        return Fact("disclosure.version_field", "inconclusive", "not all fields were recorded")
     return Fact("disclosure.version_field", "pass", "no top-level version field")
 
 
