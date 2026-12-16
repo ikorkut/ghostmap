@@ -378,3 +378,53 @@ Karar: `decisions.md` D13. Fikir listesi: `docs/backlog.md`.
 Kalan tek `unresolved`: `fetchNotification(t){return this.http.get(t)}`. Adres metoda dışarıdan parametre olarak geliyor.
 
 **Kontroller:** 353 test geçti. 8 koruma tek tek bozuldu, 8'i de testlerce yakalandı. Extractor'dan bağımsız bir regex ile 59 `this.host` çağrısı karşılaştırıldı, fark çıkmadı. Ağa istek gönderilmedi.
+
+---
+
+## D14: yoklama dışı listesi ve inceleme kuralı (2026-12-16)
+
+**Neden?** GET'in yan etkisiz olması beklenir ama her uygulama buna uymaz. İki katman var (`src/ghostmap/probe_policy.py`):
+
+1. **Yoklama dışı listesi:** Buradaki yollar hiçbir zaman yoklanmaz, onay da bunu değiştirmez. İlk madde `GET /rest/web3/nftMintListen`.
+2. **İnceleme kuralı:** Adında eylem bildiren bir kelime (listen, start, delete, mint…) geçen GET adayına `needs_review` eklenir. İdil tam olarak o isteği onaylarsa yoklanabilir.
+
+**Neden kelimeyi metnin her yerinde arıyoruz?** Fazladan eşleşme yalnızca bir elle inceleme demektir; kaçırılan yan etkili bir istek daha pahalıdır.
+
+**Sonuç:** yoklanabilir aday 37'den 35'e indi. `nftMintListen` yasaklandı, `/api/Challenges/?key=nftMintChallenge` incelemeye düştü.
+
+**Sınırı:** Kelime listesi her yan etkiyi yakalayamaz. Bu yüzden prober'dan önce tam listeyi İdil onaylıyor.
+
+---
+
+## Rules of engagement onayı ve D15 (2026-12-16)
+
+İdil 35 adaylık listeyi inceledi. Onaylı liste `docs/rules-of-engagement.md` dosyasında.
+
+**Kararlar**
+- `saveLoginIp` ve `repeat-notification` yasak listesine eklendi.
+- `save`, `repeat`, `erasure`, `register` kelime listesine eklendi.
+- Elle onaylananlar: `/dataerasure`, `/rest/passkey/register-options`, `/api/Challenges/?key=nftMintChallenge`. Gerekçeler kodda ve belgede yazıyor.
+- Captcha istekleri kaldı: gerçek tarayıcı da aynı istekleri atıyor.
+- Resmi çalıştırma, Kali'nin dış ağ bağlantısı kapalıyken yapılacak.
+
+**Sayı:** 35 − 2 (yasaklanan) + 1 (onaylanan `nftMintChallenge`) = **34 yoklanabilir aday**.
+
+**D15 ne yapıyor?** Kodda `http.get(adres,{params:e})` varsa Angular bu değerleri adrese çalışma anında ekler. Biz bu değerleri bilmiyoruz ve uydurmuyoruz; parametresiz soruyoruz. Extractor `has_runtime_params` alanını kaydediyor, rapor da "probe differs from the code's request: runtime params omitted" notunu gösterecek. 34 adayın 6'sında bu not var.
+
+**Sınırı:** Seçenekler değişkenle verilirse (`http.get(adres, secenekler)`) algılanmaz. Şu anki `main.js`'de yoklanabilir adaylar arasında böyle bir çağrı yok.
+
+**Kontroller:** 399 test geçti, 5 yeni koruma bozma denemesinin hepsi yakalandı. Ağa istek gönderilmedi.
+
+---
+
+## D16: onaylı liste kodda da uygulanıyor (2026-12-16)
+
+**Neden?** Liste yalnızca belgede dursaydı, değişen bir `main.js`'den çıkan yeni aday onaysız yoklanabilirdi.
+
+- `policy/approved_probes.json`: 34 istek, gerekçeleri ve onaylanan `main.js`'in SHA-256 değeri.
+- Bir istek hem kurallara göre yoklanabilir **hem de** listede olmalı. Listede yoksa `not_approved`.
+- Hash tutmazsa veya `main.js` toplanamadıysa hiç yoklama yapılmaz: "re-approval required".
+- Dosya yoksa veya bozuksa hata verilir; "her şeye izin ver" gibi bir varsayılan yok.
+- Bir test, belge ile JSON dosyasının aynı olduğunu kontrol ediyor.
+
+Yükleme ve kontrol fonksiyonları `probe_policy.py`'de hazır. Prober yazıldığında ilk istekten önce bunları çağıracak.

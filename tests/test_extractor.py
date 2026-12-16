@@ -477,6 +477,48 @@ def test_local_variable_stays_unresolved(body: str, reason: str) -> None:
     assert (c.unresolved_reasons, c.extraction_confidence, c.probe_eligible) == ([reason], "low", False)
 
 
+# --- runtime params (D15) -------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("call", "expected"),
+    [
+        ("get(`/rest/x`,{params:e})", True),
+        ("get(`/rest/x`,{responseType:`text`,params:{challenge:e}})", True),
+        ("get(`/rest/x`,{params})", True),
+        ("get(`/rest/x`,{'params':e})", True),
+        ("get(`/rest/x`)", False),
+        ("get(`/rest/x`,{responseType:`text`})", False),
+        ("get(`/rest/x`,{context:{params:e}})", False),
+        ("get(`/rest/x`,{headers:`params:`})", False),
+        ("post(`/rest/x`,{params:e})", False),  # second argument of POST is the body
+    ],
+)
+def test_runtime_params_are_recorded(call: str, expected: bool) -> None:
+    c = by_path(run(file("a.js", f"this.http.{call}.pipe(x)")), "/rest/x")
+    assert c.has_runtime_params is expected
+    assert c.sources[0].has_runtime_params is expected
+
+
+def test_runtime_params_note_is_serialised_without_invented_values() -> None:
+    result = run(file("a.js", "this.http.get(`/rest/x`,{params:{challenge:e}})"))
+    c = by_path(result, "/rest/x")
+    assert c.request_target == "/rest/x"
+    assert c.probe_eligible
+    assert c.model_dump()["probe_notes"] == ["probe differs from the code's request: runtime params omitted"]
+
+
+def test_no_note_when_the_code_also_calls_without_params() -> None:
+    c = by_path(run(file("a.js", "this.http.get(`/rest/x`,{params:e});this.http.get(`/rest/x`)")), "/rest/x")
+    assert c.has_runtime_params
+    assert c.probe_notes == []
+
+
+def test_no_note_when_nothing_is_probed() -> None:
+    c = by_path(run(file("a.js", "this.http.get(`/rest/reset`,{params:e})")), "/rest/reset")
+    assert (c.has_runtime_params, c.probe_eligible, c.probe_notes) == (True, False, [])
+
+
 # --- whole extraction: merge, sources, redirect rule, stats ---------------------------------------------------------
 
 

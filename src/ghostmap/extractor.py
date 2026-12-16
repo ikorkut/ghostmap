@@ -1,4 +1,4 @@
-"""Extractor: find route and endpoint candidates in the collected JavaScript (D2, D3, D4, D9–D13).
+"""Extractor: find route and endpoint candidates in the collected JavaScript (D2, D3, D4, D9–D13, D15).
 
 How it works:
 
@@ -50,6 +50,7 @@ from ghostmap.redaction import looks_like_secret, mask_text
 
 MARK = "\x00"  # stands for one dynamic value while a path is being built
 UNRESOLVED_PREFIX = "{unresolved}"
+BODYLESS_METHODS = frozenset({"GET", "HEAD", "DELETE"})  # second argument is the options object, not a body
 
 ROUTE_KEYS = frozenset({"component", "loadComponent", "loadChildren", "children", "redirectTo", "canActivate", "canMatch"})
 CATEGORY_ORDER = {"server_api": 0, "server_page": 1, "client_route": 2, "external_url": 3, "noise": 4}
@@ -281,6 +282,7 @@ class _Found:
     unresolved_reason: str | None = None  # set only for unresolved candidates
     service_base: bool = False
     noise_rule: str | None = None
+    has_runtime_params: bool = False
 
 
 @dataclass
@@ -343,15 +345,41 @@ class _Scanner:
         confidence: Confidence,
         method: str | None,
         reason: str = "context_not_supported",
+        has_runtime_params: bool = False,
     ) -> None:
         if url.kind == "external":
             category = "external_url"
         elif url.kind == "host_relative":
-            self.add(_Found(url.path, category, "low", pattern, offset, url.query, url.parametric, method, unresolved_reason=reason))
+            self.add(
+                _Found(
+                    url.path,
+                    category,
+                    "low",
+                    pattern,
+                    offset,
+                    url.query,
+                    url.parametric,
+                    method,
+                    unresolved_reason=reason,
+                    has_runtime_params=has_runtime_params,
+                )
+            )
             return
         elif url.kind != "path":
             return
-        self.add(_Found(url.path, category, confidence, pattern, offset, url.query, url.parametric, method))
+        self.add(
+            _Found(
+                url.path,
+                category,
+                confidence,
+                pattern,
+                offset,
+                url.query,
+                url.parametric,
+                method,
+                has_runtime_params=has_runtime_params,
+            )
+        )
 
     # patterns
 
@@ -500,7 +528,16 @@ class _Scanner:
             url = normalize_url(pieces, self.base_origin)
             pattern = heuristic or _http_pattern(expression.text, pieces)
             confidence: Confidence = "medium" if heuristic else "high"
-            self.add_url(url, expression.start, pattern, "server_api", confidence, method, reason or "context_not_supported")
+            self.add_url(
+                url,
+                expression.start,
+                pattern,
+                "server_api",
+                confidence,
+                method,
+                reason or "context_not_supported",
+                method in BODYLESS_METHODS and _has_params_option(self.src, expression.end),
+            )
 
     def route_arrays(self) -> None:
         for match in ROUTER_CALL.finditer(self.src):
@@ -797,6 +834,17 @@ def _is_rebound(code: str, name: str) -> bool:
     return len(assignments) > 1 or parameter is not None
 
 
+def _has_params_option(src: str, url_end: int) -> bool:
+    """Is the argument after the URL an object literal with a ``params`` key? Its values are not read."""
+    if not src.startswith(",", url_end):
+        return False
+    options = read_expression(src, url_end + 1)
+    if options is None or not (options.text.startswith("{") and options.text.endswith("}")):
+        return False
+    entries = split_top_level(options.text[1:-1], ",") or []
+    return any(re.match(r"""(["']?)params\1\s*(?::|$)""", entry) for entry in entries)
+
+
 def _sibling_keys(src: str, key_start: int, value_end: int) -> set[str]:
     """Keys next to a ``path:`` key in the same object literal (a heuristic, D2)."""
     keys: set[str] = set()
@@ -854,6 +902,7 @@ def extract(collection: CollectionResult) -> ExtractionResult:
                 column=column,
                 pattern=found.pattern,
                 http_method=found.http_method,
+                has_runtime_params=found.has_runtime_params,
                 snippet=_snippet(src, found.offset),
             )
             key = (found.category, found.path, tuple(sorted((q.name, q.kind, q.value or "") for q in found.query)))

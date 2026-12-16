@@ -1,0 +1,144 @@
+{
+  "approved_by": "İdil Korkut",
+  "approved_on": "2026-12-16",
+  "script_path": "/main.js",
+  "script_sha256": "fb1826ca37a7dfe5427735856de50d55a038d728f2cf2441595b2cf40aa3f36c",
+  "requests": [
+    {
+      "request": "/api/Addresss",
+      "reason": "Service base that the code calls directly with GET."
+    },
+    {
+      "request": "/api/Cards",
+      "reason": "Service base that the code calls directly with GET."
+    },
+    {
+      "request": "/api/Challenges/",
+      "reason": "Constant path, called with GET in find()."
+    },
+    {
+      "request": "/api/Challenges/?key=nftMintChallenge",
+      "reason": "Reads the challenge list with a filter written in the code."
+    },
+    {
+      "request": "/api/Deliverys",
+      "reason": "Service base that the code calls directly with GET."
+    },
+    {
+      "request": "/api/Feedbacks/",
+      "reason": "Constant path, called with GET; its POST is not used."
+    },
+    {
+      "request": "/api/Hints/",
+      "reason": "Constant path, called with GET in getAll()."
+    },
+    {
+      "request": "/api/Products/",
+      "reason": "Constant path, called with GET."
+    },
+    {
+      "request": "/api/Quantitys/",
+      "reason": "Constant path, called with GET in getAll()."
+    },
+    {
+      "request": "/api/Recycles/",
+      "reason": "Constant path, called with GET; its POST is not used."
+    },
+    {
+      "request": "/api/SecurityQuestions/",
+      "reason": "Constant path, called with GET in find()."
+    },
+    {
+      "request": "/rest/2fa/status",
+      "reason": "Reads a status in status()."
+    },
+    {
+      "request": "/rest/admin/application-configuration",
+      "reason": "Reads the configuration in getApplicationConfiguration()."
+    },
+    {
+      "request": "/rest/admin/application-version",
+      "reason": "The name indicates that it reads the version."
+    },
+    {
+      "request": "/rest/captcha/",
+      "reason": "A real browser sends the same request; the effect is negligible."
+    },
+    {
+      "request": "/rest/continue-code",
+      "reason": "Reads a code from the response in continueCode()."
+    },
+    {
+      "request": "/rest/continue-code-findIt",
+      "reason": "Reads a code from the response in continueCodeFindIt()."
+    },
+    {
+      "request": "/rest/continue-code-fixIt",
+      "reason": "Constant path, called with GET."
+    },
+    {
+      "request": "/rest/country-mapping",
+      "reason": "Reads mapping data in getCountryMapping()."
+    },
+    {
+      "request": "/rest/deluxe-membership",
+      "reason": "GET reads the status in deluxeStatus(); its POST is not used."
+    },
+    {
+      "request": "/rest/image-captcha/",
+      "reason": "A real browser sends the same request; the effect is negligible."
+    },
+    {
+      "request": "/rest/languages",
+      "reason": "Constant path, called with GET."
+    },
+    {
+      "request": "/rest/memories/",
+      "reason": "Constant path, called with GET."
+    },
+    {
+      "request": "/rest/order-history",
+      "reason": "Service base that the code calls directly with GET."
+    },
+    {
+      "request": "/rest/order-history/orders",
+      "reason": "Constant path, called with GET."
+    },
+    {
+      "request": "/rest/passkey/credentials",
+      "reason": "Reads a list in listCredentials()."
+    },
+    {
+      "request": "/rest/passkey/register-options",
+      "reason": "A real browser sends the same request; the effect is negligible."
+    },
+    {
+      "request": "/rest/tags",
+      "reason": "Constant path, called with GET."
+    },
+    {
+      "request": "/rest/user/authentication-details/",
+      "reason": "Constant path, called with GET in find()."
+    },
+    {
+      "request": "/rest/wallet/balance",
+      "reason": "GET reads the balance; its PUT is not used."
+    },
+    {
+      "request": "/rest/web3/nftUnlocked",
+      "reason": "The name indicates a status query."
+    },
+    {
+      "request": "/dataerasure",
+      "reason": "GET only opens the form page."
+    },
+    {
+      "request": "/profile",
+      "reason": "The browser is sent to this page by the code."
+    },
+    {
+      "request": "/redirect?to=https://github.com/juice-shop/juice-shop",
+      "reason": "The only redirect variant that is probed (D11); the redirect is not followed."
+    }
+  ]
+}

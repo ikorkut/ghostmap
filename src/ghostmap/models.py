@@ -10,12 +10,15 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, computed_field
 
+from ghostmap.probe_policy import is_denylisted, needs_review
+
 Category = Literal["server_api", "server_page", "client_route", "external_url", "noise"]
 Confidence = Literal["high", "medium", "low"]
 QueryKind = Literal["constant", "dynamic", "masked"]
 
 PROBEABLE_CATEGORIES = frozenset({"server_api", "server_page"})
 POLICY_METHODS = frozenset({"GET", "HEAD"})
+RUNTIME_PARAMS_NOTE = "probe differs from the code's request: runtime params omitted"
 CONFIDENCE_ORDER: dict[str, int] = {"low": 0, "medium": 1, "high": 2}
 
 
@@ -40,6 +43,7 @@ class SourceRef(BaseModel):
     column: int
     pattern: str
     http_method: str | None = None
+    has_runtime_params: bool = False  # the call passes ``{params: …}``, which is not part of the URL (D15)
     snippet: str
 
 
@@ -82,12 +86,32 @@ class Candidate(BaseModel):
         if any(param.kind == "masked" for param in self.query):
             reasons.append("masked_query_value")
         reasons.extend(self.policy_blocks)
+        if is_denylisted(self.path):
+            reasons.append("denylisted")
+        would_be_requested = not self.http_methods or POLICY_METHODS.intersection(self.http_methods)
+        if self.category in PROBEABLE_CATEGORIES and would_be_requested and needs_review(self.request_target):
+            reasons.append("needs_review")
         return reasons
 
     @computed_field  # type: ignore[prop-decorator]
     @property
     def probe_eligible(self) -> bool:
         return not self.probe_block_reasons
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def has_runtime_params(self) -> bool:
+        return any(source.has_runtime_params for source in self.sources)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def probe_notes(self) -> list[str]:
+        """Notes the report shows next to the probe result (D15)."""
+        reads = [source for source in self.sources if source.http_method in POLICY_METHODS]
+        # If the code also sends the request without params, the probe matches that call.
+        if self.probe_eligible and reads and all(source.has_runtime_params for source in reads):
+            return [RUNTIME_PARAMS_NOTE]
+        return []
 
     @computed_field  # type: ignore[prop-decorator]
     @property

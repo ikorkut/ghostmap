@@ -106,3 +106,21 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
   - Pattern A: class scopes, service bases, `this.host` and local variable resolution, `unresolved` reasons; `enclosing_braces()` in `jsscan.py`.
   - 25 more tests (353 total); eight mutation checks each made tests fail; independent regex comparison of 59 `this.host` calls on the real `main.js` (offline) showed no differences.
 - **İdil changed/decided:** Did the manual spot check (11 correct, 1 wrong) and found that service bases were hidden as noise; decided D13 (`server_api` + `service_base`, not probed unless called, visible as `unresolved`); started the backlog.
+
+## 2026-12-16 — probe policy (D14)
+
+- **Module/files:** `src/ghostmap/{probe_policy,models}.py`, `tests/test_{probe_policy,models}.py`, `docs/decisions.md` (D14), `docs/aciklamalar.md`
+- **AI generated:** Suggested keeping GET requests with possible side effects off the probe list; implemented the denylist, the `needs_review` rule and the approval table; 27 tests (380 total) and six mutation checks, all caught; one existing test value renamed because it contained an action word.
+- **İdil changed/decided:** Two-layer design, first denylist entry with its rationale, the word list, manual approval, and the review of the full probe list before `prober.py` (rules of engagement).
+
+## 2026-12-16 — rules of engagement and runtime params (D15)
+
+- **Module/files:** `docs/rules-of-engagement.md`, `src/ghostmap/{probe_policy,models,extractor}.py`, `tests/test_{probe_policy,extractor}.py`, `docs/decisions.md` (D14 update, D15), `docs/aciklamalar.md`
+- **AI generated:** Candidate list with a reason for each entry; flagged names that suggest side effects and the GET calls that pass runtime `params`; `has_runtime_params` and the automatic report note; 19 more tests (399 total) and five mutation checks, all caught; draft of the rules of engagement.
+- **İdil changed/decided:** Reviewed and approved the probe list (34 requests); added `saveLoginIp` and `repeat-notification` to the denylist; extended the word list; approved three requests by hand with reasons; params are omitted and noted, never invented; the official run is done with the external network switched off.
+
+## 2026-12-16 — approved probe list in code (D16)
+
+- **Module/files:** `policy/approved_probes.json`, `src/ghostmap/probe_policy.py`, `tests/test_approved_probes.py`, `docs/{decisions,rules-of-engagement,aciklamalar}.md`, `CLAUDE.md` (architecture line)
+- **AI generated:** Pointed out that the list was only enforced on paper; the JSON file, its strict loader, the request and hash checks, and tests that compare the document, the JSON file and the code tables.
+- **İdil changed/decided:** Enforce the approval in code as defense in depth; machine-readable file with reasons and hash; `not_approved` and "re-approval required" results; the CLAUDE.md line.

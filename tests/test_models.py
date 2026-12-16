@@ -61,8 +61,8 @@ def test_unknown_method_is_eligible() -> None:
 
 
 def test_request_target_keeps_constant_query() -> None:
-    c = candidate(path="/api/Challenges/", query=[QueryParam(name="key", kind="constant", value="nftMintChallenge")])
-    assert c.request_target == "/api/Challenges/?key=nftMintChallenge"
+    c = candidate(path="/api/Challenges/", query=[QueryParam(name="key", kind="constant", value="exampleChallenge")])
+    assert c.request_target == "/api/Challenges/?key=exampleChallenge"
     assert c.probe_eligible
 
 

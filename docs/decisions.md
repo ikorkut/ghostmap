@@ -330,3 +330,82 @@ called directly is only known as a prefix, so requesting it would go beyond what
 - A path with and without a trailing slash (`/api/Products`, `/api/Products/`) is kept as two
   candidates, because only the second one is called in the code.
 - `concat_fragment` still applies to other string fragments that follow a `+`.
+
+---
+
+## D14. Probe denylist and review rule for GET requests
+
+**Context**
+After pattern A was resolved, `GET /rest/web3/nftMintListen` became probe-eligible. Its name suggests
+that the request starts something on the server.
+
+**Decision**
+1. **Denylist** (`PROBE_DENYLIST`), maintained by hand. Entries:
+   `GET /rest/web3/nftMintListen`, `GET /rest/saveLoginIp`, `GET /rest/repeat-notification`. A denylisted path is never probed, and an approval does not override it.
+2. **Review rule:** a GET candidate whose name contains an action word (listen, start, stop, reset,
+   delete, remove, apply, submit, mint, erase, logout, checkout, save, repeat, erasure, register) gets the block reason `needs_review`.
+   It can be probed only after İdil approves that exact request in `REVIEW_APPROVALS`.
+
+**Rationale**
+GET is expected to have no side effects, but not every application follows this. `nftMintListen` may
+also make the server connect to an external network, which conflicts with the isolated-environment rule.
+
+**Consequences**
+- Both tables are in `src/ghostmap/probe_policy.py`, each entry with a reason, so changes are visible in git.
+- The denylist ignores case, a trailing slash and the query. An approval covers only the exact path and query.
+- Words are matched anywhere in the path or query, without regard to case. Too many matches only cost a
+  manual review. This also blocks `/api/Challenges/?key=nftMintChallenge`, which D4 would allow, until it
+  is reviewed. It has been approved since.
+- A name can hide a side effect without containing any of these words, so İdil also approves the full
+  list of probe-eligible candidates before `prober.py` is written (rules of engagement). The approved
+  list is in [rules-of-engagement.md](rules-of-engagement.md).
+
+---
+
+## D15. Runtime params of the code's request are recorded, not invented
+
+**Context**
+Some GET calls pass an options object after the URL: `http.get(url,{params:e})`. Angular adds these values
+to the query at runtime, so the URL in the code is not the complete request.
+
+**Decision**
+- The extractor records `has_runtime_params` on the source and on the candidate.
+- The request is probed without these params. No value is invented (CLAUDE.md rule 5).
+- The report automatically shows the note "probe differs from the code's request: runtime params omitted".
+
+**Rationale**
+The response without params can differ from what the real client gets. The reader of the report must know
+that before interpreting the result.
+
+**Consequences**
+- The note is a computed field (`probe_notes`) on `Candidate`, so it is part of the JSON output and the
+  report only has to display it. It is omitted if the code also calls the same URL without params.
+- Only GET, HEAD and DELETE calls are checked: for the other methods the second argument is the body.
+- Options passed as a variable (`http.get(url, options)`) are not detected.
+
+---
+
+## D16. The approved probe list is enforced in code
+
+**Context**
+"What is not on the list is not probed" was only written in the rules of engagement. A new candidate
+from a changed `main.js` could have counted as probe-eligible.
+
+**Decision**
+- The approved requests, their reasons and the SHA-256 of the approved `main.js` are stored in
+  `policy/approved_probes.json`. A test checks that this file and `rules-of-engagement.md` agree.
+- The prober sends only requests on this list and records the others as `not_approved`.
+- If the hash of the collected `main.js` differs from the approved hash, or `main.js` was not collected,
+  the prober sends nothing and returns "re-approval required".
+
+**Rationale**
+Defense in depth: the extraction rules decide what could be probed, the approval decides what may be
+probed. A mistake in one layer is stopped by the other. Binding the approval to the hash means that a
+changed application is reviewed again.
+
+**Consequences**
+- The list narrows the rules and never widens them: a request must be probe-eligible *and* approved.
+- A missing or invalid file is an error. The file may not contain a host, a placeholder, a duplicate or
+  a denylisted path.
+- Approval is for the exact path and query.
+- Loading and checking are in `probe_policy.py`; `prober.py` will call them before its first request.
