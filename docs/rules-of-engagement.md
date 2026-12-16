@@ -1,6 +1,6 @@
 # Rules of Engagement
 
-What GhostMap may send to the target, and what it may not. Background: D5–D8, D11 and D14–D18 in
+What GhostMap may send to the target, and what it may not. Background: D5–D8, D11 and D14–D19 in
 [decisions.md](decisions.md).
 
 - **Approved by:** İdil Korkut
@@ -75,6 +75,10 @@ behaves like a logged-in user.
 
 The official run is done while Kali's external network connection is switched off. This also blocks
 possible outgoing connections of the target application itself (for example its web3 features).
+`ghostmap scan --official` refuses to start if there is a route to the internet or the git tree is not clean (D19).
+
+For the official run, the final evidence head hash is also shared outside the repository (in the submission
+message to the organiser and in the PDF report) as an external anchor.
 
 ## 4. Approved probe list (34)
 

@@ -1,13 +1,13 @@
 """Shared data models (R3) that cross module boundaries.
 
-Extraction and observation models exist so far; Finding, EvidenceRecord and RunMetadata will be
-added with the modules that produce them.
+Extraction, observation and evidence models exist so far; Finding will be added with ``checks/``
+and ``trust.py``.
 """
 
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field
 
@@ -236,7 +236,7 @@ class ProbeAttempt(BaseModel):
     outcome: AttemptOutcome
     status_code: int | None = None
     headers: list[tuple[str, str]] = []  # masked
-    elapsed_ms: float | None = None
+    elapsed_ms: int | None = None  # whole numbers only: evidence JSON contains no floats (D19)
     redirect: RedirectInfo | None = None
     fingerprint: Fingerprint | None = None  # only for GET responses
     baseline: BaselineMatch | None = None  # not set for canaries and failed requests
@@ -286,3 +286,42 @@ class ProbeRun(BaseModel):
     observations: list[Observation]
     approved_not_found: list[str] = []
     requests_used: int = 0
+
+
+# --- evidence (D19) ---------------------------------------------------------------------------------
+
+RecordType = Literal[
+    "run_start", "artifact", "manifest_check", "attempt", "observation", "baseline_check", "run_end"
+]
+
+
+class EvidenceRecord(BaseModel):
+    """One line of ``evidence.jsonl``. ``hash`` covers every other field, including ``prev_hash``."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
+
+    index: int
+    evidence_id: str
+    timestamp: str
+    type: RecordType
+    payload: dict[str, Any]
+    late_redaction: bool
+    prev_hash: str
+    hash: str
+
+
+class RunMetadata(BaseModel):
+    """Payload of ``run_start``. It contains no user name, host name or absolute path."""
+
+    model_config = ConfigDict(frozen=True)
+
+    run: str
+    kind: Literal["trial", "official"]
+    target: str
+    request_budget: int
+    tool_version: str
+    python_version: str
+    git_commit: str | None
+    git_clean: bool | None
+    default_route_present: bool | None
+    approved_probes_sha256: str

@@ -503,3 +503,82 @@ strings as routes makes the attack surface look larger than it is.
 - `this.fetch(` and definitions of a method called `fetch` are ignored: they belong to libraries.
 - Sweep results that look like server addresses (`/rest/…`, `/api/…`) or files keep their category.
 - The approved probe list is unchanged (checked automatically: the same 34 requests).
+
+---
+
+## D19. Evidence chain and command line
+
+**Decision**
+- **Chain:** every run has a folder `evidence/raw/<date>-<name>/` with `evidence.jsonl`, one record per
+  line. A record has `index`, `evidence_id`, `timestamp`, `type`, `payload`, `late_redaction`, `prev_hash`
+  and `hash`. The hash is the SHA-256 of the canonical JSON of all other fields. The first `prev_hash` is 64 zeros.
+- **Canonical JSON:** sorted keys, no spaces, UTF-8, no floats and no NaN.
+- **Order:** `run_start`, `artifact`, `manifest_check`, `attempt` (one per request), `observation`,
+  `baseline_check`, `run_end`. `run_end` is the seal. Records are written directly after each event.
+- **Other files:** `collection.json`, `extraction.json` and `approved_probes.json`, covered by their SHA-256 in the chain.
+- **Never stored:** response bodies, file contents, the index page, source map content, JSON values, cookie
+  values, tokens, e-mail addresses, user name, host name, absolute paths, environment variables. Short masked
+  code snippets around each candidate are stored in `extraction.json` (D9, D10).
+- **Late redaction:** every string is checked again for JWTs and e-mail addresses before it is written. A hit
+  is masked and the record is marked `late_redaction: true`. `scan` and `verify` then warn: "N records
+  required late redaction – an earlier masking layer missed something".
+- **`verify`** checks the form, numbering, hashes, seal, other files, unexpected files and the references from
+  observations to attempts. The result is `valid`, `invalid` or `incomplete` (no seal).
+- **Head hash:** for a trial, İdil notes it. For an official run it is also written to
+  `evidence/heads/<run>.json`, which is committed, and shared outside the repository.
+- **Official run:** `--official` refuses to start if the git tree is not clean, if there is a route to the
+  internet, or if one of them cannot be checked. Only local files are read for this.
+- There is no option for the target, the budget or the approval. Collector and prober share one budget.
+- New pinned dependency: `typer`.
+
+**Rationale**
+A chain makes every change visible, but somebody who can write to the folder can calculate a new chain. Only
+a head hash kept elsewhere protects against that, so `verify` says so when none is given. Masking and marking
+is better than stopping: a stopped run loses more evidence, and the mark shows that a layer has a gap.
+
+**Consequences**
+- An existing run folder is never overwritten. Folders and files are readable only by the user.
+- Ctrl+C seals the run as `aborted`; a crash leaves a run without a seal, which `verify` calls `incomplete`.
+- Long tokens are not searched in the late check, because SHA-256 values look the same.
+- The time comes from the system clock and is not proven by the chain.
+
+---
+
+## D20. Passive JS security observations
+
+**Decision**
+After the prober and the basic header checks, `checks/js_observations.py` will look for security-relevant
+patterns in the JavaScript files that were already collected. It sends no additional request. The first
+version has 4 rules:
+- **(a)** an auth token is stored in `localStorage` or `sessionStorage`,
+- **(b)** calls of Angular's `bypassSecurityTrust*`,
+- **(c)** routes protected only on the client side with `canActivate`,
+- **(d)** constant secrets embedded in the JavaScript, checked against known default keys of public libraries.
+
+**Rationale**
+The idea comes from the manual spot check, candidate #4: the code next to the upload URL reads a token from
+`localStorage`. The files are already there, so the observations cost no budget and no load on the target.
+
+**Consequences**
+- An observation is a risk signal, not proof of a vulnerability. It is reported as "observation confidence:
+  high (seen in code), impact: contextual, status: potential – needs verification".
+- For rule (d), matches with known public library default keys are reported as low-impact observations, not as
+  leaked secrets. Values are never stored. The preliminary count is in [backlog.md](backlog.md).
+- The trust rules that use these observations are İdil's to define.
+
+---
+
+## D21. Reproducible installs
+
+**Decision**
+`requirements.lock` pins the exact version of every package in the development environment, including
+indirect dependencies and test tools. The README describes the installation from this file.
+
+**Rationale**
+Reproducible installs: `pyproject.toml` pins only the direct dependencies. Without the lock file, a later
+installation could get other versions of indirect packages, and results or tests could differ.
+
+**Consequences**
+- After a dependency change, `pyproject.toml` and `requirements.lock` are updated together.
+- The file was created with Python 3.14; other Python versions may need other packages.
+- It pins versions, not file hashes, and not the build tool (`setuptools`) used to install GhostMap itself.

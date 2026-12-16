@@ -488,3 +488,31 @@ Yükleme ve kontrol fonksiyonları `probe_policy.py`'de hazır. Prober yazıldı
 **Anahtar sayımı:** 91 dış adresin 0'ında sır var. Anahtarlar adresin içinde değil, ayrı sabitlerde duruyor. Ayrıntı `backlog.md`'de, değerler yazılmadı.
 
 **Kontroller:** 540 test geçti, 9 koruma bozma denemesinin hepsi yakalandı.
+
+---
+
+## evidence.py ve cli.py (2026-12-16)
+
+**Hash zinciri nedir?** Her kayıt, bir önceki kaydın hash'ini de içerir. Ortadaki bir kayıt değişirse, silinirse veya yeri değişirse zincir orada kopar. `ghostmap verify` ilk bozuk kaydı söyler.
+
+**Canonical JSON neden gerekli?** Aynı veri farklı boşluk veya anahtar sırasıyla yazılırsa hash'i değişir. Bu yüzden tek bir yazım biçimi var: sıralı anahtar, boşluksuz, UTF-8, ondalık sayı yok.
+
+**Zincirin sınırı:** Klasöre yazabilen biri bütün zinciri baştan hesaplayabilir. Buna karşı tek koruma, son hash'i klasörün dışında saklamaktır. Resmi çalıştırmada hash hem git'teki `evidence/heads/` dosyasına hem de depo dışına (organizatöre mesaj ve PDF rapor) yazılacak.
+
+**Mühür (`run_end`):** Son kayıttır. Yoksa çalıştırma yarım kalmıştır: `incomplete`.
+
+**Geç maskeleme:** Her metin yazılmadan önce JWT ve e-posta için bir kez daha taranır. Bulunursa maskelenir ve kayıt `late_redaction: true` olur. Uyarı hem `scan` hem `verify` çıktısında görünür, çünkü önceki katmanda bir açık olduğunu gösterir.
+
+**Komutlar**
+- `ghostmap scan --name trial`
+- `ghostmap verify evidence/raw/<tarih>-trial --expected-head <hash>`
+
+Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet çıkışı açıksa veya git temiz değilse başlamaz.
+
+**Kontroller:** 642 test geçti. 29 koruma bozma denemesinde iki test eksiği ve bir gereksiz kod bulundu; eksikler tamamlandı, gereksiz kod silindi. Ağa istek gönderilmedi.
+
+**Yeni kararlar:** D19 (kanıt zinciri ve komutlar), D20 (pasif JS gözlemleri, planlandı).
+
+**Deneme çalıştırmasından sonra:** `evidence/raw/prerun-2026-12-16/` silinecek. Önce İdil'e hatırlatılacak.
+
+**Sabit sürümler (D21):** `pyproject.toml` yalnızca doğrudan kullandığımız paketleri sabitliyor. `requirements.lock`, onların getirdiği yan paketleri de tam sürümleriyle sabitliyor. Böylece aracı başka bir makineye kuran biri aynı ortamı elde eder. Sıfırdan kurulan bir ortamda denendi: sürümler aynı, 642 test geçti.

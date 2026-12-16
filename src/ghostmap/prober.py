@@ -52,6 +52,10 @@ DRIFT_WARNING = "baseline drift detected – results may be unreliable"
 BASELINE_NOT_VERIFIED_WARNING = "baseline could not be re-checked at the end of the run"
 
 
+# Called directly after every request: (role, label, attempt). The evidence chain uses it.
+AttemptListener = Callable[[str, str | None, ProbeAttempt], None]
+
+
 class ProbeNotApprovedError(Exception):
     """A request that is not approved reached the sending step. This is a bug in GhostMap."""
 
@@ -63,6 +67,7 @@ def probe(
     approved: ApprovedProbes,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     new_code: Callable[[], str] = lambda: secrets.token_hex(8),
+    on_attempt: AttemptListener = lambda role, label, attempt: None,
 ) -> ProbeRun:
     """Probe the approved candidates. ``now`` and ``new_code`` can be replaced in tests."""
     approved_not_found = _approved_not_found(candidates, approved)
@@ -75,7 +80,7 @@ def probe(
             approved_not_found=approved_not_found,
         )
 
-    run = _Run(client, collection, approved, now, new_code)
+    run = _Run(client, collection, approved, now, new_code, on_attempt)
     used_before = client.guard.budget.used
     run.opening_canaries()
     run.source_map_request()
@@ -141,12 +146,14 @@ class _Run:
         approved: ApprovedProbes,
         now: Callable[[], datetime],
         new_code: Callable[[], str],
+        on_attempt: AttemptListener = lambda role, label, attempt: None,
     ) -> None:
         self.client = client
         self.collection = collection
         self.approved = approved
         self.now = now
         self.new_code = new_code
+        self.on_attempt = on_attempt
         self.stop_reason: str | None = None
         self.failures_in_a_row = 0
         self.canaries: list[CanaryRecord] = []
@@ -202,13 +209,17 @@ class _Run:
     def send_canary(self, area: Area) -> ProbeAttempt:
         return self.send("GET", f"{area.rstrip('/')}/{CANARY_PREFIX}{self.new_code()}")
 
+    def add_canary(self, canary: CanaryRecord) -> None:
+        self.canaries.append(canary)
+        self.on_attempt(f"{canary.phase}_canary", canary.label, canary.attempt)
+
     def opening_canaries(self) -> None:
         for area in AREAS:
             for number in range(1, OPENING_CANARIES_PER_AREA + 1):
                 if not self.may_send():
                     return
                 attempt = self.send_canary(area)
-                self.canaries.append(CanaryRecord(area=area, phase="opening", label=f"{area} canary {number}", attempt=attempt))
+                self.add_canary(CanaryRecord(area=area, phase="opening", label=f"{area} canary {number}", attempt=attempt))
 
     def closing_canaries(self) -> None:
         """Check GhostMap's own measuring conditions: is the default response still the same?"""
@@ -221,7 +232,7 @@ class _Run:
             attempt = self.send_canary(area)
             match = closest(attempt.fingerprint, self.opening_fingerprints(area)) if attempt.fingerprint else None
             attempt = attempt.model_copy(update={"baseline": match})
-            self.canaries.append(CanaryRecord(area=area, phase="closing", label=f"{area} closing canary", attempt=attempt))
+            self.add_canary(CanaryRecord(area=area, phase="closing", label=f"{area} closing canary", attempt=attempt))
             levels.append(match.level if match else None)
 
         if any(level is not None and level not in MATCHING_LEVELS for level in levels):
@@ -260,6 +271,7 @@ class _Run:
         main = next((urlsplit(f.url).path for f in self.collection.files if urlsplit(f.url).path.endswith("/main.js")), None)
         if main is not None and self.may_send():
             self.source_map = self.with_baseline(self.send("GET", main + ".map"))
+            self.on_attempt("source_map", None, self.source_map)
 
     def probe_all(self, targets: list[str]) -> None:
         # Without a default response to compare with, a result could not be interpreted (D7).
@@ -271,7 +283,9 @@ class _Run:
                     continue
                 if not self.may_send():
                     return
-                attempts.append(self.send_probe(_next_method(attempts), target))
+                attempt = self.send_probe(_next_method(attempts), target)
+                attempts.append(attempt)
+                self.on_attempt("probe", None, attempt)
 
     # result
 
@@ -317,7 +331,7 @@ def _attempt_of(result: HttpResult, timestamp: datetime, method: str, request_ta
         outcome=_outcome(result),
         status_code=result.status_code,
         headers=mask_headers(result.headers),
-        elapsed_ms=round(result.elapsed_seconds * 1000, 1),
+        elapsed_ms=round(result.elapsed_seconds * 1000),
         redirect=redirect,
         fingerprint=fingerprint_of(result, request_target) if method == "GET" else None,
         body=result.body if method == "GET" else None,

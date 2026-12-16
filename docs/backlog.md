@@ -1,11 +1,70 @@
 # Backlog
 
-Ideas that are out of scope for now. Nothing here is planned work until İdil decides so.
+Status: **planned** = part of the challenge work; **after challenge** = not started before the challenge is submitted.
 
-1. Passive JS security observations: e.g. auth token stored in localStorage (found during manual spot check, candidate #4). Out of scope for now.
-   - Preliminary count for a rule about keys in JavaScript (2026-12-16, offline, no values recorded): 0 of the 91
-     external URLs outside `main.js` contain a value that `redaction.py` marks as a secret. Service keys are
-     stored in separate constants and joined to the URL at runtime: at least 5 in `chunk-efcD3uPo.js` (Infura 1,
-     Alchemy 1, Pocket 1, QuickNode 1, and 1 shared by a list of RPC addresses). A rule that looks only at URLs would miss them.
-   - Many other long constants are not secrets (contract addresses, curve parameters, alphabets), so the rule
-     needs the context and not only the shape.
+| # | Item | Priority | Status |
+|---|---|---|---|
+| 1 | Passive JS security observations | high | planned |
+| 2 | Core accuracy measurement | high | planned |
+| 3 | GhostMap v2: real-world engagements | medium | after challenge |
+| 4 | Open-source release | medium | after challenge |
+| 5 | Regression module | medium | after challenge |
+| 6 | Broader accuracy measurement | medium | after challenge |
+
+## 1. Passive JS security observations
+
+**Priority:** high · **Status:** planned (after the prober and the basic header checks)
+
+Decision and rules: [D20](decisions.md). Notes for rule (d), constant secrets:
+
+- Preliminary count (2026-12-16, offline, no values recorded): 0 of the 91 external URLs outside `main.js` contain a
+  value that `redaction.py` marks as a secret. Service keys are stored in separate constants and joined to the URL at
+  runtime: at least 5 in `chunk-efcD3uPo.js` (Infura 1, Alchemy 1, Pocket 1, QuickNode 1, and 1 shared by a list of
+  RPC addresses). A rule that looks only at URLs would miss them.
+- Many other long constants are not secrets (contract addresses, curve parameters, alphabets), so the rule needs the
+  context and not only the shape.
+- Check matches against known public library default keys before reporting; report them as low-impact observations
+  rather than leaked secrets.
+
+## 2. Core accuracy measurement
+
+**Priority:** high · **Status:** planned (core part of the technical report)
+
+- Build a reference list from Juice Shop's documented vulnerabilities: only those that passive observation can measure.
+- Report how many of them GhostMap found, how many it missed, and how many false alarms it raised.
+
+## 3. GhostMap v2: real-world engagements
+
+**Priority:** medium · **Status:** after challenge
+
+- HTTPS support
+- Scope loaded from an engagement profile file
+- Framework pattern packs (React, Vue, fetch, axios)
+- Custom identification headers for bug bounty programs
+- Optional proxy support (Burp)
+
+Scope stays locked to the local target until the challenge is submitted.
+
+## 4. Open-source release
+
+**Priority:** medium · **Status:** after challenge
+
+- Positioning against LinkFinder, jsluice and xnLinkFinder: the value is after extraction (classification, safe approved
+  probing, soft-404 detection, confidence with rationale, tamper-evident evidence, rules of engagement)
+- Accept the output of these tools as input
+- pipx and Docker packaging
+- SARIF output
+- Benchmark against LinkFinder and jsluice on Juice Shop
+- MIT or Apache-2.0 license, `CONTRIBUTING.md`, responsible use policy, GitHub Actions CI
+
+## 5. Regression module
+
+**Priority:** medium · **Status:** after challenge
+
+Compare two runs and report new or removed surfaces and lost protections.
+
+## 6. Broader accuracy measurement
+
+**Priority:** medium · **Status:** after challenge
+
+The extended version of item 2: measure the accuracy against Juice Shop's documented vulnerabilities more broadly.
