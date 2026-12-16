@@ -164,6 +164,27 @@ def skip_balanced(src: str, index: int) -> int:
     raise ScanError(f"unbalanced bracket opened at {index}")
 
 
+def enclosing_braces(src: str, start: int, end: int, target: int) -> list[int]:
+    """Offsets of the ``{`` between ``start`` and ``end`` that enclose ``target``, outermost first."""
+    braces: list[int] = []
+    j = start
+    while j < min(end, target):
+        after = _skip_token(src, j)
+        if after is not None:
+            j = after
+        elif src[j] in OPENERS:
+            close = skip_balanced(src, j)
+            if close <= target:
+                j = close
+                continue
+            if src[j] == "{":
+                braces.append(j)
+            j += 1
+        else:
+            j += 1
+    return braces
+
+
 @dataclass(frozen=True)
 class Expression:
     """An expression read from the source: its text and where it starts and ends."""

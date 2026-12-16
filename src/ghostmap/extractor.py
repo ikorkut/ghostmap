@@ -1,4 +1,4 @@
-"""Extractor: find route and endpoint candidates in the collected JavaScript (D2, D3, D4, D9–D12).
+"""Extractor: find route and endpoint candidates in the collected JavaScript (D2, D3, D4, D9–D13).
 
 How it works:
 
@@ -11,8 +11,10 @@ How it works:
 5. The category comes from the context, not from the shape of the path (D2).
 6. Equal candidates are merged; every source location is kept.
 
-Step 1 of D9 is implemented here. Pattern A (``this.host`` per class) and local variables are
-recorded as ``unresolved`` until step 2.
+Pattern A (D3, D13): ``host=X.hostServer+`/api/X` `` in a class is a service base. ``this.host`` is
+replaced by the base of the innermost class around the call, and a local variable by its declaration
+in the same method. Both are heuristics, so the result has medium confidence. Whenever the base or
+the variable is missing or ambiguous, the candidate is recorded as ``unresolved`` with a reason.
 """
 
 from __future__ import annotations
@@ -26,6 +28,7 @@ from ghostmap.jsscan import (
     Expression,
     LineIndex,
     ScanError,
+    enclosing_braces,
     parse_template,
     read_expression,
     skip_balanced,
@@ -57,6 +60,9 @@ SNIPPET_MAX = 200
 _DOTTED_NAME = re.compile(r"^[\w$]+(?:\.[\w$]+)*$")
 _IDENTIFIER = re.compile(r"^[\w$]+$")
 
+CLASS_HEADER = re.compile(r"(?<![\w$.\-])class(?:\s+[\w$]+)?(?:\s+extends\s+[^{;]+)?\s*\{")
+HOST_ASSIGNMENT = re.compile(r"(?<![\w$.])(this\.)?host\s*=(?![=>])\s*")
+DECLARATION = re.compile(r"(?<![\w$.])(?:let|const|var)\s+")
 HTTP_CALL = re.compile(r"\.http\.(get|post|put|patch|delete|head)\(")
 ROUTER_CALL = re.compile(r"\.(?:forRoot|forChild)\(\s*")
 PATH_KEY = re.compile(r"(?<![\w$.])path\s*:\s*(?=[`'\"])")
@@ -272,8 +278,18 @@ class _Found:
     query: tuple[QueryParam, ...] = ()
     parametric: bool = False
     http_method: str | None = None
-    unresolved: bool = False
+    unresolved_reason: str | None = None  # set only for unresolved candidates
+    service_base: bool = False
     noise_rule: str | None = None
+
+
+@dataclass
+class _ClassScope:
+    """A class body and the bases assigned to ``host`` in it (``None`` = not readable as a base)."""
+
+    start: int
+    end: int
+    bases: list[list[Piece] | None] = field(default_factory=list)
 
 
 @dataclass
@@ -292,6 +308,8 @@ class _Scanner:
         self.base_origin = base_origin
         self.result = FileScan()
         self.consumed: list[tuple[int, int]] = []
+        self.classes: list[_ClassScope] = []
+        self.unreadable_classes: list[int] = []
 
     # helpers
 
@@ -324,11 +342,12 @@ class _Scanner:
         category: Category,
         confidence: Confidence,
         method: str | None,
+        reason: str = "context_not_supported",
     ) -> None:
         if url.kind == "external":
             category = "external_url"
         elif url.kind == "host_relative":
-            self.add(_Found(url.path, category, "low", "A_class_host", offset, url.query, url.parametric, method, unresolved=True))
+            self.add(_Found(url.path, category, "low", pattern, offset, url.query, url.parametric, method, unresolved_reason=reason))
             return
         elif url.kind != "path":
             return
@@ -337,6 +356,8 @@ class _Scanner:
     # patterns
 
     def run(self) -> FileScan:
+        self.find_classes()
+        self.service_bases()
         self.http_calls()
         self.route_arrays()
         self.route_objects()
@@ -350,6 +371,122 @@ class _Scanner:
         self.sweep()
         return self.result
 
+    # pattern A: classes, service bases and local variables (D3, D13)
+
+    def find_classes(self) -> None:
+        for match in CLASS_HEADER.finditer(self.src):
+            start = match.end() - 1
+            try:
+                self.classes.append(_ClassScope(start, skip_balanced(self.src, start)))
+            except ScanError:
+                self.unreadable_classes.append(start)
+
+    def class_around(self, offset: int) -> _ClassScope | None:
+        """Innermost class around ``offset``; ``None`` if there is none or its boundary is uncertain."""
+        around = [scope for scope in self.classes if scope.start < offset < scope.end]
+        scope = max(around, key=lambda item: item.start, default=None)
+        if scope is None or any(scope.start < start < offset for start in self.unreadable_classes):
+            return None
+        return scope
+
+    def service_bases(self) -> None:
+        """Find every ``host=X.hostServer+`…` ``. All assignments are read before any is judged."""
+        found: list[tuple[Expression, list[Piece], bool]] = []
+        for match in HOST_ASSIGNMENT.finditer(self.src):
+            self.result.expressions_read += 1
+            expression = read_expression(self.src, match.end())
+            pieces = to_pieces(expression.text) if expression and expression.text else None
+            if pieces is None:
+                self.result.expressions_unreadable += 1
+            is_base = bool(pieces) and pieces[0].kind == "hostserver"
+            scope = self.class_around(match.start())
+            belongs = scope is not None and (match.group(1) is not None or self._is_class_field(scope, match.start()))
+            if scope is not None and belongs:
+                scope.bases.append(pieces if is_base else None)
+            if expression is not None and pieces and is_base:
+                self.consumed.append((match.end(), expression.end))
+                if len(pieces) > 1:  # "host=this.hostServer" alone is the server root, not an API address
+                    found.append((expression, pieces, belongs))
+        for expression, pieces, belongs in found:
+            reason = self.class_base(expression.start)[1] if belongs else "class_not_found"
+            url = normalize_url(pieces, self.base_origin)
+            confidence: Confidence = "low" if reason else "medium"
+            self.add(
+                _Found(
+                    url.path,
+                    "server_api",
+                    confidence,
+                    "A_service_base",
+                    expression.start,
+                    url.query,
+                    url.parametric,
+                    unresolved_reason=reason,
+                    service_base=True,
+                )
+            )
+
+    def _is_class_field(self, scope: _ClassScope, offset: int) -> bool:
+        """``host=`` directly in the class body, not a local variable inside a method."""
+        before = self.src[scope.start : offset].rstrip()
+        return before.endswith(("{", ";", "}")) and not enclosing_braces(self.src, scope.start + 1, scope.end, offset)
+
+    def class_base(self, offset: int) -> tuple[list[Piece] | None, str | None]:
+        """Pieces of the service base for ``this.host`` at ``offset``, or ``None`` and the reason."""
+        scope = self.class_around(offset)
+        if scope is None:
+            return None, "class_not_found"
+        if not scope.bases:
+            return None, "base_not_in_class"
+        first = scope.bases[0]
+        if first is None or any(base is None for base in scope.bases):
+            return None, "base_not_readable"
+        if any(base[1:] != first[1:] for base in scope.bases if base is not None):
+            return None, "several_bases_in_class"
+        return first, None
+
+    def variable_value(self, name: str, offset: int) -> tuple[list[Piece] | None, str | None]:
+        """Pieces of the one declaration of ``name`` before ``offset`` in the same method."""
+        scope = self.class_around(offset)
+        braces = enclosing_braces(self.src, scope.start + 1, scope.end, offset) if scope else []
+        if scope is None or not braces:
+            return None, "variable_not_found"
+        method_start = braces[0] + 1
+        declarations = [
+            value
+            for value in _declarations(self.src, method_start, offset, name)
+            if set(enclosing_braces(self.src, scope.start + 1, scope.end, value.start)) <= set(braces)
+        ]
+        if not declarations:
+            return None, "variable_not_found"
+        if len(declarations) > 1 or _is_rebound(self.src[method_start:offset], name):
+            return None, "variable_ambiguous"
+        pieces = to_pieces(declarations[0].text)
+        if not pieces or pieces[0].kind == "dynamic":
+            return None, "variable_not_constant"
+        self.consumed.append((declarations[0].start, declarations[0].end))
+        return pieces, None
+
+    def resolve(self, pieces: list[Piece], offset: int) -> tuple[list[Piece], str | None, str | None]:
+        """Replace a leading local variable and ``this.host``. Returns pieces, pattern name, reason.
+
+        If something cannot be resolved, the result starts with a ``host`` piece, which
+        :func:`normalize_url` turns into ``{unresolved}``.
+        """
+        pattern: str | None = None
+        if pieces[0].kind == "dynamic" and _IDENTIFIER.match(pieces[0].value):
+            pattern = "A_local_variable"
+            value, reason = self.variable_value(pieces[0].value, offset)
+            if value is None:
+                return [Piece("host", pieces[0].value), *pieces[1:]], pattern, reason
+            pieces = _tidy([*value, *pieces[1:]])
+        if pieces[0].kind == "host":
+            pattern = pattern or "A_class_host"
+            base, reason = self.class_base(offset)
+            if base is None:
+                return pieces, pattern, reason
+            pieces = _tidy([*base, *pieces[1:]])
+        return pieces, pattern, None
+
     def http_calls(self) -> None:
         for match in HTTP_CALL.finditer(self.src):
             expression = self.expression_at(match.end())
@@ -359,11 +496,11 @@ class _Scanner:
             if not pieces:
                 continue
             method = match.group(1).upper()
-            if len(pieces) == 1 and pieces[0].kind == "dynamic" and _IDENTIFIER.match(pieces[0].value):
-                self.add(_Found(UNRESOLVED_PREFIX, "server_api", "low", "A_local_variable", expression.start, http_method=method, unresolved=True))
-                continue
+            pieces, heuristic, reason = self.resolve(pieces, expression.start)
             url = normalize_url(pieces, self.base_origin)
-            self.add_url(url, expression.start, _http_pattern(expression.text, pieces), "server_api", "high", method)
+            pattern = heuristic or _http_pattern(expression.text, pieces)
+            confidence: Confidence = "medium" if heuristic else "high"
+            self.add_url(url, expression.start, pattern, "server_api", confidence, method, reason or "context_not_supported")
 
     def route_arrays(self) -> None:
         for match in ROUTER_CALL.finditer(self.src):
@@ -634,6 +771,32 @@ def _object_entries(src: str, offset: int) -> dict[str, tuple[str, int]]:
     return entries
 
 
+def _declarations(src: str, start: int, end: int, name: str) -> list[Expression]:
+    """Values of ``let|const|var name=…`` between ``start`` and ``end`` (also ``let a=1,name=…``)."""
+    values: list[Expression] = []
+    for keyword in DECLARATION.finditer(src, start, end):
+        position = keyword.end()
+        while position < end:
+            declarator = read_expression(src, position)
+            if declarator is None:
+                break
+            head = re.match(r"([\w$]+)\s*=(?!=)\s*", declarator.text)
+            if head and head.group(1) == name:
+                values.append(Expression(declarator.text[head.end() :], declarator.start + head.end(), declarator.end))
+            if not src.startswith(",", declarator.end):
+                break
+            position = declarator.end + 1
+    return values
+
+
+def _is_rebound(code: str, name: str) -> bool:
+    """Is ``name`` assigned more than once, or also a function parameter, in ``code``?"""
+    word = r"(?<![\w$.])" + re.escape(name) + r"(?![\w$])"
+    assignments = re.findall(word + r"\s*\+?=(?![=>])", code)
+    parameter = re.search(word + r"\s*=>|\([^()]*" + word + r"[^()]*\)\s*=>|function[^(]*\([^()]*" + word, code)
+    return len(assignments) > 1 or parameter is not None
+
+
 def _sibling_keys(src: str, key_start: int, value_end: int) -> set[str]:
     """Keys next to a ``path:`` key in the same object literal (a heuristic, D2)."""
     keys: set[str] = set()
@@ -695,10 +858,19 @@ def extract(collection: CollectionResult) -> ExtractionResult:
             )
             key = (found.category, found.path, tuple(sorted((q.name, q.kind, q.value or "") for q in found.query)))
             if key not in merged:
-                merged[key] = {"found": found, "sources": [], "methods": set(), "confidence": found.confidence}
+                merged[key] = {
+                    "found": found,
+                    "sources": [],
+                    "methods": set(),
+                    "confidence": found.confidence,
+                    "reasons": [],
+                    "service_base": False,
+                }
                 order[key] = (file_index, found.offset)
             entry = merged[key]
             entry["sources"].append(source)
+            entry["reasons"].append(found.unresolved_reason)
+            entry["service_base"] = entry["service_base"] or found.service_base
             if found.http_method:
                 entry["methods"].add(found.http_method)
             if CONFIDENCE_ORDER[found.confidence] > CONFIDENCE_ORDER[entry["confidence"]]:
@@ -710,6 +882,10 @@ def extract(collection: CollectionResult) -> ExtractionResult:
                 UnextractableRoute(file_url=file.url, offset=offset, line=line, column=column, pattern=pattern, snippet=_snippet(src, offset))
             )
 
+    for entry in merged.values():
+        # One resolved occurrence is enough: the path is then known.
+        entry["unresolved"] = all(reason is not None for reason in entry["reasons"])
+
     redirect_blocked = _redirect_variants(merged, order)
     candidates = [
         Candidate(
@@ -719,7 +895,9 @@ def extract(collection: CollectionResult) -> ExtractionResult:
             parametric=entry["found"].parametric,
             extraction_confidence=entry["confidence"],
             http_methods=sorted(entry["methods"]),
-            unresolved=entry["found"].unresolved,
+            unresolved=entry["unresolved"],
+            unresolved_reasons=sorted(set(entry["reasons"])) if entry["unresolved"] else [],
+            service_base=entry["service_base"],
             noise_rule=entry["found"].noise_rule,
             policy_blocks=["redirect_variant_inventory_only"] if key in redirect_blocked else [],
             sources=entry["sources"],

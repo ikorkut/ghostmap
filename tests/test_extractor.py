@@ -174,16 +174,6 @@ def test_external_http_call() -> None:
     assert [(q.name, q.kind) for q in f.query] == [("alt", "constant"), ("access_token", "dynamic")]
 
 
-def test_pattern_a_is_unresolved_in_step_one() -> None:
-    f = one("this.http.get(`${this.host}/${t}/reviews`)")
-    assert (f.pattern, f.unresolved, f.path, f.confidence) == ("A_class_host", True, "{unresolved}/{param1}/reviews", "low")
-
-
-def test_local_variable_is_unresolved_in_step_one() -> None:
-    f = one("let r=this.host+`/submitKey`;return this.http.post(r,n)")
-    assert (f.pattern, f.unresolved, f.http_method) == ("A_local_variable", True, "POST")
-
-
 # --- route array ---------------------------------------------------------------------------------
 
 ROUTES = (
@@ -318,7 +308,7 @@ def test_translation_prefix_without_suffix_is_noise() -> None:
         ("e.charAt(0)===`/`", "bare_slash"),
         ("e=t.protocol+`//`+t.host", "bare_slash"),
         ("e=`https://`+e", "incomplete_url"),
-        ("host=this.hostServer+`/api/Products`", "concat_fragment"),
+        ("label=prefix+`/suffix`", "concat_fragment"),
         ("let r=this.host+`/submitKey`", "concat_fragment"),
         ("`/x`+suffix", "concat_fragment"),
     ],
@@ -350,6 +340,141 @@ def test_sweep_skips_strings_already_used_by_a_pattern() -> None:
 
 def test_plain_text_and_regex_literals_are_ignored() -> None:
     assert found("msg=`Hello world`;s.replace(/\\/$/,``);a=b/c") == []
+
+
+# --- service bases (D13): found wrong in the manual spot check, candidate #12 --------------------------
+
+
+def service(name: str, body: str, base: str = "this.hostServer+`/api/Products`") -> str:
+    """A minified Angular service class, as in pattern A."""
+    return f"var {name}=(()=>{{class e{{http=p$1(iD);hostServer=L$.hostServer;host={base};{body}static fac=1}}return e}})();"
+
+
+def test_service_base_is_server_api_not_noise() -> None:
+    result = run(file("a.js", service("A", "find(t){return this.http.get(`${this.hostServer}/rest/products/search?q=${t}`)}")))
+    c = by_path(result, "/api/Products")
+    assert c.category == "server_api"
+    assert c.service_base
+    assert not c.unresolved
+    assert c.extraction_confidence == "medium"
+    assert c.http_methods == []
+    assert c.probe_block_reasons == ["service_base_not_called"]
+    assert not [n for n in result.candidates if n.category == "noise"]
+
+
+def test_service_base_called_directly_merges_with_the_call() -> None:
+    result = run(file("a.js", service("A", "get(){return this.http.get(this.host)}")))
+    c = by_path(result, "/api/Products")
+    assert (c.service_base, c.http_methods, c.probe_eligible) == (True, ["GET"], True)
+    assert {s.pattern for s in c.sources} == {"A_service_base", "A_class_host"}
+
+
+def test_service_base_written_as_template() -> None:
+    result = run(file("a.js", service("A", "", base="`${L$.hostServer}/rest/passkey`")))
+    assert by_path(result, "/rest/passkey").service_base
+
+
+def test_service_base_outside_a_class_is_kept_as_unresolved() -> None:
+    c = by_path(run(file("a.js", "host=this.hostServer+`/api/Products`;")), "/api/Products")
+    assert (c.category, c.service_base, c.unresolved, c.extraction_confidence) == ("server_api", True, True, "low")
+    assert c.unresolved_reasons == ["class_not_found"]
+    assert not c.probe_eligible
+
+
+def test_host_server_alone_is_not_a_service_base() -> None:
+    result = run(file("a.js", service("A", "get(){return this.http.get(this.host+`/rest/x`)}", base="this.hostServer")))
+    assert [c.path for c in result.candidates if c.category == "server_api"] == ["/rest/x"]
+
+
+# --- pattern A: this.host per class (D3) ----------------------------------------------------------------
+
+
+def test_this_host_uses_the_base_of_its_own_class() -> None:
+    src = service("A", "del(t){return this.http.delete(`${this.host}/${t}`)}") + service(
+        "B", "all(){return this.http.get(this.host+`/`)}", base="this.hostServer+`/api/Cards`"
+    )
+    result = run(file("a.js", src))
+    deleted = by_path(result, "/api/Products/{param1}")
+    assert (deleted.http_methods, deleted.extraction_confidence, deleted.probe_eligible) == (["DELETE"], "medium", False)
+    listed = by_path(result, "/api/Cards/")
+    assert (listed.http_methods, listed.extraction_confidence, listed.probe_eligible) == (["GET"], "medium", True)
+    assert not [c for c in result.candidates if c.unresolved]
+
+
+def test_this_host_before_the_assignment_is_resolved() -> None:
+    src = "class e{get(){return this.http.get(this.host+`/x`)}host=this.hostServer+`/api/Late`}"
+    assert by_path(run(file("a.js", src)), "/api/Late/x").http_methods == ["GET"]
+
+
+def test_base_assigned_in_the_constructor() -> None:
+    src = "class e{constructor(){this.host=L$.hostServer+`/api/C`}get(){return this.http.get(this.host+`/x`)}}"
+    assert by_path(run(file("a.js", src)), "/api/C/x").extraction_confidence == "medium"
+
+
+def test_inner_class_does_not_borrow_the_outer_base() -> None:
+    src = "class e{host=this.hostServer+`/api/Outer`;make(){return class f{get(){return this.http.get(this.host+`/x`)}}}}"
+    assert by_path(run(file("a.js", src)), "{unresolved}/x").unresolved_reasons == ["base_not_in_class"]
+
+
+CALL = "get(){return this.http.get(this.host+`/x`)}"
+
+
+@pytest.mark.parametrize(
+    ("src", "reason"),
+    [
+        (CALL, "class_not_found"),
+        ("class e extends b{" + CALL + "}", "base_not_in_class"),
+        ("class e{go(){let host=this.hostServer+`/api/L`}" + CALL + "}", "base_not_in_class"),
+        ("class e{host=config.url;" + CALL + "}", "base_not_readable"),
+        ("class e{host=this.hostServer+`/api/A`;set(){this.host=this.hostServer+`/api/B`}" + CALL + "}", "several_bases_in_class"),
+        ("class e{host=this.hostServer+`/api/A`;set(u){this.host=u}" + CALL + "}", "base_not_readable"),
+        ("class e{host=this.hostServer+`/api/A`;" + CALL, "class_not_found"),  # class body never closes
+    ],
+)
+def test_this_host_stays_unresolved(src: str, reason: str) -> None:
+    c = by_path(run(file("a.js", src)), "{unresolved}/x")
+    assert (c.unresolved, c.unresolved_reasons, c.extraction_confidence, c.probe_eligible) == (True, [reason], "low", False)
+
+
+def test_bases_stay_visible_when_the_class_is_ambiguous() -> None:
+    src = "class e{host=this.hostServer+`/api/A`;set(){this.host=this.hostServer+`/api/B`}" + CALL + "}"
+    result = run(file("a.js", src))
+    for path in ("/api/A", "/api/B"):
+        c = by_path(result, path)
+        assert (c.category, c.unresolved_reasons, c.probe_eligible) == ("server_api", ["several_bases_in_class"], False)
+
+
+# --- pattern A: local variables (D3) ------------------------------------------------------------------
+
+
+def test_local_variable_is_resolved_in_the_same_method() -> None:
+    body = "submitKey(t){let r=this.host+`/submitKey`,n={privateKey:t};return this.http.post(r,n)}"
+    result = run(file("a.js", service("A", body)))
+    c = by_path(result, "/api/Products/submitKey")
+    assert (c.http_methods, c.extraction_confidence, c.unresolved) == (["POST"], "medium", False)
+    assert [s.pattern for s in c.sources] == ["A_local_variable"]
+    assert not [n for n in result.candidates if n.category == "noise"]
+
+
+def test_local_variable_as_second_declarator_with_suffix() -> None:
+    body = "get(t){const n=1,r=this.host+`/a`;return this.http.get(r+`/b`)}"
+    assert by_path(run(file("a.js", service("A", body))), "/api/Products/a/b").probe_eligible
+
+
+@pytest.mark.parametrize(
+    ("body", "reason"),
+    [
+        ("get(t){return this.http.get(t)}", "variable_not_found"),
+        ("a(){let r=this.host+`/a`}get(r){return this.http.get(r)}", "variable_not_found"),
+        ("get(){if(x){let r=this.host+`/a`}return this.http.get(r)}", "variable_not_found"),
+        ("get(){let r=this.host+`/a`;r=other;return this.http.get(r)}", "variable_ambiguous"),
+        ("get(){let r=this.host+`/a`;return z.map(r=>{this.http.get(r)})}", "variable_ambiguous"),
+        ("get(){let r=build();return this.http.get(r)}", "variable_not_constant"),
+    ],
+)
+def test_local_variable_stays_unresolved(body: str, reason: str) -> None:
+    c = by_path(run(file("a.js", service("A", body))), "{unresolved}")
+    assert (c.unresolved_reasons, c.extraction_confidence, c.probe_eligible) == ([reason], "low", False)
 
 
 # --- whole extraction: merge, sources, redirect rule, stats ---------------------------------------------------------

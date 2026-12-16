@@ -59,6 +59,8 @@ class Candidate(BaseModel):
     extraction_confidence: Confidence
     http_methods: list[str] = []
     unresolved: bool = False
+    unresolved_reasons: list[str] = []
+    service_base: bool = False  # base address of a service class, e.g. host=X.hostServer+`/api/Products` (D13)
     noise_rule: str | None = None
     policy_blocks: list[str] = []
     sources: list[SourceRef]
@@ -73,6 +75,8 @@ class Candidate(BaseModel):
             reasons.append("parametric")
         if self.unresolved:
             reasons.append("unresolved")
+        if self.service_base and not self.http_methods:
+            reasons.append("service_base_not_called")
         if self.http_methods and not POLICY_METHODS.intersection(self.http_methods):
             reasons.append("method_outside_policy")
         if any(param.kind == "masked" for param in self.query):

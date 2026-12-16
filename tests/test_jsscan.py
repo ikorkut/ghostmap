@@ -6,6 +6,7 @@ from ghostmap.jsscan import (
     LineIndex,
     ScanError,
     TemplatePart,
+    enclosing_braces,
     parse_template,
     read_expression,
     skip_balanced,
@@ -146,3 +147,16 @@ def test_line_index() -> None:
     assert index.position(0) == (1, 1)
     assert index.position(4) == (2, 2)
     assert index.position(7) == (4, 1)
+
+
+# --- enclosing_braces -----------------------------------------------------------------------
+
+
+def test_enclosing_braces_skips_closed_blocks_and_strings() -> None:
+    src = "a(){x}b(){`}{`;if(y){TARGET}}"
+    braces = enclosing_braces(src, 0, len(src), src.index("TARGET"))
+    assert braces == [src.index("{`}"), src.index("{TARGET")]
+
+
+def test_enclosing_braces_is_empty_at_top_level() -> None:
+    assert enclosing_braces("a(){x}TARGET", 0, 12, 6) == []
