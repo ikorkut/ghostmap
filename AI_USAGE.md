@@ -146,3 +146,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **AI generated:** Plan; hash chain with canonical JSON, seal, late redaction and `verify`; `scan` and `verify` commands; 102 more tests (642 total); 29 mutation checks, which showed two missing tests (added) and one redundant check (removed); text of D19, D20 and the backlog.
 - **İdil changed/decided:** Approved the plan and `typer`; late redaction as a visible warning with a count; head hash in git and outside the repository for the official run; `--official` refuses with internet access or uncommitted changes; deletion of the pre-run folder after the trial run; the 4 rules and the wording of the passive JS observations; content and order of the backlog.
 - **Follow-up (İdil decided):** Pin indirect dependencies too (`requirements.lock`, D21; tested in a fresh environment) and note it in the README; add "Core accuracy measurement" to the backlog as item 2. The AI wrote a first short `README.md`, because none existed.
+
+## 2026-12-16 — review of the first trial run
+
+- **Module/files:** `src/ghostmap/{models,fingerprint}.py`, `tests/test_fingerprint.py`, `docs/{decisions,story-notes,aciklamalar}.md`
+- **AI generated:** Offline analysis of the trial evidence, including the effect of other `similar` thresholds; types and emptiness of JSON fields; no reference for `different`; 17 more tests (659 total); six mutation checks, one of which showed a missing test (added); first version of the story notes.
+- **İdil changed/decided:** Ran the trial scan; keeps 5% and records honestly that it is not validated on this target; emptiness instead of only types, and never the length of a value; JavaScript copies belong in `research/js/`, not in the evidence folder; the story notes and their first entries.

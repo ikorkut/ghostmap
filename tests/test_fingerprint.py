@@ -5,7 +5,7 @@ import json
 import pytest
 
 from ghostmap.fingerprint import closest, compare, fingerprint, normalize_body
-from ghostmap.models import Fingerprint
+from ghostmap.models import Fingerprint, JsonShape
 
 HTML = "text/html; charset=utf-8"
 JSON = "application/json; charset=utf-8"
@@ -87,13 +87,71 @@ def test_closest_prefers_the_best_level_then_the_first_label() -> None:
     assert closest(target, []) is None
 
 
+def test_no_reference_is_named_when_nothing_is_close() -> None:
+    match = closest(html_page("<p>a</p>"), [("/api canary 1", html_page("<p>b</p>"))])
+    assert match is not None and match.model_dump() == {"level": "different", "reference": None}
+
+
 # --- JSON shape and privacy
+
+
+def names(shape: JsonShape) -> list[str]:
+    return [field.name for field in shape.fields]
+
+
+@pytest.mark.parametrize(
+    ("value", "kind", "empty"),
+    [
+        (None, "null", True),
+        ("", "string", True),
+        ([], "array", True),
+        ({}, "object", True),
+        (" ", "string", False),
+        ("x", "string", False),
+        ([None], "array", False),
+        ({"b": None}, "object", False),
+        (0, "number", False),  # zero and false are values, not missing data
+        (0.0, "number", False),
+        (1.5, "number", False),
+        (False, "boolean", False),
+    ],
+)
+def test_field_type_and_emptiness(value: object, kind: str, empty: bool) -> None:
+    shape = json_body({"a": value}).json_shape
+    assert shape is not None
+    assert shape.fields[0].model_dump() == {"name": "a", "types": [kind], "empty": empty}
+
+
+def test_field_is_empty_only_if_it_is_empty_in_every_record() -> None:
+    shape = json_body([{"a": None, "b": None}, {"a": "x", "b": ""}]).json_shape
+    assert shape is not None
+    assert [field.model_dump() for field in shape.fields] == [
+        {"name": "[].a", "types": ["null", "string"], "empty": False},
+        {"name": "[].b", "types": ["null", "string"], "empty": True},
+    ]
+
+
+def test_order_of_records_does_not_change_emptiness() -> None:
+    for data in ([{"a": "x"}, {"a": None}], [{"a": None}, {"a": "x"}]):
+        shape = json_body(data).json_shape
+        assert shape is not None and shape.fields[0].empty is False
+
+
+def test_shape_does_not_depend_on_values_or_their_length() -> None:
+    short = json_body({"password": "a", "roles": [1], "n": 1}).json_shape
+    long = json_body({"password": "b" * 60, "roles": [1, 2, 3], "n": 10**9}).json_shape
+    assert short is not None and long is not None
+    assert short.fields == long.fields
+
+
+def test_types_do_not_change_the_similar_level() -> None:
+    assert compare(json_body({"a": None, "b": "x" * 100}), json_body({"a": "y", "b": "x" * 100})) == "similar"
 
 
 def test_json_shape_has_names_and_count_but_no_values() -> None:
     shape = json_body({"status": "success", "data": [{"id": 1, "name": "secret-value"}, {"id": 2, "extra": {"deep": 1}}]}).json_shape
     assert shape is not None
-    assert shape.fields == ["data", "data[].extra", "data[].extra.deep", "data[].id", "data[].name", "status"]
+    assert names(shape) == ["data", "data[].extra", "data[].extra.deep", "data[].id", "data[].name", "status"]
     assert shape.record_count == 2
     assert "secret-value" not in shape.model_dump_json()
 
@@ -108,7 +166,7 @@ def test_record_count(data: object, count: int | None) -> None:
 
 def test_personal_data_in_names_and_titles_is_masked() -> None:
     shape = json_body({"user@example.com": 1}).json_shape
-    assert shape is not None and shape.fields == ["<email>"]
+    assert shape is not None and names(shape) == ["<email>"]
     assert html_page("<title>Hi user@example.com</title>").title == "Hi <email>"
 
 

@@ -181,12 +181,26 @@ DEFAULT_RESPONSE_NOTE = "indistinguishable from server default response"
 MATCHING_LEVELS = frozenset({"exact", "normalized"})
 
 
-class JsonShape(BaseModel):
-    """Field names and record count of a JSON body. Values are never stored."""
+JsonType = Literal["null", "boolean", "number", "string", "array", "object"]
+
+
+class JsonField(BaseModel):
+    """Name, types and "is it empty" of a JSON field. Neither the value nor its length is stored:
+    the length alone can give something away, for example the algorithm of a password hash."""
 
     model_config = ConfigDict(frozen=True)
 
-    fields: list[str]
+    name: str  # path, for example data[].id
+    types: list[JsonType]  # every type that occurs, sorted
+    empty: bool  # every occurrence is null, "", [] or {}
+
+
+class JsonShape(BaseModel):
+    """Fields and record count of a JSON body. Values are never stored."""
+
+    model_config = ConfigDict(frozen=True)
+
+    fields: list[JsonField]
     fields_truncated: bool = False
     record_count: int | None = None
 
@@ -211,7 +225,7 @@ class BaselineMatch(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     level: MatchLevel
-    reference: str  # for example "/rest canary 1" or "index page"
+    reference: str | None  # for example "/rest canary 1" or "index page"; None if nothing is close
 
 
 class RedirectInfo(BaseModel):

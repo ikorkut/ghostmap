@@ -17,7 +17,7 @@ import re
 from typing import Any
 
 from ghostmap.http import HttpResult
-from ghostmap.models import BaselineMatch, Fingerprint, JsonShape, MatchLevel
+from ghostmap.models import BaselineMatch, Fingerprint, JsonField, JsonShape, JsonType, MatchLevel
 from ghostmap.redaction import mask_text
 
 SIMILAR_SIZE_TOLERANCE = 0.05  # D7: to be revisited after the first live run
@@ -83,7 +83,7 @@ def closest(response: Fingerprint, references: list[tuple[str, Fingerprint]]) ->
     for label, reference in references:
         level = compare(response, reference)
         if best is None or LEVEL_ORDER[level] > LEVEL_ORDER[best.level]:
-            best = BaselineMatch(level=level, reference=label)
+            best = BaselineMatch(level=level, reference=None if level == "different" else label)
     return best
 
 
@@ -92,7 +92,8 @@ def _same_structure(one: Fingerprint, other: Fingerprint) -> bool:
         return True
     if one.json_shape is None or other.json_shape is None:
         return False
-    return bool(one.json_shape.fields) and one.json_shape.fields == other.json_shape.fields
+    names = [field.name for field in one.json_shape.fields]
+    return bool(names) and names == [field.name for field in other.json_shape.fields]
 
 
 def _similar_size(one: int, other: int) -> bool:
@@ -110,20 +111,38 @@ def _title(body: bytes) -> str | None:
 def _json_shape(body: bytes) -> JsonShape | None:
     try:
         data = json.loads(body)
-        fields: set[str] = set()
+        fields: dict[str, tuple[set[JsonType], bool]] = {}
         _collect_fields(data, "", 1, fields)
     except (ValueError, RecursionError):
         return None
     names = sorted(fields)
     return JsonShape(
-        fields=names[:MAX_JSON_FIELDS],
+        fields=[
+            JsonField(name=name, types=sorted(fields[name][0]), empty=fields[name][1]) for name in names[:MAX_JSON_FIELDS]
+        ],
         fields_truncated=len(names) > MAX_JSON_FIELDS,
         record_count=_record_count(data),
     )
 
 
-def _collect_fields(value: Any, prefix: str, depth: int, fields: set[str]) -> None:
-    """Field names as paths, for example ``data[].id``. Names are masked, values are not read."""
+def _json_type(value: Any) -> JsonType:
+    if value is None:
+        return "null"
+    if isinstance(value, bool):  # before numbers: bool is an int in Python
+        return "boolean"
+    if isinstance(value, str):
+        return "string"
+    if isinstance(value, list):
+        return "array"
+    return "object" if isinstance(value, dict) else "number"
+
+
+def _is_empty(value: Any) -> bool:
+    return value is None or value in ("", [], {})
+
+
+def _collect_fields(value: Any, prefix: str, depth: int, fields: dict[str, tuple[set[JsonType], bool]]) -> None:
+    """Fields as paths, for example ``data[].id``. Names are masked; of a value only type and emptiness are kept."""
     if depth > MAX_JSON_DEPTH:
         return
     if isinstance(value, list):
@@ -132,7 +151,8 @@ def _collect_fields(value: Any, prefix: str, depth: int, fields: set[str]) -> No
     elif isinstance(value, dict):
         for key, item in value.items():
             name = f"{prefix}.{mask_text(key)}" if prefix else mask_text(key)
-            fields.add(name)
+            types, empty = fields.get(name, (set(), True))
+            fields[name] = (types | {_json_type(item)}, empty and _is_empty(item))
             _collect_fields(item, name, depth + 1, fields)
 
 

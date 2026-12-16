@@ -516,3 +516,22 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 **Deneme çalıştırmasından sonra:** `evidence/raw/prerun-2026-12-16/` silinecek. Önce İdil'e hatırlatılacak.
 
 **Sabit sürümler (D21):** `pyproject.toml` yalnızca doğrudan kullandığımız paketleri sabitliyor. `requirements.lock`, onların getirdiği yan paketleri de tam sürümleriyle sabitliyor. Böylece aracı başka bir makineye kuran biri aynı ortamı elde eder. Sıfırdan kurulan bir ortamda denendi: sürümler aynı, 642 test geçti.
+
+---
+
+## İlk deneme çalıştırması ve sonrası (2026-12-16)
+
+**Sonuç:** 99 istek, 34/34 onaylı yoklama, kapanış kanaryaları `stable`, geç maskeleme 0, zincir `valid`.
+
+**Öğrendiklerimiz**
+- `/` altındaki bilinmeyen yollar 200 ve ana sayfa döndürüyor (soft-404). `/rest` ve `/api` ise 500 döndürüyor.
+- `/main.js.map` 200 döndü ama kanaryayla birebir aynıydı: yanlış alarm önlendi.
+- `similar` hiç çıkmadı. Sınırı %0 ile %100 arasında değiştirmek hiçbir sonucu değiştirmedi; yani %5 bu hedefte doğrulanmış değil. Kalıyor.
+
+**Değişiklikler**
+- JSON alanlarında artık tür ve boş/dolu bilgisi var. Değer ve uzunluk yazılmıyor: uzunluk bile bilgi sızdırabilir (parola hash'inin uzunluğu algoritmayı ele verir). `0` ve `false` boş sayılmaz, çünkü birer değerdir.
+- Eşleşme yoksa kanarya adı yazılmıyor.
+- Toplanan JS dosyaları `research/js/` altına taşındı (hash'leri manifestoyla doğrulandı), ön çalıştırma klasörü silindi. Dosyalar herkese açık kod, ama kanıt klasöründe durmamalı; D20 için çevrimdışı gerekiyorlar.
+- `docs/story-notes.md`: hikayeli README için malzeme.
+
+**Kontroller:** 659 test geçti. 6 koruma bozma denemesinin biri eksik bir test gösterdi; test eklendi.

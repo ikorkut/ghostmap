@@ -204,7 +204,10 @@ tool must also check its own measuring conditions.
 - If a closing canary fails or cannot be sent, the run says that the baseline could not be re-checked; it
   is not called stable.
 - The open question about changing content is resolved by the `normalized` level.
-- **To revisit after first live run:** the match definition and the 5% limit of `similar`.
+- **Reviewed after the first live run (2026-12-16), 5% stays:** On this target no 'similar' outcome occurred;
+  recomputing with thresholds from 0% to 100% did not change any result. The threshold is therefore not validated
+  on this target.
+- For `different`, no reference is recorded: naming a canary would suggest a closeness that does not exist.
 - The trust engine's rules for using these fingerprints are İdil's to define (see CLAUDE.md, trust engine rule).
 
 ---
@@ -456,8 +459,9 @@ changed application is reviewed again, also when the change is in a lazily loade
   the budget is used up. Existing results are kept and the run is marked `incomplete`. After a 429 or an
   unavailable target, no closing canaries are sent either.
 - **Stored:** time, method, outcome, status code, masked headers, size, raw and normalised SHA-256, masked
-  title, duration, redirect, and for JSON only field names and the record count.
-- **Not stored:** body, JSON values, cookie values, tokens, e-mail addresses. The body stays in memory for
+  title, duration, redirect, and for JSON the record count and, per field, the name, the types and whether it
+  is empty (updated 2026-12-16).
+- **Not stored:** body, JSON values and their length, cookie values, tokens, e-mail addresses. The body stays in memory for
   `checks/` and is excluded from the output.
 - `fingerprint.py` is a separate module.
 
@@ -467,6 +471,10 @@ request is seen at least once if the budget runs out. The fingerprint needs the 
 enough; servers often run the same code for HEAD, so it is not safer either.
 
 **Consequences**
+- `empty` is true if every occurrence of the field is `null`, `""`, `[]` or `{}`. `0` and `false` are values. This
+  answers "is a sensitive field filled?" without storing the value.
+- The length of a value is never stored either: it can give something away, for example the algorithm of a
+  password hash. The size of the whole body is still stored, because the comparison of D7 needs it.
 - `stability`: `stable`; `content_varies` (same status code and content type, different content);
   `unstable` (different status code or content type); `single` (one response); `none` (no GET response).
 - `matches_default_response` is empty if the attempts disagree.
