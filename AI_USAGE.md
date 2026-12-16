@@ -48,3 +48,34 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **AI generated (follow-up):**
   - Explicit `httpx.HTTPTransport(retries=0)`; `httpx.Timeout(connect, read, write=read, pool=connect)`; streaming body read with `ResponseTooLargeError(RequestFailedError)`, counted after decompression; decisions recorded in the module docstring.
   - 18 more tests (122 total). Mutation checks: removing the size check failed 2 tests; `retries=3` initially passed the mocked retry test (httpx retries below the respx layer), so a configuration test on the transport was added, which then failed as expected.
+
+## 2026-12-15 — Research: route/API extraction from Juice Shop JS
+
+- **Module/files:** `research/js-analysis.md` (report), `research/js/` (downloaded files, gitignored). Nothing under `src/`.
+- **AI generated:**
+  - Fetched `/`, `polyfills.js`, `scripts.js`, `main.js` from the local Juice Shop with `GhostMapClient` (GET only, budget 10; 4 requests used). One-off scripts lived in a temporary folder, not in the repo.
+  - Offline analysis: four API call patterns (service `host` base + suffix, `hostServer+` concatenation, `${this.hostServer}` templates, appended IDs), Angular route array with `useHash`, parametric forms, custom/obfuscated matchers, no source maps, 12 module/lazy chunks not visible via `<script src>`, regex precision and false positives.
+- **İdil changed/decided:**
+  - Defined the research scope: GET only, at most 10 requests, no code under `src/`, report in English.
+
+## 2026-12-15 — Design decisions (docs/decisions.md)
+
+- **Module/files:** `docs/decisions.md`
+- **AI generated:** Wrote decisions D1–D8 in Decision / Rationale / Consequences form from İdil's list; proposed a depth definition, counting the index page in the collector budget, and several consequences (skipped-reference records, constant-query handling, GET on multi-method paths, comparing the source map response with soft-404 fingerprints).
+- **İdil changed/decided:**
+  - All eight decisions (collector limits, context-based classification, pattern A order and confidence, parametric normalisation, inventory-only non-GET endpoints, one source map request, soft-404 canaries, budget split).
+  - Corrected D4: constant query values are stored and probed as written; dynamic values are never stored; secret-looking constants are masked and not probed.
+  - Depth: `<script src>` = 0; the index page counts toward the collector's 25 requests. D7 hash question deferred to the prober stage.
+  - Added to D1: modulepreload as depth 0, strict same origin (localhost ≠ 127.0.0.1), `.mjs` accepted, soft-404 content-type check, file content excluded from serialisation.
+
+## 2026-12-15 — collector.py
+
+- **Module/files:** `src/ghostmap/collector.py`, `tests/test_collector.py`, `pyproject.toml`
+- **AI generated:**
+  - `collect()` with BFS over `<script src>` / `modulepreload` (depth 0) and static/dynamic imports; strict same-origin, `.js`/`.mjs`, depth ≤ 2, ≤ 25 collector requests including the index; JavaScript content-type check; redirects/non-200/failed requests recorded as skipped; global budget respected.
+  - Pydantic models `CollectorLimits`, `CollectedFile`, `SkippedReference`, `CollectionResult`; `content` and `index_html` use `Field(exclude=True, repr=False)`.
+  - `_SPECIFIER_SHAPE` filter, added after an offline check on the saved real `main.js` found 3 false-positive "imports" spanning two string literals; covered by a synthetic test.
+  - 42 synthetic tests (164 total). Six mutation checks (content-type, depth, origin, serialisation, file limit, dedup) each made tests fail.
+  - Pinned `pydantic==2.13.5`.
+- **İdil changed/decided:** modulepreload at depth 0; strict origin; add pydantic now (pinned); soft-404 content-type rule with test; exclude content from serialisation with test; accept `.mjs`.
+- **Follow-up (İdil decided):** Accept five JavaScript content types (`application/javascript`, `text/javascript`, `application/x-javascript`, `text/ecmascript`, `application/ecmascript`, with charset); D1 risk note updated; tests extended (171 total). Added an MIT source note to `research/js-analysis.md` (license header taken from the served `index.html`). `docs/aciklamalar.md` is now committed as İdil's learning log, with her e-mail address removed.

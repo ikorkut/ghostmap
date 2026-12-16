@@ -7,7 +7,7 @@ name = "ghostmap"
 version = "0.1.0"
 description = "JS-driven attack surface mapping for a local OWASP Juice Shop instance (training challenge)."
 requires-python = ">=3.11"
-dependencies = ["httpx==0.28.1"]
+dependencies = ["httpx==0.28.1", "pydantic==2.13.5"]
 
 [project.optional-dependencies]
 dev = ["pytest==9.1.1", "respx==0.23.1"]
