@@ -492,3 +492,13 @@ def test_content_not_in_repr() -> None:
 def test_index_content_type_is_recorded() -> None:
     mock_index(html())
     assert run().index_content_type == "text/html"
+
+
+@respx.mock
+def test_index_headers_are_recorded_masked() -> None:
+    respx.get(BASE + "/").respond(
+        200, headers={"Content-Type": "text/html", "X-Test": "visible", "Set-Cookie": "sid=cookiemarker; Secure"}, html="x"
+    )
+    headers = {name.lower(): value for name, value in run().index_headers}
+    assert headers["x-test"] == "visible"
+    assert headers["set-cookie"] == "sid=<redacted>; Secure"

@@ -287,6 +287,18 @@ def test_artifact_path_outside_the_folder_is_refused(run: Path) -> None:
     assert "record E-0002 has an invalid artifact name" in verify(run).problems
 
 
+@pytest.mark.parametrize(("reference", "valid"), [("E-0002", True), ("E-0003", False), ("E-0099", False)])
+def test_check_must_refer_to_existing_evidence(tmp_path: Path, reference: str, valid: bool) -> None:
+    writer = EvidenceWriter(tmp_path / "checked")
+    writer.append("run_start", {"run": "test"})
+    writer.add_artifact("collection.json", {})
+    writer.append("baseline_check", {})
+    writer.append("check", {"evidence_ids": [reference]})
+    writer.seal("completed")
+    problems = verify(tmp_path / "checked").problems
+    assert problems == ([] if valid else [f"record E-0004 refers to missing evidence: {reference}"])
+
+
 @pytest.mark.parametrize("reference", ["E-0004", "E-0099"])
 def test_observation_must_refer_to_its_own_attempts(run: Path, reference: str) -> None:
     records = lines_of(run)

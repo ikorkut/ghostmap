@@ -333,7 +333,12 @@ def _check_artifacts(folder: Path, records: list[EvidenceRecord], result: Verify
 
 def _check_references(records: list[EvidenceRecord], result: VerifyResult) -> None:
     attempts = {r.evidence_id: r.payload.get("request_target") for r in records if r.type == "attempt"}
+    sources = attempts.keys() | {r.evidence_id for r in records if r.type == "artifact"}
     for record in records:
+        if record.type == "check":
+            for reference in record.payload.get("evidence_ids", []):
+                if reference not in sources:
+                    result.problems.append(f"record {record.evidence_id} refers to missing evidence: {reference}")
         if record.type != "observation":
             continue
         for reference in record.payload.get("attempt_ids", []):

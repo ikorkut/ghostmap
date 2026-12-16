@@ -13,3 +13,6 @@ Material for the narrative README that will be written before the submission. Ev
 - **`/rest/memories/`:** returns user-related field names (`email`, `password`, `totpSecret`, `deluxeToken`) without
   authentication. Pending Trust evaluation.
 - **First trial run (2026-12-16):** 99 requests, 34/34 approved probes, 0 late redactions, stable baseline, chain valid.
+- **First checks on the trial evidence (offline, no new request):** no CSP and no `Referrer-Policy` on 9 HTML pages,
+  `Access-Control-Allow-Origin: *` on all 35 judged paths. 35 paths became one result, not 35 findings. "No cookie seen"
+  is reported as inconclusive and not as passed, because GhostMap only looks without a session.

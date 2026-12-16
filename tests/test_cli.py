@@ -82,7 +82,7 @@ def test_record_order_and_one_attempt_per_request(project: Path, server) -> None
     result = run_scan("trial", root=project, client=make_client())
     records = records_of(result.folder)
     order = list(dict.fromkeys(record["type"] for record in records))
-    assert order == ["run_start", "artifact", "manifest_check", "attempt", "observation", "baseline_check", "run_end"]
+    assert order == ["run_start", "artifact", "manifest_check", "attempt", "observation", "baseline_check", "check", "run_end"]
     roles = [record["payload"]["role"] for record in records if record["type"] == "attempt"]
     assert roles == ["opening_canary"] * 6 + ["source_map"] + ["probe"] * 2 + ["closing_canary"] * 3
     assert result.requests_used == len(server.calls) == 2 + len(roles)  # index and main.js
@@ -95,6 +95,18 @@ def test_observation_refers_to_its_attempts(project: Path, server) -> None:
     assert [by_id[i]["request_target"] for i in by_target["/rest/a"]["attempt_ids"]] == ["/rest/a", "/rest/a"]
     assert by_target["/rest/new"]["attempt_ids"] == []
     assert by_target["/rest/new"]["not_probed_reasons"] == ["not_approved"]
+
+
+def test_checks_use_received_responses_and_point_to_them(project: Path, server) -> None:
+    records = records_of(run_scan("trial", root=project, client=make_client()).folder)
+    artifact = next(r["evidence_id"] for r in records if r["payload"].get("name") == "collection.json")
+    attempts = [r["evidence_id"] for r in records if r["type"] == "attempt" and r["payload"]["request_target"] == "/rest/a"]
+    checks = {r["payload"]["check_id"]: r["payload"] for r in records if r["type"] == "check"}
+    assert (checks["csp.present"]["outcome"], checks["csp.present"]["affected"]) == ("issue", ["/"])
+    assert checks["csp.present"]["evidence_ids"] == [artifact]
+    assert checks["cookies.httponly"]["evidence_ids"] == attempts
+    # The source map address returned the default response (404), so it gives no result.
+    assert checks["headers.nosniff"]["affected"] == ["/", "/rest/a"]
 
 
 def test_no_secret_body_or_personal_data_in_any_file(project: Path, server) -> None:

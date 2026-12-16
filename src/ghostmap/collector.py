@@ -30,6 +30,7 @@ from urllib.parse import urldefrag, urljoin, urlsplit
 from pydantic import BaseModel, ConfigDict, Field
 
 from ghostmap.http import GhostMapClient, HttpResult, RequestFailedError
+from ghostmap.redaction import mask_headers
 from ghostmap.scope import BudgetExhaustedError, ScopeError, check_url
 
 DEFAULT_BASE_URL = "http://127.0.0.1:3000/"
@@ -120,6 +121,7 @@ class CollectionResult(BaseModel):
     index_size: int
     index_sha256: str
     index_content_type: str | None = None
+    index_headers: list[tuple[str, str]] = []  # masked
     index_html: bytes = Field(exclude=True, repr=False)
     files: list[CollectedFile]
     skipped: list[SkippedReference]
@@ -369,6 +371,7 @@ def collect(
         index_size=len(index.body),
         index_sha256=hashlib.sha256(index.body).hexdigest(),
         index_content_type=index.header("content-type"),
+        index_headers=mask_headers(index.headers),
         index_html=index.body,
         files=run.files,
         skipped=run.skipped,

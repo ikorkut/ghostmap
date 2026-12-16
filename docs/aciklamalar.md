@@ -535,3 +535,25 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 - `docs/story-notes.md`: hikayeli README için malzeme.
 
 **Kontroller:** 659 test geçti. 6 koruma bozma denemesinin biri eksik bir test gösterdi; test eklendi.
+
+---
+
+## checks/ birinci grup: headers, csp, cookies, cors (2026-12-16)
+
+**Ne yapıyor?** Daha önce alınmış yanıtların başlıklarını okur, yeni istek göndermez. Önem derecesi vermez; o `trust.py`'nin işi.
+
+**Dosyalar**
+- `checks/base.py`: ortak parçalar. `Response` (okunan yanıt), `Fact` (tek gözlem), `group` (aynı gözlemleri tek sonuçta toplar).
+- `checks/headers.py`, `csp.py`, `cookies.py`, `cors.py`: kontroller.
+- `checks/__init__.py`: hepsini çalıştırır, varsayılan yanıtla eşleşen yolları eler.
+
+**Anlatırken işe yarayacak noktalar**
+- **Çerez yoksa neden `pass` değil?** Oturumsuz bakıyoruz; görmemek, güvenli olduğunu göstermez.
+- **HSTS neden `not_applicable`?** Tarayıcılar bu başlığı HTTP'de yok sayar.
+- **İki CSP varsa?** Tarayıcı ikisini de uygular. Zayıflık ancak o yönergeyi içeren bütün politikalarda varsa sayılır.
+- **Nonce varsa `unsafe-inline` neden sorun değil?** Tarayıcı o zaman `unsafe-inline`'ı yok sayar. Nonce maskelenmiş olsa da tanınır.
+- **CORS `*`:** Kimlik bilgisi olmadan tarayıcı çerez göndermez. Bu bağlam, trust kuralları kullansın diye sonuca eklenir.
+
+**Kanıt:** Her sonuç zincire `check` kaydı olarak yazılır. `verify`, bu kayıtların gösterdiği kanıtların var olduğunu da kontrol eder.
+
+**Kontroller:** 742 test geçti. 18 koruma bozma denemesinden 17'si yakalandı; kaçan biri için test sıkılaştırıldı. Yeni karar: D22.

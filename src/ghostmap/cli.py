@@ -21,12 +21,14 @@ from typing import Annotated, Any
 
 import typer
 
+from ghostmap.checks import run_checks
+from ghostmap.checks.base import Response
 from ghostmap.collector import DEFAULT_BASE_URL, CollectorError, collect
 from ghostmap.evidence import EvidenceWriter, canonical_json, late_redaction_warning
 from ghostmap.evidence import verify as verify_folder
 from ghostmap.extractor import extract
 from ghostmap.http import GhostMapClient
-from ghostmap.models import ProbeAttempt, ProbeRun, RunMetadata
+from ghostmap.models import MATCHING_LEVELS, ProbeAttempt, ProbeRun, RunMetadata
 from ghostmap.probe_policy import ApprovedProbes, load_approved_probes
 from ghostmap.prober import probe
 from ghostmap.scope import ScopeGuard
@@ -180,18 +182,33 @@ def _check_official(git_clean: bool | None, default_route: bool | None) -> None:
 
 def _pipeline(client: GhostMapClient, approved: ApprovedProbes, evidence: EvidenceWriter) -> ProbeRun:
     collection = collect(client, DEFAULT_BASE_URL)
-    evidence.add_artifact("collection.json", collection.model_dump(mode="json"))
+    collection_id = evidence.add_artifact("collection.json", collection.model_dump(mode="json")).evidence_id
     extraction = extract(collection)
     evidence.add_artifact("extraction.json", extraction.model_dump(mode="json"))
     differences = approved.manifest_differences((file.url, file.sha256) for file in collection.files)
     evidence.append("manifest_check", {"matches": not differences, "differences": differences})
 
     attempt_ids: dict[str, list[str]] = {}
+    responses = [
+        Response("/", collection_id, collection.index_status, collection.index_headers, body=collection.index_html)
+    ]
 
     def record_attempt(role: str, label: str | None, attempt: ProbeAttempt) -> None:
         record = evidence.append("attempt", {"role": role, "label": label, **attempt.model_dump(mode="json")})
         if role == "probe":
             attempt_ids.setdefault(attempt.request_target, []).append(record.evidence_id)
+        if role in ("probe", "source_map") and attempt.status_code is not None:
+            is_default = attempt.baseline is not None and attempt.baseline.level in MATCHING_LEVELS
+            responses.append(
+                Response(
+                    attempt.request_target,
+                    record.evidence_id,
+                    attempt.status_code,
+                    attempt.headers,
+                    is_default,
+                    attempt.body,
+                )
+            )
 
     result = probe(client, collection, extraction.candidates, approved, on_attempt=record_attempt)
     for observation in result.observations:
@@ -202,6 +219,8 @@ def _pipeline(client: GhostMapClient, approved: ApprovedProbes, evidence: Eviden
         "baseline_check",
         {"result": result.baseline_check, "warnings": result.warnings, "approved_not_found": result.approved_not_found},
     )
+    for check_result in run_checks(responses):
+        evidence.append("check", check_result.model_dump(mode="json"))
     return result
 
 

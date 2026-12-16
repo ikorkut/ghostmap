@@ -302,10 +302,28 @@ class ProbeRun(BaseModel):
     requests_used: int = 0
 
 
+# --- checks (D22) -------------------------------------------------------------------------------------
+
+CheckOutcome = Literal["pass", "issue", "not_applicable", "inconclusive"]
+
+
+class CheckResult(BaseModel):
+    """What a check observed. Severity and final status are decided by the trust engine."""
+
+    model_config = ConfigDict(frozen=True)
+
+    check_id: str
+    outcome: CheckOutcome
+    summary: str
+    context: list[str] = []  # facts that help to judge the result
+    affected: list[str] = []  # request targets
+    evidence_ids: list[str] = []
+
+
 # --- evidence (D19) ---------------------------------------------------------------------------------
 
 RecordType = Literal[
-    "run_start", "artifact", "manifest_check", "attempt", "observation", "baseline_check", "run_end"
+    "run_start", "artifact", "manifest_check", "attempt", "observation", "baseline_check", "check", "run_end"
 ]
 
 

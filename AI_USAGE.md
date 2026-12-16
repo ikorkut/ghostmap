@@ -152,3 +152,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** `src/ghostmap/{models,fingerprint}.py`, `tests/test_fingerprint.py`, `docs/{decisions,story-notes,aciklamalar}.md`
 - **AI generated:** Offline analysis of the trial evidence, including the effect of other `similar` thresholds; types and emptiness of JSON fields; no reference for `different`; 17 more tests (659 total); six mutation checks, one of which showed a missing test (added); first version of the story notes.
 - **İdil changed/decided:** Ran the trial scan; keeps 5% and records honestly that it is not validated on this target; emptiness instead of only types, and never the length of a value; JavaScript copies belong in `research/js/`, not in the evidence folder; the story notes and their first entries.
+
+## 2026-12-16 — security checks, first group (D22)
+
+- **Module/files:** `src/ghostmap/checks/` (new: `base`, `headers`, `csp`, `cookies`, `cors`), `src/ghostmap/{models,collector,evidence,cli}.py`, `tests/test_{checks,cli,collector,evidence}.py`, `README.md`, `docs/{decisions,story-notes,aciklamalar}.md`
+- **AI generated:** Plan; checks with grouped results; masked index headers in the collector; `check` records and their verification; 83 more tests (742 total); 18 mutation checks, one of which showed a weak test (tightened); an offline run on the trial evidence. A mistake in the AI's first CSP version (two policies together could give a wrong `pass`) was found in review and fixed.
+- **İdil changed/decided:** Checks only observe, judgement belongs to `trust.py`; no `Origin` header, reported as a limitation; context text for `*` without credentials; list of sensitive fields, cache rule and separate captcha rule (second group); canary error pages are examined for stack traces; order and two commits.

@@ -590,3 +590,40 @@ installation could get other versions of indirect packages, and results or tests
 - After a dependency change, `pyproject.toml` and `requirements.lock` are updated together.
 - The file was created with Python 3.14; other Python versions may need other packages.
 - It pins versions, not file hashes, and not the build tool (`setuptools`) used to install GhostMap itself.
+
+---
+
+## D22. Security checks report observations only
+
+**Decision**
+- Checks send no request. They read responses that the collector and the prober already received.
+- A check gives one of four outcomes: `pass` (protection present), `issue` (missing or weak), `not_applicable`,
+  `inconclusive` (not enough data). Severity and final status are decided in `trust.py`.
+- The same observation on several paths is one result with a list of paths and evidence IDs.
+- Order: `headers`, `csp`, `cookies`, `cors`; then `disclosure` with the cache rule; D20 last.
+- **False alarm rules:** HSTS is `not_applicable`, because browsers ignore it over HTTP. CSP, frame protection,
+  `Referrer-Policy` and `Permissions-Policy` are judged only on HTML pages. No cookie seen is `inconclusive`, not
+  `pass`. `unsafe-inline` does not count if the policy has a nonce or a hash. A path that matches the server's
+  default response (D7) gives no result of its own.
+- **CORS:** GhostMap sends no `Origin` header, so reflection of the origin is not tested. This is reported as a
+  limitation. For `*` without credentials the result carries the context "Access-Control-Allow-Origin: * without
+  credentials – browsers do not send cookies to such endpoints cross-origin".
+- **Sensitive JSON fields** (one list in one place): password, passwordHash, hash, salt, totpSecret, secret, token,
+  deluxeToken, jwt, session, apiKey, privateKey, mnemonic, seed, cardNum, cvv, email, lastLoginIp. The last part of
+  the field name is compared, ignoring case (`User.password` → `password`).
+- **Cache rule:** a JSON response with a sensitive field needs `Cache-Control: no-store`, or `private` together with
+  `no-cache`; otherwise it is an `issue`. Other responses are not judged.
+- **Challenge answer:** a separate rule, "challenge answer disclosed with the challenge", for now only for captcha paths.
+- **Stack traces:** the canaries' error pages are examined too. Only the name of the rule is stored, never the text.
+- The collector stores the masked headers of the index page.
+
+**Rationale**
+Separating observation and judgement keeps every rule testable on its own and leaves the judgement in one place.
+An `Origin` header would be a deliberately prepared test input and would stretch the "observation only" principle.
+The cache rule is limited to sensitive responses so that it does not warn about every API response.
+
+**Consequences**
+- A missing CORS header is `inconclusive`, not `pass`: some servers send it only if the request has an `Origin`.
+- Results are stored as `check` records in the evidence chain; `verify` also checks their references.
+- Masked CSP values in quotes are nonces or hashes: no CSP keyword has the form of a masked token.
+- If several policies are sent, a browser enforces all of them, so a weakness counts only if every policy that has the directive has it.
