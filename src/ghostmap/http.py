@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import types
 from dataclasses import dataclass
+from typing import Literal
 
 import httpx
 
@@ -41,12 +42,14 @@ USER_AGENT = "GhostMap/0.1 (Operation Phantom training challenge)"
 # 304 Not Modified is a 3xx code but not a redirect, so it is not listed.
 REDIRECT_STATUS_CODES = frozenset({301, 302, 303, 307, 308})
 
+FailureKind = Literal["timeout", "connection_error", "invalid_response", "too_large"]
+
 
 class RequestFailedError(Exception):
     """The request was attempted but produced no usable response.
 
-    Raised for timeouts and connection errors (``cause`` is the original
-    ``httpx.TransportError``). In the report these will map to the
+    Raised for timeouts, connection errors and bodies that cannot be decompressed (``cause`` is
+    the original ``httpx.RequestError``). In the report these will map to the
     ``inconclusive`` status: the check could not be completed, so nothing can be
     said about the target either way.
     """
@@ -56,6 +59,14 @@ class RequestFailedError(Exception):
         self.method = method
         self.url = url
         self.cause = cause
+
+    @property
+    def kind(self) -> FailureKind:
+        if isinstance(self.cause, httpx.TimeoutException):
+            return "timeout"
+        if isinstance(self.cause, httpx.DecodingError):
+            return "invalid_response"
+        return "connection_error"
 
 
 class ResponseTooLargeError(RequestFailedError):
@@ -69,6 +80,10 @@ class ResponseTooLargeError(RequestFailedError):
     def __init__(self, method: str, url: str, limit_bytes: int) -> None:
         super().__init__(method, url, f"response body is larger than the limit of {limit_bytes} bytes")
         self.limit_bytes = limit_bytes
+
+    @property
+    def kind(self) -> FailureKind:
+        return "too_large"
 
 
 @dataclass(frozen=True)
@@ -159,7 +174,7 @@ class GhostMapClient:
         try:
             with self._client.stream(method, url) as response:
                 body = self._read_body(method, url, response)
-        except httpx.TransportError as error:
+        except httpx.RequestError as error:
             raise RequestFailedError(method, url, f"{type(error).__name__}: {error}", cause=error) from error
         finally:
             self._client.cookies.clear()

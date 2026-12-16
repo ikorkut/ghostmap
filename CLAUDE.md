@@ -35,6 +35,7 @@ src/ghostmap/
   redaction.py   # secret detection and masking (shared by extractor and evidence)
   extractor.py   # extract candidate routes from JS; classify server API path vs client (Angular) route vs parametric
   probe_policy.py  # probe denylist, review rule and approvals (D14)
+  fingerprint.py # response fingerprints and comparison with canary responses (soft-404 detection)
   prober.py      # GET/HEAD observation of server paths within budget
   checks/        # R2: security headers, CSP parsing, cookie flags, CORS, info disclosure
   trust.py       # observation confidence x contextual impact -> decision + rationale

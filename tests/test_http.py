@@ -354,3 +354,16 @@ def test_set_cookie_recorded_after_body_read() -> None:
 def test_default_guard_is_created() -> None:
     with GhostMapClient() as default_client:
         assert default_client.guard.budget.limit == 150
+
+
+@pytest.mark.parametrize(
+    ("cause", "kind"),
+    [
+        (httpx.ReadTimeout("slow"), "timeout"),
+        (httpx.ConnectTimeout("slow"), "timeout"),
+        (httpx.ConnectError("refused"), "connection_error"),
+        (httpx.DecodingError("bad gzip"), "invalid_response"),
+    ],
+)
+def test_failure_kind(cause: Exception, kind: str) -> None:
+    assert RequestFailedError("GET", "/x", "failed", cause=cause).kind == kind

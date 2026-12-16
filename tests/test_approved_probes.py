@@ -14,12 +14,15 @@ POLICY_FILE = ROOT / "policy" / "approved_probes.json"
 DOCUMENT = (ROOT / "docs" / "rules-of-engagement.md").read_text(encoding="utf-8")
 
 
+A = "http://127.0.0.1:3000/a.js"
+B = "http://127.0.0.1:3000/b.js"
+
+
 def data(**overrides) -> dict:
     fields = {
         "approved_by": "Tester",
         "approved_on": "2026-01-01",
-        "script_path": "/main.js",
-        "script_sha256": "a" * 64,
+        "files": [{"url": A, "sha256": "a" * 64}, {"url": B, "sha256": "b" * 64}],
         "requests": [{"request": "/rest/x?a=1", "reason": "test"}],
     }
     fields.update(overrides)
@@ -39,7 +42,8 @@ def test_document_shows_the_same_approval() -> None:
     approved = load_approved_probes(POLICY_FILE)
     assert f"**Approved by:** {approved.approved_by}\n" in DOCUMENT
     assert f"**Approval date:** {approved.approved_on.isoformat()}\n" in DOCUMENT
-    assert f"SHA-256 `{approved.script_sha256}`" in DOCUMENT
+    rows = re.findall(r"^\| `(http[^`]+)` \| `([0-9a-f]{64})` \|$", DOCUMENT, re.M)
+    assert rows == [(file.url, file.sha256) for file in approved.files]
 
 
 def test_document_matches_the_tables_in_the_code() -> None:
@@ -64,11 +68,19 @@ def test_only_the_exact_request_is_allowed() -> None:
         assert not approved.allows(other)
 
 
-def test_only_the_approved_script_is_covered() -> None:
-    approved = ApprovedProbes(**data())
-    assert approved.covers_script("a" * 64)
-    assert not approved.covers_script("b" * 64)
-    assert not approved.covers_script(None)
+@pytest.mark.parametrize(
+    ("collected", "differences"),
+    [
+        ([(A, "a" * 64), (B, "b" * 64)], []),
+        ([(B, "b" * 64), (A, "a" * 64)], []),  # the order of collection does not matter
+        ([(A, "c" * 64), (B, "b" * 64)], [f"changed: {A}"]),
+        ([(A, "a" * 64)], [f"removed: {B}"]),
+        ([(A, "a" * 64), (B, "b" * 64), (B + "x", "b" * 64)], [f"added: {B}x"]),
+        ([], [f"removed: {A}", f"removed: {B}"]),
+    ],
+)
+def test_manifest_covers_every_file(collected: list, differences: list[str]) -> None:
+    assert ApprovedProbes(**data()).manifest_differences(collected) == differences
 
 
 # --- invalid files are errors
@@ -82,7 +94,11 @@ def test_missing_file_is_an_error(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     "overrides",
     [
-        {"script_sha256": ""},
+        {"files": []},
+        {"files": [{"url": A, "sha256": ""}]},
+        {"files": [{"url": B, "sha256": "b" * 64}, {"url": A, "sha256": "a" * 64}]},  # not sorted
+        {"files": [{"url": A, "sha256": "a" * 64}, {"url": A, "sha256": "b" * 64}]},  # duplicate
+        {"files": [{"url": "http://evil.com/a.js", "sha256": "a" * 64}]},
         {"approved_by": ""},
         {"requests": []},
         {"requests": [{"request": "/rest/x", "reason": ""}]},

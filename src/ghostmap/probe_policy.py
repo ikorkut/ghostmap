@@ -6,18 +6,22 @@ GET should have no side effects, but not every application follows that. Two lay
 2. ``ACTION_WORDS``: a GET candidate whose name suggests an action is blocked with ``needs_review``
    until İdil approves exactly that request in ``REVIEW_APPROVALS``.
 
-3. ``policy/approved_probes.json``: the only requests the prober may send, bound to the SHA-256 of the
-   ``main.js`` they were approved for. A missing or invalid file is an error, never "allow everything".
+3. ``policy/approved_probes.json``: the only requests the prober may send, bound to the manifest (URL and
+   SHA-256) of all JavaScript files they were approved for. A missing or invalid file is an error, never
+   "allow everything".
 
 Both tables live in the code on purpose: every change is visible in the git history with its reason.
 """
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import date
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from ghostmap.scope import is_in_scope
 
 NOT_APPROVED = "not_approved"
 REAPPROVAL_REQUIRED = "re-approval required"
@@ -92,6 +96,13 @@ class ApprovedRequest(BaseModel):
     reason: str = Field(min_length=1)
 
 
+class ApprovedFile(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    url: str
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
 class ApprovedProbes(BaseModel):
     """The approved probe list. Approval is for the exact path and query, as written in the code."""
 
@@ -99,8 +110,7 @@ class ApprovedProbes(BaseModel):
 
     approved_by: str = Field(min_length=1)
     approved_on: date
-    script_path: str
-    script_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    files: tuple[ApprovedFile, ...] = Field(min_length=1)  # the manifest, sorted by URL
     requests: tuple[ApprovedRequest, ...] = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -113,9 +123,29 @@ class ApprovedProbes(BaseModel):
                 raise ValueError(f"denylisted request in the approved list: {target}")
         return self
 
-    def covers_script(self, sha256: str | None) -> bool:
-        """Was the list approved for this version of the script? ``None`` means it was not collected."""
-        return sha256 == self.script_sha256
+    @model_validator(mode="after")
+    def _check_files(self) -> ApprovedProbes:
+        urls = [file.url for file in self.files]
+        if urls != sorted(set(urls)):
+            raise ValueError("the file manifest must be sorted by URL and without duplicates")
+        for url in urls:
+            if not is_in_scope(url):
+                raise ValueError(f"file outside the target scope in the manifest: {url}")
+        return self
+
+    def manifest_differences(self, collected: Iterable[tuple[str, str]]) -> list[str]:
+        """Compare the collected (URL, SHA-256) pairs with the approved ones. Empty means identical."""
+        approved = {file.url: file.sha256 for file in self.files}
+        found = dict(collected)
+        differences = []
+        for url in sorted(approved.keys() | found.keys()):
+            if url not in found:
+                differences.append(f"removed: {url}")
+            elif url not in approved:
+                differences.append(f"added: {url}")
+            elif found[url] != approved[url]:
+                differences.append(f"changed: {url}")
+        return differences
 
     def allows(self, request_target: str) -> bool:
         return any(entry.request == request_target for entry in self.requests)

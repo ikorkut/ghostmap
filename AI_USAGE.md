@@ -124,3 +124,12 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** `policy/approved_probes.json`, `src/ghostmap/probe_policy.py`, `tests/test_approved_probes.py`, `docs/{decisions,rules-of-engagement,aciklamalar}.md`, `CLAUDE.md` (architecture line)
 - **AI generated:** Pointed out that the list was only enforced on paper; the JSON file, its strict loader, the request and hash checks, and tests that compare the document, the JSON file and the code tables.
 - **İdil changed/decided:** Enforce the approval in code as defense in depth; machine-readable file with reasons and hash; `not_approved` and "re-approval required" results; the CLAUDE.md line.
+
+## 2026-12-16 — prober.py and fingerprint.py (D7, D8, D16, D17)
+
+- **Module/files:** `src/ghostmap/{prober,fingerprint}.py` (new), `src/ghostmap/{models,probe_policy,http,scope,collector,redaction}.py`, `policy/approved_probes.json`, tests for each, `docs/{decisions,rules-of-engagement,aciklamalar}.md`, `CLAUDE.md` (architecture line)
+- **AI generated:**
+  - Prober plan with options and recommendations; implementation of the approved plan.
+  - Two bugs found and fixed on the way: a body with broken compression (`http.py`) and an unparseable `Location` header (`scope.py`) would have crashed a scan.
+  - 101 more tests (517 total). 27 mutation checks: 25 caught at once; tests were added for the 2 missed ones (approved but blocked by the rules; index content type), which are now caught.
+- **İdil changed/decided:** Approved the plan (6 opening canaries, match definition with 5% for `similar`, two passes, JSON field names without values, stop conditions, separate module); added the manifest of all JavaScript files as the scope of the approval and the closing canaries with the drift warning; new candidates from other files are reviewed before the official run.

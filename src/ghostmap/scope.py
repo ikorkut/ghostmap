@@ -72,7 +72,10 @@ def check_url(url: str) -> None:
     if _has_unsafe_characters(url):
         raise OutOfScopeError(f"URL contains whitespace, control characters or a backslash: {url!r}")
 
-    parts = urlsplit(url)
+    try:
+        parts = urlsplit(url)
+    except ValueError as error:
+        raise OutOfScopeError(f"URL cannot be parsed: {url!r}: {error}") from error
 
     if parts.scheme.lower() != ALLOWED_SCHEME:
         raise OutOfScopeError(f"scheme {parts.scheme!r} is not allowed: {url!r}")
@@ -127,7 +130,10 @@ def check_redirect(source_url: str, location: str) -> RedirectCheck:
     if not location.strip():
         return RedirectCheck(source_url, location, "", in_scope=False, reason="empty Location header")
 
-    target_url = urljoin(source_url, location)
+    try:
+        target_url = urljoin(source_url, location)
+    except ValueError as error:
+        return RedirectCheck(source_url, location, "", in_scope=False, reason=f"Location cannot be parsed: {error}")
     try:
         check_url(target_url)
     except OutOfScopeError as error:

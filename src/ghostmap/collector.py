@@ -119,6 +119,7 @@ class CollectionResult(BaseModel):
     index_status: int
     index_size: int
     index_sha256: str
+    index_content_type: str | None = None
     index_html: bytes = Field(exclude=True, repr=False)
     files: list[CollectedFile]
     skipped: list[SkippedReference]
@@ -367,6 +368,7 @@ def collect(
         index_status=index.status_code,
         index_size=len(index.body),
         index_sha256=hashlib.sha256(index.body).hexdigest(),
+        index_content_type=index.header("content-type"),
         index_html=index.body,
         files=run.files,
         skipped=run.skipped,

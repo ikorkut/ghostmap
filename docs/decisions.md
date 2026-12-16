@@ -169,24 +169,42 @@ still be served. One request is a small cost for checking an issue that reveals 
 ## D7. Soft-404 detection with canary requests
 
 **Decision**
-At the start of a scan, 3 canary requests are sent:
+At the start of a scan, 6 canary requests are sent, two with different random names in each area:
 `/ghostmap-canary-<random>`, `/rest/ghostmap-canary-<random>`, `/api/ghostmap-canary-<random>`.
-The status code, content type and body hash of each response are recorded as a fingerprint.
-Every probe response is compared with these fingerprints. A matching response is marked
-"indistinguishable from server default response", not "endpoint exists".
+(Updated 2026-12-16: 6 instead of 3. Two answers per area make it possible to see which parts change.)
+Every response gets a fingerprint and is compared with all canaries and with the index page:
+
+| Result | Definition |
+|---|---|
+| `exact` | same status code, content type and raw body hash |
+| `normalized` | same status code, content type and normalised body hash |
+| `similar` | same status code and content type; same title (HTML) or field names (JSON); size difference at most 5% |
+| `different` | everything else |
+
+Only `exact` and `normalized` count as a match. A matching response is marked
+"indistinguishable from server default response", not "endpoint exists". `similar` is recorded as a hint.
+Normalising replaces only the requested path (which contains the canary name), ISO timestamps and UUIDs.
+
+At the end of the run, one closing canary per area is sent and compared with the opening canaries of the
+same area. If one does not match, the run is marked "baseline drift detected – results may be unreliable".
 
 **Rationale**
 Single-page applications often return the index page with status 200 for unknown paths. Without
 a baseline, every probe would look like a found endpoint. The three canaries cover the three
 areas that may behave differently (static/SPA fallback, `/rest`, `/api`). This comparison is the
 basis for the trust engine's separation of real findings from false alarms.
+Normalising all numbers would hide real differences, so only known changing parts are replaced.
+If the server's default response changes during the scan, all soft-404 comparisons become invalid: the
+tool must also check its own measuring conditions.
 
 **Consequences**
 - Canaries run before any probing; a scan cannot probe without fingerprints.
 - The random part is generated per run and recorded in the run metadata, so the evidence is reproducible.
-- An exact body hash only matches byte-identical responses. If the default response contains
-  changing content (time, request ID), matches are missed. **Open question, to be resolved
-  during the prober stage.**
+- An area whose opening canaries both fail is not probed (`no_baseline`).
+- If a closing canary fails or cannot be sent, the run says that the baseline could not be re-checked; it
+  is not called stable.
+- The open question about changing content is resolved by the `normalized` level.
+- **To revisit after first live run:** the match definition and the 5% limit of `similar`.
 - The trust engine's rules for using these fingerprints are İdil's to define (see CLAUDE.md, trust engine rule).
 
 ---
@@ -194,16 +212,26 @@ basis for the trust engine's separation of real findings from false alarms.
 ## D8. Budget allocation
 
 **Decision**
-Out of the run budget of 150 requests: collector at most 25 (index page included), canaries 3, source map 1.
-The remaining requests are for probing and re-verification.
+Upper limits within the run budget of 150 requests (updated 2026-12-16):
+
+| Item | Requests at most |
+|---|---|
+| Collector (index page included) | 25 |
+| Opening canaries | 6 |
+| Source map | 1 |
+| Pass 1 and pass 2 (34 approved requests) | 68 |
+| Third attempts | 34 |
+| Closing canaries | 3 |
+| **Total** | **137 / 150** |
 
 **Rationale**
 Fixed shares for discovery stop one phase from using up the whole budget and leaving nothing for
-validation. The remainder (at least 121) stays available for the main work.
+validation. Every approved request can be observed three times without reaching the limit.
 
 **Consequences**
 - Each phase needs its own limit, checked in addition to the global budget in `scope.py`.
   The global `RequestBudget` remains the final hard limit.
+- 3 requests are always kept back for the closing canaries, also when the budget runs out during probing.
 - If the collector uses fewer than 25, the rest goes back to probing.
 - Re-verification requests count against the same budget (see the `http.py` no-retry decision).
 
@@ -392,20 +420,57 @@ that before interpreting the result.
 from a changed `main.js` could have counted as probe-eligible.
 
 **Decision**
-- The approved requests, their reasons and the SHA-256 of the approved `main.js` are stored in
-  `policy/approved_probes.json`. A test checks that this file and `rules-of-engagement.md` agree.
+- The approved requests, their reasons and the manifest of the JavaScript files (URL and SHA-256 of every
+  collected file, sorted by URL) are stored in `policy/approved_probes.json`. (Updated 2026-12-16: at first
+  only `main.js` was covered.) A test checks that this file and `rules-of-engagement.md` agree.
 - The prober sends only requests on this list and records the others as `not_approved`.
-- If the hash of the collected `main.js` differs from the approved hash, or `main.js` was not collected,
-  the prober sends nothing and returns "re-approval required".
+- If any JavaScript file is changed, added or removed, the prober sends nothing, not even canaries, and
+  returns "re-approval required" with the list of differences.
 
 **Rationale**
 Defense in depth: the extraction rules decide what could be probed, the approval decides what may be
-probed. A mistake in one layer is stopped by the other. Binding the approval to the hash means that a
-changed application is reviewed again.
+probed. A mistake in one layer is stopped by the other. Binding the approval to all files means that a
+changed application is reviewed again, also when the change is in a lazily loaded file.
 
 **Consequences**
 - The list narrows the rules and never widens them: a request must be probe-eligible *and* approved.
 - A missing or invalid file is an error. The file may not contain a host, a placeholder, a duplicate or
   a denylisted path.
 - Approval is for the exact path and query.
-- Loading and checking are in `probe_policy.py`; `prober.py` will call them before its first request.
+- Loading and checking are in `probe_policy.py`; `prober.py` checks before its first request, and checks the
+  list again directly before each probe.
+- The stored manifest currently holds only `main.js` from the research phase, so a live run stops with
+  "re-approval required". Before the official run, only the collector and the extractor are run; İdil then
+  reviews the candidates from the other files and approves the full manifest.
+
+---
+
+## D17. Prober behaviour
+
+**Decision**
+- **Order:** manifest check, opening canaries, source map, pass 1, pass 2, third attempts, closing canaries.
+  Within a pass: high, medium, low extraction confidence, then by name.
+- **Repetition:** every approved request is sent in two separate passes. A third attempt follows only if
+  the two results do not match (D7) or one failed.
+- **Method:** always GET. HEAD is used only as the next attempt after a body over the 10 MB limit.
+- **Stopping:** probing stops on a 429 response, after 3 timeouts or connection errors in a row, or when
+  the budget is used up. Existing results are kept and the run is marked `incomplete`. After a 429 or an
+  unavailable target, no closing canaries are sent either.
+- **Stored:** time, method, outcome, status code, masked headers, size, raw and normalised SHA-256, masked
+  title, duration, redirect, and for JSON only field names and the record count.
+- **Not stored:** body, JSON values, cookie values, tokens, e-mail addresses. The body stays in memory for
+  `checks/` and is excluded from the output.
+- `fingerprint.py` is a separate module.
+
+**Rationale**
+Two passes separated in time show whether a result is repeatable. Finishing pass 1 first means that every
+request is seen at least once if the budget runs out. The fingerprint needs the body, so HEAD is not
+enough; servers often run the same code for HEAD, so it is not safer either.
+
+**Consequences**
+- `stability`: `stable`; `content_varies` (same status code and content type, different content);
+  `unstable` (different status code or content type); `single` (one response); `none` (no GET response).
+- `matches_default_response` is empty if the attempts disagree.
+- The prober records facts only. Rules for judging them belong to the trust engine and are İdil's.
+- JSON field names are normally not personal data, but an API may use data as keys. Names that look like
+  e-mail addresses or tokens are masked; other cases cannot be recognised.

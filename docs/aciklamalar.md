@@ -428,3 +428,32 @@ Kalan tek `unresolved`: `fetchNotification(t){return this.http.get(t)}`. Adres m
 - Bir test, belge ile JSON dosyasının aynı olduğunu kontrol ediyor.
 
 Yükleme ve kontrol fonksiyonları `probe_policy.py`'de hazır. Prober yazıldığında ilk istekten önce bunları çağıracak.
+
+---
+
+## prober.py ve fingerprint.py (2026-12-16)
+
+**Ne yapıyor?** Onaylı istekleri gönderir ve gördüğünü kaydeder. "Bu bir bulgu mu?" sorusuna cevap vermez; o `trust.py`'nin işi.
+
+**Akış**
+1. Toplanan bütün JS dosyalarının listesi (URL + SHA-256) onaylı manifestoyla karşılaştırılır. Bir dosya değiştiyse, eklendiyse veya çıktıysa hiç istek gitmez.
+2. Açılış kanaryaları: her alanda (`/`, `/rest`, `/api`) 2 rastgele, var olmayan yol.
+3. `main.js.map` için bir istek.
+4. 1. tur, 2. tur; sonuçlar farklıysa veya biri hata verdiyse 3. deneme.
+5. Kapanış kanaryaları: her alana 1 tane.
+
+**Kanarya nedir?** Var olmadığını bildiğimiz bir yola istek atıp "sunucu bilmediği yola ne cevap veriyor?" sorusunu ölçmek. Bir yanıt kanaryayla aynıysa "bu yol var" diyemeyiz.
+
+**Kapanış kanaryası neden var?** Sunucunun varsayılan yanıtı tarama sırasında değişirse bütün karşılaştırmalar geçersiz olur. Araç kendi ölçüm koşullarını da doğruluyor: "baseline drift detected – results may be unreliable".
+
+**Normalleştirme neden sınırlı?** Yalnızca istenen yol, ISO tarih/saat ve UUID siliniyor. Bütün sayıları silseydik farklı veriler aynı görünürdü.
+
+**Bütçe:** en fazla 137/150. Kapanış kanaryaları için 3 istek hep ayrılıyor.
+
+**Yol üstünde bulunan iki hata**
+- `http.py`: bozuk sıkıştırılmış bir yanıt taramayı çökertirdi. Artık `invalid_response` olarak kaydediliyor.
+- `scope.py`: `Location: http://[` gibi bozuk bir başlık taramayı çökertirdi. Artık kapsam dışı sayılıyor.
+
+**Kontroller:** 517 test geçti. 27 koruma bozma denemesinin 25'i ilk seferde yakalandı. Kaçan 2'si için test eklendi ve onlar da yakalandı. Ağa istek gönderilmedi.
+
+**Sıradaki:** onaylı manifestoda şimdilik yalnızca `main.js` var, bu yüzden prober canlı çalıştırmada bilerek durur. Önce yalnızca collector + extractor çalışacak, yeni adayları ve tam manifestoyu İdil onaylayacak.

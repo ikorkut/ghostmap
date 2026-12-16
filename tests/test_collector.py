@@ -486,3 +486,9 @@ def test_content_not_in_repr() -> None:
         content=b"SECRET",
     )
     assert "SECRET" not in repr(file)
+
+
+@respx.mock
+def test_index_content_type_is_recorded() -> None:
+    mock_index(html())
+    assert run().index_content_type == "text/html"

@@ -1,14 +1,15 @@
 """Shared data models (R3) that cross module boundaries.
 
-Only the extraction models exist so far; Observation, Finding, EvidenceRecord and RunMetadata
-will be added with the modules that produce them.
+Extraction and observation models exist so far; Finding, EvidenceRecord and RunMetadata will be
+added with the modules that produce them.
 """
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, computed_field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 from ghostmap.probe_policy import is_denylisted, needs_review
 
@@ -158,3 +159,130 @@ class ExtractionResult(BaseModel):
     candidates: list[Candidate]
     unextractable: list[UnextractableRoute]
     stats: ExtractionStats
+
+
+# --- observation (prober, D17) --------------------------------------------------------------------
+
+Area = Literal["/", "/rest", "/api"]
+MatchLevel = Literal["exact", "normalized", "similar", "different"]
+AttemptOutcome = Literal[
+    "response",
+    "access_denied",
+    "redirected",
+    "rate_limited",
+    "timeout",
+    "connection_error",
+    "invalid_response",
+    "too_large",
+]
+Stability = Literal["stable", "content_varies", "unstable", "single", "none"]
+
+DEFAULT_RESPONSE_NOTE = "indistinguishable from server default response"
+MATCHING_LEVELS = frozenset({"exact", "normalized"})
+
+
+class JsonShape(BaseModel):
+    """Field names and record count of a JSON body. Values are never stored."""
+
+    model_config = ConfigDict(frozen=True)
+
+    fields: list[str]
+    fields_truncated: bool = False
+    record_count: int | None = None
+
+
+class Fingerprint(BaseModel):
+    """What is compared between two responses (D7). It contains no body content except a masked title."""
+
+    model_config = ConfigDict(frozen=True)
+
+    status_code: int
+    media_type: str
+    size: int
+    sha256: str
+    normalized_sha256: str
+    title: str | None = None
+    json_shape: JsonShape | None = None
+
+
+class BaselineMatch(BaseModel):
+    """The default response that is closest to a response, and how close it is."""
+
+    model_config = ConfigDict(frozen=True)
+
+    level: MatchLevel
+    reference: str  # for example "/rest canary 1" or "index page"
+
+
+class RedirectInfo(BaseModel):
+    """A redirect that was received. It is never followed."""
+
+    model_config = ConfigDict(frozen=True)
+
+    location: str
+    target_url: str
+    in_scope: bool
+    reason: str | None = None
+
+
+class ProbeAttempt(BaseModel):
+    """One request and what came back. ``body`` stays in memory for ``checks/`` and is never serialised."""
+
+    model_config = ConfigDict(frozen=True)
+
+    timestamp: datetime
+    method: str
+    request_target: str
+    outcome: AttemptOutcome
+    status_code: int | None = None
+    headers: list[tuple[str, str]] = []  # masked
+    elapsed_ms: float | None = None
+    redirect: RedirectInfo | None = None
+    fingerprint: Fingerprint | None = None  # only for GET responses
+    baseline: BaselineMatch | None = None  # not set for canaries and failed requests
+    error: str | None = None
+    body: bytes | None = Field(default=None, exclude=True, repr=False)
+
+
+class Observation(BaseModel):
+    """Everything observed for one candidate. It describes facts; judging them is the trust engine's job."""
+
+    model_config = ConfigDict(frozen=True)
+
+    request_target: str
+    category: Category
+    extraction_confidence: Confidence
+    status: Literal["probed", "not_probed"]
+    not_probed_reasons: list[str] = []
+    attempts: list[ProbeAttempt] = []
+    stability: Stability = "none"
+    matches_default_response: bool | None = None  # None: nothing to compare, or the attempts disagree
+    notes: list[str] = []
+
+
+class CanaryRecord(BaseModel):
+    """One canary request for a path that does not exist."""
+
+    model_config = ConfigDict(frozen=True)
+
+    area: Area
+    phase: Literal["opening", "closing"]
+    label: str
+    attempt: ProbeAttempt
+
+
+class ProbeRun(BaseModel):
+    """Result of one prober run."""
+
+    model_config = ConfigDict(frozen=True)
+
+    status: Literal["completed", "incomplete", "re-approval required"]
+    stop_reason: Literal["budget_exhausted", "rate_limited", "target_unavailable"] | None = None
+    manifest_differences: list[str] = []
+    baseline_check: Literal["stable", "drift", "not_completed", "not_run"] = "not_run"
+    warnings: list[str] = []
+    canaries: list[CanaryRecord] = []
+    source_map: ProbeAttempt | None = None
+    observations: list[Observation]
+    approved_not_found: list[str] = []
+    requests_used: int = 0

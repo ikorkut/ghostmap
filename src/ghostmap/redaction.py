@@ -1,6 +1,6 @@
 """Secret detection and masking (decision D10, CLAUDE.md rule 6).
 
-Used by the extractor for constant query values and code snippets, and later by ``evidence.py``.
+Used by the extractor for constant query values and code snippets, by the prober for headers, and later by ``evidence.py``.
 
 A constant value counts as a secret if it contains a JWT-like string, is 32+ hex characters, is
 24+ characters with both letters and digits, or belongs to a parameter with a clearly secret name.
@@ -68,3 +68,24 @@ def mask_text(text: str) -> str:
         last = url.end()
     pieces.append(_TOKEN_IN_TEXT.sub(MASK, text[last:]))
     return "".join(pieces)
+
+
+# --- response headers --------------------------------------------------------------------------
+
+_SECRET_HEADER_NAME = re.compile(r"(?i)authorization|^cookie$|token|secret|api-?key")
+
+
+def mask_headers(headers: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Mask header values. Cookie names and attributes stay visible, cookie values never do."""
+    return [(name, _mask_header(name, value)) for name, value in headers]
+
+
+def _mask_header(name: str, value: str) -> str:
+    if name.lower() == "set-cookie":
+        pair, separator, attributes = value.partition(";")
+        cookie_name, equals, _ = pair.partition("=")
+        masked = f"{mask_text(cookie_name)}={MASK}" if equals else MASK
+        return masked + separator + mask_text(attributes)
+    if _SECRET_HEADER_NAME.search(name):
+        return MASK
+    return mask_text(value)

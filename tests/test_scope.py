@@ -307,3 +307,11 @@ def test_guard_uses_defaults_when_not_given() -> None:
     guard = ScopeGuard()
     assert guard.budget.limit == 150
     assert guard.rate_limiter.delay == 0.2
+
+
+@pytest.mark.parametrize("value", ["http://[", "//[x"])
+def test_unparseable_url_is_rejected_without_crashing(value: str) -> None:
+    assert not is_in_scope(value)
+    redirect = check_redirect("http://127.0.0.1:3000/a", value)
+    assert not redirect.in_scope
+    assert "cannot be parsed" in redirect.reason

@@ -1,8 +1,12 @@
 {
   "approved_by": "İdil Korkut",
   "approved_on": "2026-12-16",
-  "script_path": "/main.js",
-  "script_sha256": "fb1826ca37a7dfe5427735856de50d55a038d728f2cf2441595b2cf40aa3f36c",
+  "files": [
+    {
+      "url": "http://127.0.0.1:3000/main.js",
+      "sha256": "fb1826ca37a7dfe5427735856de50d55a038d728f2cf2441595b2cf40aa3f36c"
+    }
+  ],
   "requests": [
     {
       "request": "/api/Addresss",

@@ -2,7 +2,7 @@
 
 import pytest
 
-from ghostmap.redaction import looks_like_secret, mask_text
+from ghostmap.redaction import looks_like_secret, mask_headers, mask_text
 
 JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U"
 
@@ -86,3 +86,25 @@ def test_jwt_inside_url_is_still_masked() -> None:
 def test_normal_code_unchanged() -> None:
     code = "this.http.get(this.hostServer+`/rest/user/whoami`).pipe(X$2(t=>t.user))"
     assert mask_text(code) == code
+
+
+# --- headers ---------------------------------------------------------------------------------
+
+
+def test_cookie_value_is_masked_and_attributes_stay() -> None:
+    masked = mask_headers([("set-cookie", "sid=abc123; Path=/; HttpOnly; SameSite=Lax")])
+    assert masked == [("set-cookie", "sid=<redacted>; Path=/; HttpOnly; SameSite=Lax")]
+
+
+def test_cookie_without_a_name_is_masked_completely() -> None:
+    assert mask_headers([("Set-Cookie", "abc123; Secure")]) == [("Set-Cookie", "<redacted>; Secure")]
+
+
+@pytest.mark.parametrize("name", ["Authorization", "X-Auth-Token", "x-api-key", "Cookie"])
+def test_secret_headers_are_masked_completely(name: str) -> None:
+    assert mask_headers([(name, "short")]) == [(name, "<redacted>")]
+
+
+def test_other_headers_keep_their_value_except_personal_data() -> None:
+    headers = [("x-frame-options", "SAMEORIGIN"), ("x-contact", "a@example.com")]
+    assert mask_headers(headers) == [("x-frame-options", "SAMEORIGIN"), ("x-contact", "<email>")]

@@ -1,18 +1,26 @@
 # Rules of Engagement
 
-What GhostMap may send to the target, and what it may not. Background: D5, D8, D11, D14 and D15 in
+What GhostMap may send to the target, and what it may not. Background: D5–D8, D11 and D14–D17 in
 [decisions.md](decisions.md).
 
 - **Approved by:** İdil Korkut
 - **Approval date:** 2026-12-16
-- **Based on:** the `main.js` saved during the research phase, SHA-256 `fb1826ca37a7dfe5427735856de50d55a038d728f2cf2441595b2cf40aa3f36c`
+- **Based on:** the JavaScript file manifest below
 
-The approval covers the requests listed here. If the target serves a different `main.js`, or the
-extractor finds a new candidate, the new request needs a new approval before it is probed.
+| File | SHA-256 |
+|---|---|
+| `http://127.0.0.1:3000/main.js` | `fb1826ca37a7dfe5427735856de50d55a038d728f2cf2441595b2cf40aa3f36c` |
+
+**The manifest is not complete yet.** It holds the `main.js` saved during the research phase, the only
+file the list was made from. Before the official run, only the collector and the extractor are run; İdil
+then reviews the new candidates and approves the full manifest. Until then the prober refuses to probe.
+
+The approval covers the requests listed here, for exactly these files. If any JavaScript file is changed,
+added or removed, or the extractor finds a new candidate, a new approval is needed.
 
 The same approval is stored for the tool in [policy/approved_probes.json](../policy/approved_probes.json)
 (D16). A test checks that this document and that file agree. Requests that are not on the list are
-recorded as `not_approved`; if the hash differs, nothing is probed and the result is
+recorded as `not_approved`; if the manifest differs, nothing is probed and the result is
 "re-approval required".
 
 ## 1. Target and limits
@@ -20,7 +28,7 @@ recorded as `not_approved`; if the hash differs, nothing is probed and the resul
 | Rule | Value |
 |---|---|
 | Target | local OWASP Juice Shop, `http://127.0.0.1:3000` (`localhost:3000` is also accepted) |
-| Methods | GET and HEAD only |
+| Methods | GET and HEAD only; HEAD is used only after a GET whose body was over the size limit |
 | Request budget | 150 per run, enforced centrally; failed requests count too |
 | Rate limit | at least 0.2 s between requests |
 | Redirects | recorded, never followed automatically |
@@ -28,7 +36,13 @@ recorded as `not_approved`; if the hash differs, nothing is probed and the resul
 | Not allowed | payloads, fuzzing, guessed parameter values, login or password attempts |
 
 The same budget also covers the requests outside the probe list: the collector (index page and
-same-origin scripts, at most 25), 3 canary requests and 1 source map request (D6, D7, D8).
+same-origin scripts, at most 25), 6 canary requests at the start, 3 canary requests at the end and 1
+source map request (D6, D7, D8).
+
+Each approved request is sent twice, in two separate passes. A third attempt is made only if the two
+results differ or one of them failed. The largest possible total is 137 of 150 requests (D8).
+
+Probing stops early on a 429 response or after 3 timeouts or connection errors in a row.
 
 ## 2. No session
 
