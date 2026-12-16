@@ -1,0 +1,424 @@
+"""Tests for ghostmap.extractor (step 1 of D9) with synthetic JavaScript. No real main.js."""
+
+import hashlib
+
+import pytest
+
+from ghostmap.collector import CollectedFile, CollectionResult
+from ghostmap.extractor import Piece, extract, normalize_route, normalize_url, scan_source, to_pieces
+from ghostmap.models import Candidate, ExtractionResult
+
+BASE = "http://127.0.0.1:3000/"
+ORIGIN = ("http", "127.0.0.1", 3000)
+
+
+def found(src: str) -> list:
+    return scan_source(src, BASE).found
+
+
+def one(src: str):
+    results = [f for f in found(src) if f.category != "noise"]
+    assert len(results) == 1, results
+    return results[0]
+
+
+def file(name: str, src: str) -> CollectedFile:
+    body = src.encode()
+    return CollectedFile(
+        url=BASE + name,
+        depth=0,
+        referrer=BASE,
+        discovered_by="script_src",
+        status_code=200,
+        content_type="text/javascript",
+        size=len(body),
+        sha256=hashlib.sha256(body).hexdigest(),
+        content=body,
+    )
+
+
+def run(*files: CollectedFile) -> ExtractionResult:
+    return extract(
+        CollectionResult(
+            base_url=BASE,
+            index_status=200,
+            index_size=0,
+            index_sha256="0" * 64,
+            index_html=b"",
+            files=list(files),
+            skipped=[],
+            requests_used=1 + len(files),
+        )
+    )
+
+
+def by_path(result: ExtractionResult, path: str, category: str | None = None) -> Candidate:
+    matches = [c for c in result.candidates if c.path == path and (category is None or c.category == category)]
+    assert len(matches) == 1, [(c.path, c.category) for c in result.candidates]
+    return matches[0]
+
+
+# --- pieces and normalisation -----------------------------------------------------------------
+
+
+def test_pieces_kinds() -> None:
+    assert to_pieces("L$.hostServer+`/a/`+t+'/b'") == [
+        Piece("hostserver", "L$.hostServer"),
+        Piece("text", "/a/"),
+        Piece("dynamic", "t"),
+        Piece("text", "/b"),
+    ]
+    assert to_pieces("`${this.host}/x`") == [Piece("host", "this.host"), Piece("text", "/x")]
+
+
+def test_base_only_counts_first() -> None:
+    assert to_pieces("`/a`+this.hostServer")[1] == Piece("dynamic", "this.hostServer")
+
+
+def test_normalize_parameters_and_query() -> None:
+    url = normalize_url(to_pieces("`${this.hostServer}/rest/basket/${t}/coupon/${i}`"), ORIGIN)
+    assert (url.kind, url.path, url.parametric) == ("path", "/rest/basket/{param1}/coupon/{param2}", True)
+
+    url = normalize_url(to_pieces("this.hostServer+`/rest/user/security-question?email=`+t"), ORIGIN)
+    assert url.path == "/rest/user/security-question"
+    assert [(q.name, q.kind, q.value) for q in url.query] == [("email", "dynamic", None)]
+    assert url.parametric
+
+
+def test_constant_query_value_kept() -> None:
+    url = normalize_url(to_pieces("this.hostServer+`/api/Challenges/?key=nftMintChallenge`"), ORIGIN)
+    assert url.path == "/api/Challenges/"
+    assert [(q.name, q.kind, q.value) for q in url.query] == [("key", "constant", "nftMintChallenge")]
+    assert not url.parametric
+
+
+def test_secret_query_value_masked() -> None:
+    url = normalize_url(to_pieces("`/rest/x?token=abc&jwt=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abcdefghij`"), ORIGIN)
+    assert [(q.name, q.kind, q.value) for q in url.query] == [("token", "masked", None), ("jwt", "masked", None)]
+
+
+def test_url_query_value_not_masked() -> None:
+    url = normalize_url([Piece("text", "./redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm")], ORIGIN)
+    assert url.path == "/redirect"
+    assert url.query[0].kind == "constant"
+
+
+def test_slashes_and_trailing_slash() -> None:
+    assert normalize_url(to_pieces("this.hostServer+`//rest//x/`"), ORIGIN).path == "/rest/x/"
+    assert normalize_url(to_pieces("this.hostServer"), ORIGIN).path == "/"
+
+
+@pytest.mark.parametrize(
+    ("expression", "kind", "path"),
+    [
+        ("`https://www.example.com/a?x=`+e", "external", "https://www.example.com/a"),
+        ("`//evil.com/x`", "external", "http://evil.com/x"),
+        ("`http://127.0.0.1:3000/rest/x`", "path", "/rest/x"),
+        ("`http://localhost:3000/rest/x`", "external", "http://localhost:3000/rest/x"),
+        ("t+`/x`", "no_constant_prefix", ""),
+        ("`relative/x`", "no_constant_prefix", ""),
+        ("this.host+`/reviews`", "host_relative", "{unresolved}/reviews"),
+        ("`${this.host}`", "host_relative", "{unresolved}"),
+    ],
+)
+def test_normalize_kinds(expression: str, kind: str, path: str) -> None:
+    url = normalize_url(to_pieces(expression), ORIGIN)
+    assert (url.kind, url.path) == (kind, path)
+
+
+def test_normalize_route_keeps_angular_names() -> None:
+    assert normalize_route(["", "address/edit/:addressId"]) == ("/address/edit/{addressId}", True)
+    assert normalize_route(["/coding-challenge", "\x00"]) == ("/coding-challenge/{param1}", True)
+    assert normalize_route(["/privacy-security", "privacy-policy"]) == ("/privacy-security/privacy-policy", False)
+    assert normalize_route([""]) == ("/", False)
+
+
+# --- B / C / D: HTTP calls ----------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("src", "pattern", "method", "path"),
+    [
+        ("this.http.post(this.hostServer+`/rest/user/login`,e)", "B_hostserver_concat", "POST", "/rest/user/login"),
+        ("this.http.get(`${this.hostServer}/rest/tags`).pipe(x)", "C_hostserver_template", "GET", "/rest/tags"),
+        ("this.http.post(`${L$.hostServer}/rest/2fa/verify`,{a:1})", "C_hostserver_template", "POST", "/rest/2fa/verify"),
+        ("this.http.put(this.hostServer+`/rest/continue-code/apply/`+e,{})", "D_dynamic_suffix", "PUT", "/rest/continue-code/apply/{param1}"),
+        ("this.http.delete(`${this.hostServer}/rest/basket/${t}`)", "C_hostserver_template", "DELETE", "/rest/basket/{param1}"),
+        ("this.http.patch(this.hostServer+'/api/x',b)", "B_hostserver_concat", "PATCH", "/api/x"),
+        ("this.http.get(`/api/Static`)", "C_literal_template", "GET", "/api/Static"),
+        ("this.http.get('/api/Static2')", "B_literal_path", "GET", "/api/Static2"),
+    ],
+)
+def test_http_call_patterns(src: str, pattern: str, method: str, path: str) -> None:
+    f = one(src)
+    assert (f.category, f.pattern, f.http_method, f.path, f.confidence) == ("server_api", pattern, method, path, "high")
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "this.cookieService.get(`/rest/not-http`)",
+        "this.translate.get(`TITLE`)",
+        "this.form.get(`name`)",
+        "this.httpClient.get(this.hostServer+`/x`)",
+    ],
+)
+def test_non_http_calls_are_not_server_api(src: str) -> None:
+    assert not [f for f in found(src) if f.category == "server_api" and f.confidence == "high"]
+
+
+def test_external_http_call() -> None:
+    f = one("this.http.get(`https://www.googleapis.com/oauth2/v1/userinfo?alt=json&access_token=`+e)")
+    assert f.category == "external_url"
+    assert f.path == "https://www.googleapis.com/oauth2/v1/userinfo"
+    assert [(q.name, q.kind) for q in f.query] == [("alt", "constant"), ("access_token", "dynamic")]
+
+
+def test_pattern_a_is_unresolved_in_step_one() -> None:
+    f = one("this.http.get(`${this.host}/${t}/reviews`)")
+    assert (f.pattern, f.unresolved, f.path, f.confidence) == ("A_class_host", True, "{unresolved}/{param1}/reviews", "low")
+
+
+def test_local_variable_is_unresolved_in_step_one() -> None:
+    f = one("let r=this.host+`/submitKey`;return this.http.post(r,n)")
+    assert (f.pattern, f.unresolved, f.http_method) == ("A_local_variable", True, "POST")
+
+
+# --- route array ---------------------------------------------------------------------------------
+
+ROUTES = (
+    "var kN=[{path:`administration`,component:og,canActivate:[ks]},"
+    "{path:`address/edit/:addressId`,component:ae},"
+    "{path:`privacy-security`,component:dg,children:[{path:`privacy-policy`,component:pp},{path:`passkeys`,component:pk}]},"
+    "{path:``,component:home},"
+    "{matcher:MN,component:zu},"
+    "{path:`**`,component:Xs}];var sb=ul.forRoot(kN,{useHash:!0});"
+)
+
+
+def test_route_array() -> None:
+    scan = scan_source(ROUTES, BASE)
+    routes = sorted((f.path, f.parametric) for f in scan.found if f.category == "client_route")
+    assert routes == [
+        ("/", False),
+        ("/address/edit/{addressId}", True),
+        ("/administration", False),
+        ("/privacy-security", False),
+        ("/privacy-security/passkeys", False),
+        ("/privacy-security/privacy-policy", False),
+    ]
+    assert all(f.pattern == "R_route_array" and f.confidence == "high" for f in scan.found if f.category == "client_route")
+    assert [(f.path, f.noise_rule) for f in scan.found if f.category == "noise"] == [("**", "route_wildcard")]
+    assert [pattern for _, pattern in scan.unextractable] == ["R_matcher"]
+
+
+def test_inline_route_array() -> None:
+    scan = scan_source("RouterModule.forChild([{path:`faucet`,component:F}])", BASE)
+    assert [(f.path, f.pattern) for f in scan.found] == [("/faucet", "R_route_array")]
+
+
+def test_route_object_outside_array_medium_confidence() -> None:
+    f = one("const r={component:X,path:`lazy-page`};")
+    assert (f.path, f.category, f.pattern, f.confidence) == ("/lazy-page", "client_route", "R_route_object", "medium")
+
+
+def test_path_key_without_route_siblings_is_noise() -> None:
+    scan = scan_source("this.opts=Object.assign({path:`/engine.io`,agent:!1,upgrade:!0},t)", BASE)
+    assert [(f.path, f.category, f.noise_rule) for f in scan.found] == [("/engine.io", "noise", "library_path_option")]
+
+
+# --- navigate / routerLink ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("src", "path", "pattern"),
+    [
+        ("this.router.navigate([`/search`])", "/search", "N_navigate"),
+        ("this.router.navigate([`/coding-challenge`,t],{queryParams:{a:1}})", "/coding-challenge/{param1}", "N_navigate"),
+        ("this.router.navigateByUrl(`/order-completion/`+id)", "/order-completion/{param1}", "N_navigate"),
+        ("ry(`routerLink`,xT(`/address/edit/`,e.id))", "/address/edit/{param1}", "L_router_link"),
+        ("[`mat-list-item`,``,`routerLink`,`/score-board`]", "/score-board", "L_router_link"),
+    ],
+)
+def test_client_navigation(src: str, path: str, pattern: str) -> None:
+    f = one(src)
+    assert (f.category, f.path, f.pattern) == ("client_route", path, pattern)
+
+
+@pytest.mark.parametrize(
+    "src",
+    ["this.router.navigateByUrl(t)", "this.router.navigate([`relative`])", "[`mat-icon-button`,``,3,`routerLink`]"],
+)
+def test_navigation_without_constant_route(src: str) -> None:
+    assert not [f for f in found(src) if f.category == "client_route"]
+
+
+# --- server pages ------------------------------------------------------------------------------------
+
+
+def test_location_server_page() -> None:
+    f = one("goToProfilePage(){window.location.replace(L$.hostServer+`/profile`)}")
+    assert (f.category, f.path, f.pattern, f.http_method, f.confidence) == ("server_page", "/profile", "P_location", "GET", "high")
+
+
+def test_location_external_and_dynamic() -> None:
+    assert one("location.href=`https://accounts.google.com/o/oauth2/v2/auth`").category == "external_url"
+    assert not found("this.windowRef.location.replace(`${B1}?client_id=${x}`)")
+
+
+def test_href_server_page_with_constant_query() -> None:
+    f = one("[`href`,`./redirect?to=https://github.com/juice-shop/juice-shop`]")
+    assert (f.category, f.path, f.pattern) == ("server_page", "/redirect", "H_href")
+    assert [(q.name, q.value) for q in f.query] == [("to", "https://github.com/juice-shop/juice-shop")]
+
+
+def test_hash_route_href_is_client_route() -> None:
+    f = one("[`href`,`/#/wallet-web3`]")
+    assert (f.category, f.path) == ("client_route", "/wallet-web3")
+
+
+def test_uploader_url() -> None:
+    f = one("uploader=new Us({url:L$.hostServer+`/file-upload`,authToken:`Bearer x`})")
+    assert (f.category, f.path, f.pattern, f.http_method, f.confidence) == ("server_api", "/file-upload", "U_uploader_url", "POST", "medium")
+
+
+def test_url_option_not_uploader_has_unknown_method() -> None:
+    f = one("cfg={a:1,url:this.hostServer+`/rest/config`}")
+    assert (f.pattern, f.http_method) == ("U_url_option", None)
+
+
+def test_url_option_relative_and_ignored_values() -> None:
+    assert one("{url:`./redirect?to=https://etherscan.io/address/0x0f`}").pattern == "H_relative_url"
+    assert not found("{url:i.imagePath,caption:i.caption}")
+    assert not found("{url:``}")
+
+
+def test_translation_prefix_suffix() -> None:
+    f = one("Lu({prefix:`/assets/i18n/`,suffix:`.json`})")
+    assert (f.category, f.path, f.parametric, f.pattern) == ("server_page", "/assets/i18n/{param1}.json", True, "I_prefix_suffix")
+
+
+def test_translation_prefix_without_suffix_is_noise() -> None:
+    scan = scan_source("{prefix:`/assets/i18n/`}", BASE)
+    assert [(f.path, f.noise_rule) for f in scan.found] == [("/assets/i18n/", "prefix_only")]
+
+
+# --- noise rules (sweep) -------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("src", "rule"),
+    [
+        ("import{a}from`./chunk-ABC.js`", "module_file"),
+        ("x=import(`./lazy.js`)", "module_file"),
+        ("load(`/vendor/lib.mjs`)", "module_file"),
+        ("t.path=t.path||`/socket.io`", "library_path_option"),
+        ("mf(``,len,`/10`)", "ui_fraction"),
+        ("mf(``,s,`/2`)", "ui_fraction"),
+        ("e.charAt(0)===`/`", "bare_slash"),
+        ("e=t.protocol+`//`+t.host", "bare_slash"),
+        ("e=`https://`+e", "incomplete_url"),
+        ("host=this.hostServer+`/api/Products`", "concat_fragment"),
+        ("let r=this.host+`/submitKey`", "concat_fragment"),
+        ("`/x`+suffix", "concat_fragment"),
+    ],
+)
+def test_noise_rules(src: str, rule: str) -> None:
+    scan = scan_source(src, BASE)
+    assert [(f.category, f.noise_rule) for f in scan.found] == [("noise", rule)]
+
+
+@pytest.mark.parametrize(
+    ("src", "category"),
+    [
+        ("adminPath=`/rest/admin/application-version`", "server_api"),
+        ("img=`/assets/public/images/logo.png`", "server_page"),
+        ("tab=`/accounting`", "client_route"),
+        ("link=`https://owasp.org`", "external_url"),
+        ("v=`/api/10`", "server_api"),
+    ],
+)
+def test_sweep_without_context_is_low_confidence(src: str, category: str) -> None:
+    f = one(src)
+    assert (f.category, f.confidence, f.pattern) == (category, "low", "S_sweep")
+
+
+def test_sweep_skips_strings_already_used_by_a_pattern() -> None:
+    scan = scan_source("this.http.get(this.hostServer+`/rest/products`)", BASE)
+    assert [f.pattern for f in scan.found] == ["B_hostserver_concat"]
+
+
+def test_plain_text_and_regex_literals_are_ignored() -> None:
+    assert found("msg=`Hello world`;s.replace(/\\/$/,``);a=b/c") == []
+
+
+# --- whole extraction: merge, sources, redirect rule, stats ---------------------------------------------------------
+
+
+def test_merge_keeps_all_sources_and_methods() -> None:
+    result = run(
+        file("a.js", "this.http.get(this.hostServer+`/rest/deluxe-membership`)"),
+        file("b.js", "\n\nthis.http.post(this.hostServer+`/rest/deluxe-membership`,{})"),
+    )
+    c = by_path(result, "/rest/deluxe-membership")
+    assert c.http_methods == ["GET", "POST"]
+    assert [(s.file_url, s.line, s.http_method) for s in c.sources] == [
+        (BASE + "a.js", 1, "GET"),
+        (BASE + "b.js", 3, "POST"),
+    ]
+    assert c.probe_eligible  # GET is one of the methods (D5)
+
+
+def test_merge_takes_highest_confidence() -> None:
+    result = run(file("a.js", "x=`/rest/tags`;this.http.get(`${this.hostServer}/rest/tags`)"))
+    assert by_path(result, "/rest/tags").extraction_confidence == "high"
+
+
+def test_same_path_different_category_stays_separate() -> None:
+    result = run(file("a.js", "location.replace(L$.hostServer+`/profile`);this.router.navigate([`/profile`])"))
+    assert by_path(result, "/profile", "server_page")
+    assert by_path(result, "/profile", "client_route")
+
+
+def test_only_first_redirect_variant_is_eligible() -> None:
+    result = run(
+        file(
+            "a.js",
+            "[`href`,`./redirect?to=https://github.com/juice-shop/juice-shop`],"
+            "[`href`,`./redirect?to=https://owasp.org`],{url:`./redirect?to=https://example.org/x`}",
+        )
+    )
+    redirects = [c for c in result.candidates if c.path == "/redirect"]
+    eligible = [c.request_target for c in redirects if c.probe_eligible]
+    assert eligible == ["/redirect?to=https://github.com/juice-shop/juice-shop"]
+    assert all("redirect_variant_inventory_only" in c.probe_block_reasons for c in redirects if not c.probe_eligible)
+    assert len(redirects) == 3
+
+
+def test_unextractable_matcher_record() -> None:
+    result = run(file("a.js", ROUTES))
+    assert [(u.pattern, u.note) for u in result.unextractable] == [("R_matcher", "detected but path not extractable")]
+
+
+def test_snippet_is_short_and_masked() -> None:
+    jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abcdefghijk"
+    src = "a" * 300 + f"t=`{jwt}`;mail=`admin@juice-sh.op`;this.http.get(this.hostServer+`/rest/x`)" + "b" * 300
+    snippet = by_path(run(file("a.js", src)), "/rest/x").sources[0].snippet
+    assert len(snippet) <= 200
+    assert jwt not in snippet
+    assert "admin@juice-sh.op" not in snippet
+
+
+def test_stats_count_unreadable_expressions() -> None:
+    result = run(file("a.js", "this.http.get(this.hostServer+`/ok`);this.http.get(`unterminated"))
+    assert result.stats.files_scanned == 1
+    assert result.stats.expressions_read >= 2
+    assert result.stats.expressions_unreadable == 1
+
+
+def test_result_serialisation_has_no_file_content() -> None:
+    # Only short snippets around findings are kept; code far away from any finding is never serialised.
+    src = "this.http.get(this.hostServer+`/rest/x`);" + " " * 500 + "var CONTENT_FAR_AWAY=1;"
+    as_json = run(file("a.js", src)).model_dump_json()
+    assert "/rest/x" in as_json
+    assert "CONTENT_FAR_AWAY" not in as_json

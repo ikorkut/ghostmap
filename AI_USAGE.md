@@ -85,3 +85,14 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** git history (all 6 commits), `docs/aciklamalar.md`
 - **AI generated:** Backup bundle outside the repo; `git filter-branch --env-filter` changing only author/committer e-mail on `main`; pre-push checks (no old address in commits/files/messages, empty diff, same commit count, same dates and messages); `--force-with-lease` push and fetch verification; old→new hash mapping table and a backup deletion reminder in `docs/aciklamalar.md`.
 - **İdil changed/decided:** Switch to the GitHub noreply address and rewrite history; approved the plan and the push after reviewing the check output; keep old log entries unchanged and add a mapping table; delete the backup one week after verification; no GitHub Support cache purge (private repo); enabled GitHub e-mail privacy settings.
+
+## 2026-12-15 — extractor.py step 1 (with jsscan.py, redaction.py, models.py)
+
+- **Module/files:** `src/ghostmap/{jsscan,redaction,models,extractor}.py`, `tests/test_{jsscan,redaction,models,extractor}.py`, `docs/decisions.md` (D9–D12), `CLAUDE.md` (architecture), `research/js-analysis.md` (dated correction)
+- **AI generated:**
+  - Extractor plan (context regex + `jsscan` expression reader + normalisation + dedup); offline checks on the saved `main.js` that found the missed `${L$.hostServer}` calls and showed that 59 of 94 HTTP calls depend on pattern A.
+  - Implementation of step 1; pattern A calls and local variables recorded as `unresolved`.
+  - Fixes found in an offline run on the real `main.js`: hash-routing links (`/#/x`) are client routes; `https://` alone is noise (`incomplete_url`).
+  - 157 synthetic tests (328 total); one always-true test and one wrong boundary test were found and fixed; seven mutation checks each made tests fail.
+  - jsscan measurement on the real `main.js` (offline, not a test): 290/0 in extractor contexts; 43 of 28,294 call positions unreadable (42 length limit, 1 measurement artefact); 393/393 class bodies balanced.
+- **İdil changed/decided:** D9–D12 (step order; secret rule with URL exception; `/redirect?to=` probed once, never with own values; confidence-ordered probing later; Angular parameter names kept; i18n parametric candidate without invented file names; matcher routes as "detected but path not extractable"; `jsscan.py` and `redaction.py` as modules; CLAUDE.md architecture update; research correction as a dated note; jsscan measurement on real `main.js`).
