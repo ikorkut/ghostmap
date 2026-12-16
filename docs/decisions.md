@@ -206,3 +206,100 @@ validation. The remainder (at least 121) stays available for the main work.
   The global `RequestBudget` remains the final hard limit.
 - If the collector uses fewer than 25, the rest goes back to probing.
 - Re-verification requests count against the same budget (see the `http.py` no-retry decision).
+
+---
+
+## D9. Extractor structure and implementation order
+
+**Decision**
+The extractor is built in two steps. Step 1: patterns B/C/D, the route array, `navigate` /
+`routerLink`, server pages (`location`, `href`, uploader `url`, translation prefix/suffix) and the
+noise rules. Step 2, directly after: pattern A (`this.host` per class) and local variables.
+Two helper modules are added: `jsscan.py` (reads JavaScript expressions: strings, template literals,
+brackets, comments, regex literals) and `redaction.py` (secret detection and masking).
+`Candidate` and its parts live in `models.py`.
+
+**Rationale**
+Regex alone cannot read expressions such as `` `${L$.hostServer}/rest/2fa/verify` `` reliably; the
+research missed exactly these. A small, separately tested reader finds where an expression ends.
+Secret detection is needed both here (D4) and later in `evidence.py`, so it gets its own module.
+`Candidate` crosses module boundaries (extractor, prober, trust, report), so it belongs in `models.py`.
+
+**Consequences**
+- After step 1, about two thirds of the HTTP calls in Juice Shop (those that start with `this.host`)
+  are recorded as `unresolved` until step 2 is done. This is accepted.
+- CLAUDE.md's architecture section lists `jsscan.py` and `redaction.py`.
+- An expression that `jsscan` cannot read is counted, not guessed; the count is part of the result.
+
+---
+
+## D10. Secret rule for constant values
+
+**Decision**
+A constant value (for example a constant query value, D4) is treated as a secret and masked if:
+- it contains a JWT-like string, or
+- it is 32 or more hexadecimal characters, or
+- it is 24 or more characters long and contains both letters and digits, or
+- its parameter name is one of `token`, `access_token`, `secret`, `password`, `apikey`, `api_key`,
+  `auth`, `session`, `sig`.
+
+Exception: a value that starts with `http://` or `https://` is a URL and is not treated as a secret
+as a whole.
+
+**Rationale**
+The decision is based on the value, not on vague names: `key=nftMintChallenge` is a public challenge
+name, not a key, and must stay probeable as D4 requires. The listed names are clear enough to be
+masked whatever their value. URLs often contain long letter-digit parts (for example a public
+cryptocurrency address in `/redirect?to=…`) that are not secrets.
+
+**Consequences**
+- `?key=nftMintChallenge` stays constant and probeable; a JWT or a long token in a query is masked
+  and its path is not probed.
+- Snippets in evidence are masked with the same rule. In line with CLAUDE.md rule 6, e-mail-like
+  values are also masked, in snippets and in query values.
+- Within an `http(s)://` URL in a snippet, long letter-digit parts are not masked, but JWTs, e-mail
+  addresses and values of the listed secret parameter names still are.
+
+---
+
+## D11. `/redirect?to=` is probed once, never with our own value
+
+**Decision**
+Of the `/redirect?to=…` variants found in the code, only the first one in code order is eligible for
+probing; the others stay in the inventory. **Strict rule: the `to` parameter is never given a value
+that is not written in the code.** Putting our own value there would be an active open-redirect test,
+which is out of scope for GhostMap.
+
+**Rationale**
+All variants hit the same server endpoint; one observation shows how it behaves. Each extra variant
+costs budget without new information. Choosing the target of a redirect ourselves turns observation
+into exploitation testing.
+
+**Consequences**
+- The extractor marks the other variants with the block reason `redirect_variant_inventory_only`.
+- GhostMap never builds query values; it only uses values copied from the code (D4).
+- The redirect response is recorded and never followed (`http.py`, CLAUDE.md rule 3).
+
+---
+
+## D12. Other extraction outputs
+
+**Decision**
+- Low-confidence `server_*` candidates may be probed. The prober will probe in the order
+  high → medium → low confidence; the extractor only has to record the confidence.
+- Client route parameter names from Angular are kept: `address/edit/:addressId` becomes
+  `/address/edit/{addressId}`.
+- A translation loader `prefix` + `suffix` (`/assets/i18n/` + `.json`) produces the parametric,
+  non-probed candidate `/assets/i18n/{param1}.json`. No file name that is not in the code is invented.
+- Routes defined with `matcher:` appear in the report as a separate record:
+  "detected but path not extractable".
+
+**Rationale**
+Probing order makes the most reliable candidates use the budget first. Angular parameter names carry
+meaning and client routes are never probed anyway. Guessing a language file (for example `en.json`)
+would be probing with a guessed value (CLAUDE.md rule 5). A matcher route exists but its path is built
+at runtime; hiding it would make the inventory look more complete than it is.
+
+**Consequences**
+- `Candidate` carries `extraction_confidence`; ordering is implemented in `prober.py`.
+- The extraction result has a list of unextractable routes next to the candidates.

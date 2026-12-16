@@ -85,7 +85,7 @@ login(e){return this.isLoggedIn.next(!0),this.http.post(this.hostServer+`/rest/u
 checkNftMinted(){return this.http.get(this.hostServer+`/api/Challenges/?key=nftMintChallenge`) ...
 ```
 
-**Pattern C: template literal with `${this.hostServer}`.**
+**Pattern C: template literal with `${this.hostServer}`** (and `${L$.hostServer}`, see the correction below).
 
 ```js
 find(t){return this.http.get(`${this.hostServer}/rest/basket/${t}`).pipe(...)
@@ -214,3 +214,33 @@ and the result is flagged parametric so it is recorded but never probed (CLAUDE.
 5. Mark `${...}` and `+identifier` segments as parametric and never probe them.
 6. Decide whether the collector should follow static `import`/`import()` module references (same-origin `.js` only, within budget).
 7. Drop external URLs and library noise (`/socket.io`, `/engine.io`, UI fractions) with explicit, tested rules.
+
+---
+
+## Correction (2026-12-15)
+
+**What was missed.** Section 2 described pattern C only as `` `${this.hostServer}/…` ``. The same
+pattern is also written with the environment object directly, `` `${L$.hostServer}/…` ``. The research
+regexes only looked for `${this.hostServer}` and `${this.host}`, so these calls were not listed:
+
+```js
+.http.post(`${L$.hostServer}/rest/2fa/verify`,{tmpToken:localStorage.getItem(`totp_tmp_token`),totpToken:t})
+.http.get(`${L$.hostServer}/rest/2fa/status`)
+.http.post(`${L$.hostServer}/rest/2fa/setup`,{password:t,setupToken:n,initialToken:i})
+.http.post(`${L$.hostServer}/rest/2fa/disable`,{password:t})
+```
+
+**How it was found.** While planning the extractor, all first arguments of `this.http.<method>(`
+calls in the saved `main.js` were counted by how they start (offline, no requests). Six started with a
+backtick that was not `` `${this.`` ; printing them showed four `${L$.hostServer}` calls, one
+external URL (`https://www.googleapis.com/oauth2/v1/userinfo?alt=json&access_token=`+e) and the
+translation loader (`` `${this.config.prefix}${t}${this.config.suffix}${i}` ``).
+
+**Other numbers from the same check.** `this.http` is called 94 times (get 50, post 26, put 12,
+delete 5, patch 1). By first argument: `this.host…` 34, `` `${this.host}…` `` 25 (pattern A, 59 in
+total), `this.hostServer+` 19, `` `${this.hostServer}…` `` 6, other template literals 6, a local
+variable 4.
+
+**Consequence.** The extractor treats any `X.hostServer` (not only `this.hostServer`) as the server
+base, and reads arguments with a small expression reader (`jsscan.py`) instead of fixed regexes
+(decision D9).

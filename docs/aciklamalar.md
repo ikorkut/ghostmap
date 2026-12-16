@@ -284,3 +284,51 @@ Not: `967917c` (Co-Authored-By satırı kaldırılmadan önceki ilk commit) zate
 **⏰ HATIRLATMA — 2026-12-22:**
 Yedek dosyasını sil: `/home/kali/projects/ghostmap-backup-2026-12-15.bundle`
 (Eski geçmişi ve eski e-posta adresini içeriyor. Geçmiş değişikliği 2026-12-15'te doğrulandı; bir hafta içinde sorun çıkmazsa `rm /home/kali/projects/ghostmap-backup-2026-12-15.bundle`.)
+
+---
+
+## 2026-12-15 — extractor.py, 1. adım (B/C/D, route'lar, navigate/routerLink, sunucu sayfaları, gürültü)
+
+**Belgeler:**
+- `decisions.md`'ye D9–D12 eklendi:
+  - D9: Yapı ve sıra.
+  - D10: Sır kuralı ve URL istisnası.
+  - D11: `/redirect?to=` tek örnekle yoklanacak, `to=` parametresine asla kendi değerimiz konmayacak.
+  - D12: Güven sırası, Angular parametre adları, i18n adayı, matcher kaydı.
+- `CLAUDE.md` Architecture bölümüne `jsscan.py` ve `redaction.py` eklendi; collector satırı güncellendi.
+- `research/js-analysis.md`'ye tarihli bir "Correction" notu eklendi: `${L$.hostServer}` kalıbı ve kaçırılan 4 adet `/rest/2fa/*` uç noktası, nasıl bulunduğuyla birlikte.
+
+**Yeni modüller:**
+- `jsscan.py`: Küçük bir JS okuyucu. String, template (iç içe dahil), yorum, regex ve parantezleri tanıyor; bir ifadenin nerede bittiğini buluyor. Okuyamazsa tahmin etmiyor, `None` dönüyor.
+- `redaction.py`: Sır tespiti (JWT, 32+ hex, harf ve rakamlı 24+ karakter, belirli parametre adları; URL istisnası) ve kod parçalarının maskelenmesi.
+  - Ek: CLAUDE.md kural 6 gereği e-posta adresleri de maskeleniyor.
+- `models.py`: `Candidate`, `QueryParam`, `SourceRef`, `UnextractableRoute`, `ExtractionResult`.
+  - `probe_eligible` ve `probe_block_reasons` sadece decisions.md'deki sabit kurallardan hesaplanıyor; trust kuralı değil.
+- `extractor.py`: Regex bağlamı buluyor, `jsscan` ifadeyi okuyor, ifade `+` işaretlerinden parçalara ayrılıyor, sonra normalize edilip birleştiriliyor (dedup).
+  - Kalıplar: B/C/D, route dizisi, route nesnesi, navigate, routerLink, location, href, url/uploader, i18n, sweep.
+  - A kalıbı ve yerel değişkenler bu adımda `unresolved` olarak kaydediliyor.
+
+**Gerçek main.js üzerinde deneme (ağa çıkmadan) ve düzeltilen iki sorun:**
+- `[`href`,`/#/wallet-web3`]` sunucu sayfası `/` sanılıyordu. Hash routing'de bu bir istemci route'u; `#/` içeren bağlantılar artık `client_route` olarak sınıflandırılıyor (test var).
+- Tek başına `https://` metni dış URL sayılıyordu; yeni gürültü kuralı: `incomplete_url`.
+- Sonuç: 49 server_api, 11 server_page, 53 client_route, 17 external_url, 53 gürültü, 2 matcher kaydı; 16 aday yoklanabilir.
+
+**Testler:**
+- 157 yeni test, toplam **328 passed**. Hepsi sentetik JS ile yazıldı.
+- Yazdığım bir test (`test_result_serialisation_has_no_file_content`) içindeki `or` yüzünden her zaman geçiyordu; gerçekten ölçen bir testle değiştirildi.
+- Bir redaction testi yanlış beklenti içeriyordu (31 karakterlik hex zaten "harf ve rakamlı 24+" kuralına takılıyor); sınır testi sadece rakamlarla düzeltildi.
+- Mutasyon kontrolü: 7 koruma tek tek bozuldu (route kardeş anahtarları, redirect kuralı, sorgu maskeleme, sweep'in tüketilmiş alanları atlaması, hash route, kod parçası maskeleme, base'in yalnızca başta sayılması); her seferinde testler başarısız oldu.
+
+**jsscan ölçümü — gerçek main.js, ağa çıkmadan (sentetik testlerden ayrı):**
+- Dosya: 1.273.593 karakter.
+- (1) Extractor'ın kullandığı bağlamlar: **290 ifade okundu, 0 okunamadı.**
+- (2) Zorlama testi — dosyadaki her `isim(` konumundan sonra okuma: **28.294 konum, 43 okunamadı (%0,15).**
+  - 42'si bilerek konan 5.000 karakter sınırından: 5.081–817.473 karakterlik modül ve bileşen gövdeleri.
+  - 1'i ölçüm yönteminden: o `(` aslında bir CSS metninin içindeydi (`calc(100% / 0.75 …)`); okumaya string'in ortasından başlanmıştı. Gerçek kod konumlarında okuyucu hatası yok.
+- (3) A kalıbı için sınıf gövdeleri: **393 sınıf, 393'ü dengeli okundu, 0 okunamadı.**
+
+---
+
+## Yarın
+
+Yarın: manual spot check, ardından A kalıbı.

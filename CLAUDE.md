@@ -30,7 +30,9 @@ Target: a local OWASP Juice Shop instance at `http://127.0.0.1:3000` ONLY.
 src/ghostmap/
   scope.py       # R1: target allowlist, redirect validation, request budget, rate limit
   http.py        # single httpx client wrapper; the ONLY place requests are sent
-  collector.py   # fetch index page, collect same-origin <script src> JS files
+  collector.py   # fetch index page, collect same-origin JS (<script src>, modulepreload, static/dynamic imports)
+  jsscan.py      # small JS reader: strings, template literals, brackets, comments, regex literals; finds where an expression ends
+  redaction.py   # secret detection and masking (shared by extractor and evidence)
   extractor.py   # extract candidate routes from JS; classify server API path vs client (Angular) route vs parametric
   prober.py      # GET/HEAD observation of server paths within budget
   checks/        # R2: security headers, CSP parsing, cookie flags, CORS, info disclosure
