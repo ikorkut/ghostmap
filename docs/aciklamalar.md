@@ -608,3 +608,26 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 `scan` komutuna henüz bağlı değil; kurallar yazılınca bağlanacak.
 
 **Kontroller:** 866 test geçti, 1 test atlandı. Atlanan, İdil'in kural örneklerini bekleyen boş tablo.
+
+---
+
+## trust.py: kurallar uygulandı (2026-12-16)
+
+**Ne yapıyor?** `docs/trust-rules.md` içindeki kuralları uygular. Her durum için sırayla güven, etki ve durum belirlenir; sonra aynı kök nedene ait durumlar tek bulguda birleşir. Her karar kural kimliğini ve gerekçesini taşır.
+
+**Dosyalar**
+- `trust.py`: kuralların uygulanması ve birleştirme.
+- `trust_texts.py`: etki düzeyleri, gerekçeler, çözüm önerileri. Bir test bunları belgeyle karşılaştırır.
+- `assessment.py`: biten bir taramanın kanıtını okur, önce hash zincirini doğrular. İstek göndermez.
+
+**Anlatırken işe yarayacak noktalar**
+- **En düşük güven kazanır (T-CONF-10).** Kayma en son uygulanır ve yalnızca üst sınır koyar; güveni yükseltmez.
+- **Ana sayfa neden high?** `/` bir kez istenir, ama iki kanarya aynı gövdeyi ve aynı güvenlik başlıklarını döndürdü. Yani özellikler üç kez görüldü.
+- **Kuralı olmayan durum** sessizce "low" olmaz, "no impact rule" listesine düşer.
+- **Çerez adı sunucudan gelir**, bu yüzden kural seçimini etkileyemez; testi var.
+
+**trial-2 sonucu:** 317 durum → 9 bulgu (2 high, 3 medium, 4 low), 1 önlenen yanlış alarm, 5 inconclusive; 84 durum uygulanamaz. Kuralsız durum yok.
+
+**Sonradan eklenenler:** Kapanış kanaryaları tamamlanamazsa güven en fazla medium (T-CONF-11). Report-Only CSP "CSP yok" sayılır (T-IMP-41). Belgenin 9. bölümü, kodun kuralları nasıl okuduğunu 17 maddede açıklar; İdil'in incelemesini bekliyor.
+
+**Kontroller:** 999 test geçti.

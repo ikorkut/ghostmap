@@ -32,3 +32,11 @@ Material for the narrative README that will be written before the submission. Ev
 - **Error pages talk too much:** the 500 pages for unknown `/rest` and `/api` paths contain a JavaScript stack trace and
   the framework version. The canaries, sent only to detect soft 404s, found this as a side effect.
 - **Inference confirmed:** the index page's own headers are the same as those inferred from the canary, except the date.
+- **From 317 cases to 9 findings (trial-2, offline):** 76 observed problems became 9 findings, one per root cause: 2 high,
+  3 medium, 4 low. 84 cases do not apply, 5 are inconclusive, 1 is an avoided false alarm (`/main.js.map`). No case was left
+  without a rule.
+- **Two principles instead of exceptions:** the first rules would have rated İdil's own examples wrongly (the captcha body
+  changes every time, so it looked uncertain). Instead of exceptions, İdil wrote a principle: confidence is about the property
+  the check looks at, not about the whole body. Later İdil also limited "different from the canary" to claims of existence.
+- **The tool lowers its own confidence:** "no version field" for the application configuration is a `pass` with low
+  confidence, because not all fields of that response were recorded.

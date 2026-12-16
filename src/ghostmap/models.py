@@ -335,13 +335,12 @@ class SourceLocation(BaseModel):
     offset: int
 
 
-class Finding(BaseModel):
-    """One judged check result for one path. The judgement comes from the rules in ``trust.py``."""
+class PathAssessment(BaseModel):
+    """The judgement of one check result on one path. A finding keeps it for each of its paths (T-GRP-9)."""
 
     model_config = ConfigDict(frozen=True)
 
     check_id: str
-    timestamp: AwareDatetime
     target_path: str | None  # None: the check saw no suitable response
     source: list[SourceLocation] = []  # empty for "/", canaries and the source map address
     evidence_summary: str
@@ -349,8 +348,29 @@ class Finding(BaseModel):
     observation_confidence: ObservationConfidence
     impact: Impact
     status: FindingStatus
+    rule_ids: list[str] = Field(min_length=1)  # T-EXP-1
     rationale: str = Field(min_length=1)
-    remediation: str
+
+
+class Contribution(BaseModel):
+    """An observation that belongs to the same root cause, with its own evidence."""
+
+    model_config = ConfigDict(frozen=True)
+
+    target_path: str
+    summary: str
+    evidence_id: list[str] = Field(min_length=1)
+
+
+class Finding(PathAssessment):
+    """One root cause. The inherited fields come from the path that decides (T-GRP-9, T-GRP-12);
+    ``evidence_id`` covers all paths. The judgement comes from the rules in ``trust.py``."""
+
+    title: str
+    timestamp: AwareDatetime
+    paths: list[PathAssessment] = Field(min_length=1)
+    contributing: list[Contribution] = []
+    remediation: str  # empty if there is nothing to correct
 
 
 # --- evidence (D19) ---------------------------------------------------------------------------------

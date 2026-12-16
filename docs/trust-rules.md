@@ -1,6 +1,8 @@
 # Trust rules
 
 **Status:** read and approved by İdil on 2026-12-16. `trust.py` implements exactly this document, nothing more.
+Added after that reading: T-CONF-11, T-IMP-41 and the note on the origin `null` (approved by İdil), and section 9 (pending
+review).
 
 These rules were drafted in discussion with AI assistants (a chat assistant and Claude Code). Every rule was decided and
 approved by İdil, who can explain each of them.
@@ -14,6 +16,7 @@ Every rule shows who wrote it:
 | decided by İdil | İdil decided the level and the rationale (drafted in discussion with an AI assistant). |
 | level by İdil, rationale drafted by AI, reviewed by İdil | İdil set the level (or the rule), the AI worded the rationale. |
 | proposed by AI, approved by İdil, reviewed by İdil | The AI proposed the level (or the rule) and the rationale, İdil accepted the proposal. |
+| proposed by AI, approved by İdil | The same, but added after İdil had read the whole document. |
 
 Every decision carries the IDs of the rules that were used and a short reason (T-EXP-1).
 
@@ -32,7 +35,8 @@ How sure are we that the observation is right?
 | T-CONF-7 | principle A | Confidence is measured by the consistency of **the property the check looks at** (the result of the check), not of the whole response body. | A changing body says nothing about a property that stays the same. | level by İdil, rationale drafted by AI, reviewed by İdil |
 | T-CONF-8 | principle B | Missing data can hide a problem, but it cannot remove a problem that was seen. It lowers the confidence of a `pass`, but not of an `issue`, as long as the observed problem does not depend on the missing part. | An observed problem stays observed. | decided by İdil |
 | T-CONF-9 | at most medium | The closing canaries show `drift`: this applies to every observation of the run. Reason in the rationale: "baseline drift: measurement conditions changed during the run". | "Different from the canary" is then not certain. | proposed by AI, approved by İdil, reviewed by İdil |
-| T-CONF-10 | priority | If several confidence rules apply, the lowest confidence wins. T-CONF-9 is applied last and sets the upper limit. | One weak point is enough to make an observation less certain. | level by İdil, rationale drafted by AI, reviewed by İdil |
+| T-CONF-10 | priority | If several confidence rules apply, the lowest confidence wins. T-CONF-9 and T-CONF-11 are applied last and set the upper limit. | One weak point is enough to make an observation less certain. | level by İdil, rationale drafted by AI, reviewed by İdil |
+| T-CONF-11 | at most medium | The closing canaries could not be completed: this applies to every observation of the run. Reason in the rationale: "baseline could not be checked at the end of the run". | Without this check, drift cannot be excluded. | proposed by AI, approved by İdil |
 
 **When "different from the canary" is needed (T-CONF-1)**, decided by İdil: only for claims of existence ("this endpoint
 or file exists"), for example a source map. It is not needed for checks that judge properties of a response (headers, error
@@ -92,8 +96,12 @@ How much does it matter? Each problem has a default level; context can change it
 | T-IMP-38 | `Server` or `X-Powered-By` without a version | low | As T-IMP-24, with less detail. | proposed by AI, approved by İdil, reviewed by İdil |
 | T-IMP-39 | No CSP on a normal HTML page other than `/` | low | Not the main application page (T-IMP-5). | proposed by AI, approved by İdil, reviewed by İdil |
 | T-IMP-40 | `object-src` or `base-uri` with a broad source such as `*` | low | As T-IMP-19. | proposed by AI, approved by İdil, reviewed by İdil |
+| T-IMP-41 | Only a Report-Only CSP: counts as no CSP | as T-IMP-5, T-IMP-6 or T-IMP-39 | A report-only policy is present but not enforced. | proposed by AI, approved by İdil |
 
 Limits: GhostMap sends no `Origin` header (D22), so it cannot observe a reflected origin itself.
+
+**Origin `null`:** `Access-Control-Allow-Credentials: true` in the same response decides between T-IMP-26 (with credentials)
+and T-IMP-33 (without). *(proposed by AI, approved by İdil)*
 
 ## 3. Status
 
@@ -107,8 +115,8 @@ What do we report?
 | T-STAT-4 | pass, inconclusive | Taken from the check as they are. | decided by İdil |
 | T-STAT-5 | (no finding) | `not_applicable` does not become a finding. The report lists it with its reason under "Checks that do not apply". | decided by İdil |
 
-**Drift:** with T-CONF-9 no observation is high, so no problem can be a `finding`; all of them are `potential`. This is
-intended.
+**Drift and unchecked baseline:** with T-CONF-9 or T-CONF-11 no observation is high, so no problem can be a `finding`; all of
+them are `potential`. This is intended.
 
 `false_alarm` and `pass` stay separate: the number of avoided false alarms is one of the main metrics of the report.
 
@@ -242,7 +250,7 @@ challenges.set(id, { answer, expires: Date.now() + 120_000 }) // delete the entr
 res.json({ captchaId: id, captcha: question })
 ```
 
-### T-REM-9: no CSP (T-IMP-5, T-IMP-6, T-IMP-39)
+### T-REM-9: no CSP (T-IMP-5, T-IMP-6, T-IMP-39, T-IMP-41)
 
 **Principle:** Allow scripts and other content only from known sources. Start in report-only mode, correct the reported
 places, then enforce the policy.
@@ -293,7 +301,7 @@ app.use((req, res, next) => {
 **Warning:** helmet() also enables a default Content-Security-Policy that may break the application; configure it together
 with T-REM-9.
 
-### T-REM-12: weak CSP (T-IMP-17 to T-IMP-19, T-IMP-35, T-IMP-36)
+### T-REM-12: weak CSP (T-IMP-17 to T-IMP-19, T-IMP-35, T-IMP-36, T-IMP-40)
 
 **Principle:** Allow inline scripts only with a nonce or hash instead of `'unsafe-inline'`. Remove `'unsafe-eval'` and broad
 sources such as `*`, `https:` and `data:`. Set `object-src 'none'` and `base-uri 'self'`.
@@ -317,3 +325,39 @@ sources such as `*`, `https:` and `data:`. Set `object-src 'none'` and `base-uri
 - **Source map:** GhostMap requests the source map address only once. A real source map would therefore have medium
   confidence (T-CONF-3) and the status `potential` (T-STAT-2), although its content was seen. A second request could
   confirm it; this is left out for now. *(decided by İdil, wording drafted by AI, reviewed by İdil)*
+
+## 9. How the code reads the rules
+
+Found by comparing the code with sections 1 to 8. These points are no new levels; they say how a rule is applied where its
+text leaves room. *(drafted by AI, pending review)*
+
+**Confidence**
+
+1. A request that failed does not count. One answered and one failed request are "only one attempt" (T-CONF-3).
+2. `/` and its canary count as the same page only if the status, the body hash and all headers that the checks read are equal.
+3. A closing canary stands alone. If it appears in a result, it counts as one attempt (T-CONF-3).
+4. Different status codes of the two opening canaries of an area count like different passes (T-CONF-4).
+5. "Data partly missing" concerns only checks that read JSON fields. "All sensitive fields are empty" depends on the missing
+   part (T-CONF-8), because a filled field may be among the missing ones.
+6. If the run stopped before any canary was sent, the baseline was not checked either (T-CONF-11).
+
+**Impact**
+
+7. A header with an invalid value counts as missing (`nosniff`, frame protection, `Referrer-Policy`, `SameSite`). A
+   `frame-ancestors` that allows any site counts as no frame protection.
+8. An error page is a page whose answers all had status 400 or higher.
+9. The CSP check does not tell `*` from `http:`, `https:` and `data:` for scripts. Such a result names both rules, for example
+   T-IMP-17 and T-IMP-35; their level is the same.
+10. The note "value type (real or hashed) not verified" is added to every finding with filled sensitive fields.
+11. For T-IMP-10 the rationale adds "the response has no field with a sensitive name" if that check passed on the same path.
+
+**Status and grouping**
+
+12. `false_alarm` needs status 200 in every answered request.
+13. Every CORS problem on a path with sensitive fields is listed there as a contribution, and also in its own finding. The cache
+    rule is listed only as a contribution, and its remediation (T-REM-3) is added to the finding.
+14. "The same error pages" (T-GRP-4) means the same path. If a version is found there, T-REM-6 is added to the finding.
+15. Results without a problem keep the grouping of the check, but results with different confidence are never joined.
+16. If impact and confidence are equal, the first path decides.
+17. If access is denied with 500 but there is no finding "Verbose error handling", T-GRP-6 has nothing to contribute to. The
+    case is then listed under "no impact rule".

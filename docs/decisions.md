@@ -641,3 +641,15 @@ The cache rule is limited to sensitive responses so that it does not warn about 
 - Results are stored as `check` records in the evidence chain; `verify` also checks their references.
 - Masked CSP values in quotes are nonces or hashes: no CSP keyword has the form of a masked token.
 - If several policies are sent, a browser enforces all of them, so a weakness counts only if every policy that has the directive has it.
+
+## D23. Trust rules live in a document, and the code is compared with it
+
+- **Decision:** İdil's trust rules are written in `docs/trust-rules.md`. `trust.py` applies them and puts the rule IDs and
+  the reasons into every finding. `trust_texts.py` holds the impact levels, reasons and remediation texts; tests compare it
+  with the document, so that the two cannot drift apart.
+- **No silent default:** a case without a rule gets no judgement. It is listed as "no impact rule".
+- **One finding per root cause:** every path keeps its own confidence, impact, status, evidence and rationale.
+- **Judged from evidence:** `assessment.py` reads a finished run after checking its hash chain and sends nothing. The same
+  evidence always gives the same findings, so a changed rule can be applied to an old run.
+- **Not covered yet:** rules on JavaScript observations (T-CONF-2, the first part of T-STAT-2) wait for D20. The sentence of
+  T-CONF-6 belongs to the report.

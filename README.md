@@ -5,7 +5,7 @@ paths with a small number of GET requests and stores the results as tamper-evide
 
 It is a learning project for the "Operation Phantom – Challenge 001" training challenge. The only allowed target is a
 local OWASP Juice Shop at `http://127.0.0.1:3000`. Checks for security headers, CSP, cookies, CORS and
-information disclosure exist; the trust engine and the report are not implemented yet.
+information disclosure and the trust engine exist; the report is not implemented yet.
 
 ## Installation
 

@@ -34,6 +34,7 @@ def _allow_origin(response: Response) -> Fact:
             return Fact(check_id, "issue", "any origin is allowed, together with credentials", (REJECTED_CONTEXT, LIMITATION))
         return Fact(check_id, "issue", "any origin may read the response", (WILDCARD_CONTEXT, LIMITATION))
     if origins[0] == "null":
-        return Fact(check_id, "issue", "the origin 'null' is allowed; sandboxed pages can use it", (LIMITATION,))
+        together = ", together with credentials" if credentials else ""
+        return Fact(check_id, "issue", f"the origin 'null' is allowed{together}; sandboxed pages can use it", (LIMITATION,))
     summary = "one specific origin is allowed" + (", with credentials" if credentials else "")
     return Fact(check_id, "inconclusive", summary, (LIMITATION,))
