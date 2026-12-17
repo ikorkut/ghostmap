@@ -7,6 +7,7 @@ import re
 from collections.abc import Iterator
 
 from ghostmap.checks.base import Fact, Note, Response, relevant
+from ghostmap.fieldnames import PUBLIC_FIELDS, SENSITIVE_FIELDS, is_sensitive, last_part, words_of  # noqa: F401 (re-exported)
 
 CHECK_IDS = (
     "disclosure.sensitive_fields",
@@ -20,21 +21,6 @@ CHECK_IDS = (
 )
 NOTHING_TO_CHECK = Note("check.disclosure.no_response", "no suitable response was received")
 
-# The only list of sensitive JSON fields (D22). Compared with the last word or the last two words of a field name.
-# Very general words such as "key" are left out on purpose.
-SENSITIVE_FIELDS = frozenset(
-    {
-        "password", "password hash", "hash", "salt", "secret", "totp secret", "token", "deluxe token", "jwt", "session",
-        "api key", "private key", "mnemonic", "seed", "card num", "cvv", "email", "login ip", "security answer",
-        "lastloginip",  # written without any word boundary
-    }
-)  # fmt: skip
-# Full names that match the list but are meant to be public.
-PUBLIC_FIELDS = frozenset({"privacy contact email"})
-
-# "APIKey" -> API, Key; digits and separators are skipped.
-_WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+")
-_SENSITIVE_JOINED = frozenset(entry.replace(" ", "") for entry in SENSITIVE_FIELDS)
 
 VALUES_CONTEXT = Note(
     "note.values_not_stored", "values are not stored: a filled field may also hold a masked or sample value"
@@ -74,24 +60,6 @@ def check(responses: list[Response]) -> Iterator[tuple[Response, Fact]]:
             yield from ((response, fact) for fact in _error_page(response))
         if response.role == "source_map":
             yield response, _source_map(response)
-
-
-def last_part(name: str) -> str:
-    """``data[].User.password`` -> ``password``"""
-    return name.rsplit(".", 1)[-1].removesuffix("[]")
-
-
-def words_of(name: str) -> list[str]:
-    """Split camelCase and snake_case: ``deluxeToken`` -> ``deluxe``, ``token``"""
-    return [word.lower() for word in _WORD.findall(name)]
-
-
-def is_sensitive(field_name: str) -> bool:
-    """Compare without spaces, so that ``apiKey``, ``api_key`` and ``apikey`` are the same."""
-    words = words_of(last_part(field_name))
-    if " ".join(words) in PUBLIC_FIELDS:
-        return False
-    return "".join(words[-1:]) in _SENSITIVE_JOINED or "".join(words[-2:]) in _SENSITIVE_JOINED
 
 
 def _sensitive_fields(response: Response, sensitive: list[str]) -> Fact:
