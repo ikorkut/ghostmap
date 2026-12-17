@@ -4,6 +4,10 @@ __pycache__/
 .pytest_cache/
 evidence/raw/
 research/js/
+# Files copied from the local Juice Shop container: only their hashes and the version go into the repo
+research/juice-shop/
+# The local script that drafted the reference list (kept as a record, not committed)
+research/accuracy/
 .env
 *.egg-info/
 

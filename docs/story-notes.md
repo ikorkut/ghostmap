@@ -47,3 +47,5 @@ Material for the narrative README that will be written before the submission. Ev
   placeholder, not a real token, and was explicitly allow-listed after review.
 - **Tests that tested nothing:** 19 protections were broken on purpose in a copy of the code. Six changes were not noticed at
   first: five missing tests (now written) and one change without effect, because the check refuses that case anyway.
+- Manual verification caught a parsing bug: İdil counted 18 disabled challenges on the Score Board, the script found 15. Three
+  entries used a different YAML indentation and the regex missed them. The script now uses a real YAML parser.

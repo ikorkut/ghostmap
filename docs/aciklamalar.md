@@ -671,3 +671,18 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 **Sonradan:** İdil raporu ve Türkçe metinleri inceledi, metinleri onayladı. "Taslaktır" notu kalktı; durum artık "drafted by AI, reviewed by İdil". Yazarlık bilgisi bilerek duruyor.
 
 **2026-12-17:** İdil İngilizce metinleri de onayladı. `en.json` durumu: "rule texts: docs/trust-rules.md; other texts drafted by AI, reviewed by İdil". Kural metinleri zaten `trust-rules.md`'den geliyor ve orada onaylanmıştı.
+
+---
+
+## Doğruluk ölçümü: referans liste (2026-12-17)
+
+**Ne yapıldı?** Kurulu Juice Shop 20.5.0'ın 118 challenge'ı, pasif gözlemle gösterilip gösterilemeyeceğine göre sınıflandırıldı. Liste İdil'in satır satır onayından sonra donduruldu: `docs/accuracy/reference.json`, SHA-256 `dc5e57e0…`. Değişirse kod onu reddeder ve bir test başarısız olur.
+
+**Anlatırken işe yarayacak noktalar**
+- **Neden dondurduk?** Sonuçları gördükten sonra listeyi değiştirmek ölçümü kendine göre ayarlamak olurdu.
+- **Juice Shop kaynak kodu** yalnızca listeyi doğru çıkarmak için kullanıldı; GhostMap'te Juice Shop'a özel kural yok.
+- **Elle doğrulama bir hata yakaladı:** İdil Score Board'da 18 kapalı challenge saydı, script 15 bulmuştu. Üç kayıt farklı girintiliydi. Script artık gerçek bir YAML ayrıştırıcısı kullanıyor.
+- **Token Sale yolu** (`/tokensale-ico-ea`) iki küçük fonksiyon elle taklit edilerek hesaplandı; hiçbir JavaScript çalıştırılmadı.
+- Sayıma giren 100 challenge'ın 9'u kapsam içi, 9'unun ilk adımı gözlemlenebilir; 18'i bu kurulumda kapalı ve sayılmaz.
+
+**Kontroller:** 1088 test geçti.

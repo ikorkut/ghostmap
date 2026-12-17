@@ -207,3 +207,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** `src/ghostmap/i18n/{tr,en}.json`, `tests/test_{i18n,report}.py`, `docs/{decisions,aciklamalar,turkce-metinler}.md`
 - **AI generated:** Removal of the draft notice, new status in both catalogues, adjusted tests.
 - **İdil changed/decided:** Reviewed the report and the Turkish texts and approved them (2026-12-16); approved the English texts too (2026-12-17).
+
+## 2026-12-17 — accuracy measurement: reference list (D27)
+
+- **Module/files:** `src/ghostmap/accuracy/` (new), `tests/test_accuracy_reference.py` (new), `docs/accuracy.md` (new), `docs/accuracy/reference.{json,md}` (new), `docs/decisions.md`, `docs/story-notes.md`, `.gitignore`
+- **AI generated:** Plan; first classification of all 118 challenges with reason codes and expected observations; the frozen list with its hash; checks and tests. The AI's first count of disabled challenges was wrong (15 instead of 18, a parsing bug).
+- **İdil changed/decided:** Copied the files from the container; the scope rule, the reason codes and the three new ones; standard paths as a fixed list from standards with sources (B); the result types `found_in_inventory` and `found_first_step`; Geo Stalking as `not_on_list`; Outdated Allowlist as the cost of D11; checked the disabled challenges on the Score Board and found the AI's counting error; moved Login Cloud Admin; approved every line.

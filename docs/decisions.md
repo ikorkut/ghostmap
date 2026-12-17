@@ -693,3 +693,17 @@ The cache rule is limited to sensitive responses so that it does not warn about 
 - **Order:** findings first, in plain language; confidence, impact and status with their rules under "Why this rating"; then the
   false alarms; then passed, failed and inconclusive checks. External addresses and noise are only counted; the JSON lists them.
 - **New dependency:** Jinja2 3.1.6 (with MarkupSafe 3.0.4), approved by İdil. Contrast (WCAG AA) is checked by a test.
+
+## D27. Accuracy is measured against a frozen reference list
+
+- **Decision:** the reference list (`docs/accuracy/reference.json`) is made once from the installed Juice Shop's own files,
+  approved line by line by İdil, and then frozen by its SHA-256. Measurements read it; they never change it.
+- **No rules from the target:** the Juice Shop source is used only to build the list (ground truth, for example the path behind
+  the character-code route), never for a rule in GhostMap.
+- **Honest separation:** `found_in_inventory` and `found_first_step` are counted apart from `found`; challenges disabled in this
+  installation are not counted; `trial-2` is labelled a development measurement because its results were known before.
+- **The answer key stays apart:** GhostMap's detection code must never read `docs/accuracy/reference.json` or any Juice Shop
+  source file. The reference list is used only by the measure command. A test enforces this (no import of `ghostmap.accuracy`
+  outside the measure command, and no reference to these files in the other modules). Reason: the planned deobfuscation module
+  must find the token sale path from the code, not from the answer key. Decided by İdil.
+- Method: [accuracy.md](accuracy.md).
