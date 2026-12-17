@@ -98,6 +98,7 @@ def report_keys() -> set[str]:
         "ui.accuracy.first_step.": ("shown", "not_shown"),
         "ui.accuracy.naive.": ("naive_judging", "naive_context"),
         "ui.field.": ("empty", "unknown"),
+        "ui.listing.": ("sensitive_looking", "plain"),
         "ui.shape.": tuple(f"{label}.text" for label in (*SHAPE_LABELS, "not_recorded", "no_text_value")),
         "ui.accuracy.reason.": get_args(ReasonCode),
         "ui.accuracy.verdict.": ("real", "false_alarm", "pending"),

@@ -248,6 +248,7 @@ _PROBLEMS: dict[str, tuple[Problem, str | PageRules]] = {
     "check.disclosure.stack_trace": (_STACK_TRACE, "T-IMP-3"),
     "check.disclosure.framework_version": (_VERSION, "T-IMP-7"),
     "check.disclosure.source_map_readable": (_P("source_map", ("T-REM-14",)), "T-IMP-25"),
+    # "check.disclosure.directory_listing": TODO(idil): rule (D33). Until then it is reported without a rule.
 }
 # The same for cookies, where the name decides: session cookie, other cookie (T-IMP-29).
 _NO_HTTPONLY = (
@@ -506,6 +507,7 @@ class NoRule:
     target_path: str | None
     message: Message
     reason: Message
+    notes: tuple[Message, ...] = ()  # what the check saw, for example the names in a directory listing
 
 
 @dataclass(frozen=True)
@@ -548,7 +550,7 @@ def evaluate(
             assessed = assess(case)
             _add(groups, case, assessed, issues)
         except RuleMissingError as error:
-            without_rule.append(NoRule(case.check_id, case.target_path, case.message, _say(error.reason)))
+            without_rule.append(NoRule(case.check_id, case.target_path, case.message, _say(error.reason), tuple(case.notes)))
     _add_denied(groups, denied_with_500 or {}, without_rule)
     not_applicable = [result for result in results if result.outcome == "not_applicable"]
     return Assessment([_finding(group, now) for group in groups.values()], not_applicable, without_rule)

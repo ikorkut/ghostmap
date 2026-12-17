@@ -768,3 +768,16 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 - **Eski kanıt:** trial-2'nin kontrol sonuçları mühürlü; satırlar yalnızca yeni taramalarda görünür.
 
 **Kontroller:** 1231 test geçti; 22 bozmanın 22'si yakalanıyor.
+
+---
+
+## Dizin listesi kontrolü (2026-12-17, D33)
+
+**Ne yapıldı?** GhostMap'in zaten aldığı bir HTML yanıtının dizin listesi olup olmadığına bakılıyor: başlık "Index of /x" ya da "listing directory /x" olmalı ve sayfada istenen klasörün altındaki öğelere bağlantı bulunmalı. Başlık tek başına yetmez.
+
+**Anlatırken işe yarayacak noktalar**
+- **Adlar görünür, içerik hiç istenmez (D29):** `coupons_2013.md.bak` gibi adlar raporda görünüyor, `sensitive_looking` olanlar işaretleniyor. Bir tarama testi listedeki dosyaların hiçbirinin istenmediğini doğruluyor.
+- **Yalnızca sırrın kendisi maskelenir:** bir adın içinde JWT varsa yalnızca o kısım karartılıyor.
+- **Trust kuralı İdil'in:** kural yazılana kadar sonuç "kuralı olmayan kontroller" bölümünde, adlarıyla birlikte görünüyor.
+
+**Kontroller:** 1269 test geçti; 19 bozmanın 19'u yakalanıyor.

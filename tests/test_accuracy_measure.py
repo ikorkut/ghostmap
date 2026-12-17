@@ -92,7 +92,7 @@ def test_every_result_type(run) -> None:
         ({"kind": "request", "paths": ["/rest/once"]}, ["not_probed"]),
         ({"kind": "request", "paths": ["/main.js.map"]}, ["default_answer"]),
         ({"kind": "request", "paths": [ATTACK]}, ["not_answered"]),
-        ({"kind": "finding", "check_id": "disclosure.directory_listing", "paths": ["/ftp"]}, ["no_check"]),
+        ({"kind": "finding", "check_id": "disclosure.not_a_check", "paths": ["/ftp"]}, ["no_check"]),
         ({"kind": "finding", "check_id": "headers.hsts"}, ["check_found_nothing"]),
         ({"kind": "finding", "check_id": "headers.hsts", "paths": ["/rest/memories/"]}, ["check_found_nothing"]),
         ({"kind": "js_observation", "rule": "d"}, ["not_implemented"]),
@@ -124,7 +124,7 @@ def test_an_inconclusive_judgement_is_named(run) -> None:
 
 
 def test_a_first_step_that_was_not_shown_is_explained_too(run) -> None:
-    listing = {"kind": "finding", "check_id": "disclosure.directory_listing", "paths": ["/ftp"]}
+    listing = {"kind": "finding", "check_id": "disclosure.not_a_check", "paths": ["/ftp"]}
     _, found = results(run, challenge("in", {"kind": "request", "paths": ["/nowhere"]}, listing), challenge("out", None, listing))
     assert reasons_of(found["in"]) == ["not_extracted", "no_check"] and found["in"].first_step == "not_shown"
     assert found["out"].result == "out_of_scope" and reasons_of(found["out"]) == ["no_check"]

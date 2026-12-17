@@ -55,7 +55,7 @@ def test_default_response_gives_no_result() -> None:
 def test_every_check_reports_something_even_without_responses() -> None:
     found = run_checks([])
     assert {result.outcome for result in found} == {"inconclusive"}
-    assert len({result.check_id for result in found}) == len(found) == 22
+    assert len({result.check_id for result in found}) == len(found) == 23
 
 
 # --- headers

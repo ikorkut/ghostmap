@@ -101,6 +101,7 @@ class WithoutRule(_Model):
     target_path: str | None
     message: Message
     reason: Message
+    notes: list[Message] = []
 
 
 class SurfaceItem(_Model):
@@ -191,7 +192,7 @@ def build_report(folder: Path, expected_head: str | None = None, report_commit: 
         inconclusive=by_status.get("inconclusive", []),
         not_applicable=[_not_applicable(result) for result in assessment.not_applicable],
         without_rule=[
-            WithoutRule(check_id=c.check_id, target_path=c.target_path, message=c.message, reason=c.reason)
+            WithoutRule(check_id=c.check_id, target_path=c.target_path, message=c.message, reason=c.reason, notes=list(c.notes))
             for c in assessment.without_rule
         ],
         attack_surface=surface,

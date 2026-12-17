@@ -800,3 +800,18 @@ The cache rule is limited to sensitive responses so that it does not warn about 
 - **Tests:** every label and near misses; a full synthetic scan with known values: no value and no part of one in any
   evidence file, JSON or HTML; the stored field has only name, types, empty and shapes.
 - Decided by İdil, 2026-12-17.
+
+## D33. Directory listing check (`disclosure.directory_listing`)
+
+- **Decision:** an HTML answer with status 200 that is not the default answer and not a canary is a directory listing when
+  both hold: its title is exactly "Index of /x" or "listing directory /x" (nginx autoindex, Apache Indexes, Express
+  serve-index), and it links to at least one direct child of the requested folder. A title alone is not enough.
+- **Evidence (D29):** the names of the direct children, in page order, each once, at most 100 (then "N more"); a count of
+  all and of `sensitive_looking` names. Only a part of a name that `redaction.py` recognises as a secret is masked. A link
+  to another host, to the parent folder, a sort link or a deeper path is not a name. Nothing listed is requested, and
+  listed folders are not followed; a scan test checks that no listed file is requested.
+- **Trust:** no rule yet (`TODO(idil): rule`). Until İdil writes it, the result is shown under "checks without a rule",
+  now with its notes, so the listed names are visible.
+- **Measurement:** the reference expects this check on `/ftp`, GhostMap requests `/ftp/` (D30); and `measure` counts only
+  findings. Both are open questions for İdil, decided only in `measure`, never in detection (D27).
+- Decided by İdil, 2026-12-17 (plan of step 4).

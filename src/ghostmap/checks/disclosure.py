@@ -5,8 +5,11 @@ from __future__ import annotations
 import html
 import re
 from collections.abc import Iterator
+from html.parser import HTMLParser
+from urllib.parse import unquote, urljoin, urlsplit
 
 from ghostmap.checks.base import Fact, Note, Response, relevant
+from ghostmap.redaction import mask_text
 from ghostmap.fieldnames import PUBLIC_FIELDS, SENSITIVE_FIELDS, is_sensitive, last_part, words_of  # noqa: F401 (re-exported)
 
 CHECK_IDS = (
@@ -18,6 +21,7 @@ CHECK_IDS = (
     "disclosure.stack_trace",
     "disclosure.framework_version",
     "disclosure.source_map",
+    "disclosure.directory_listing",
 )
 NOTHING_TO_CHECK = Note("check.disclosure.no_response", "no suitable response was received")
 
@@ -54,6 +58,8 @@ def check(responses: list[Response]) -> Iterator[tuple[Response, Fact]]:
             yield response, _version_field(response)
         if _is_captcha_path(response.request_target):
             yield response, _challenge_answer(response)
+        if response.is_html and response.status_code == 200 and response.body is not None:
+            yield response, _directory_listing(response)
     for response in responses:
         # Canaries show the real error pages. A response equal to a canary's is already covered by it.
         if response.status_code >= 400 and not response.is_default:
@@ -165,6 +171,85 @@ def _error_page(response: Response) -> Iterator[Fact]:
     else:
         summary = "no known framework version in the error response"
         yield Fact("disclosure.framework_version", "pass", "check.disclosure.no_framework_version", summary)
+
+
+# --- directory listing (step 4(a), D29, D33)
+
+# Titles of the listings of Express serve-index, nginx autoindex and Apache Indexes.
+_LISTING_TITLE = re.compile(r"\s*(?:index of|listing directory)\s+(/\S*)\s*", re.IGNORECASE)
+# D29 addition: these names are marked, never hidden.
+SENSITIVE_LOOKING_EXTENSIONS = (".bak", ".key", ".pem", ".kdbx", ".env", ".sql", ".db", ".log")
+SENSITIVE_LOOKING_WORDS = ("backup", "password", "secret", "private", "credential")
+MAX_LISTED_NAMES = 100
+
+
+class _ListingParser(HTMLParser):
+    """The title and the ``href`` of every link of a page."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.title = ""
+        self.links: list[str] = []
+        self._in_title = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "title":
+            self._in_title = True
+        elif tag == "a":
+            href = dict(attrs).get("href")
+            if href:
+                self.links.append(href)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "title":
+            self._in_title = False
+
+    def handle_data(self, data: str) -> None:
+        if self._in_title:
+            self.title += data
+
+
+def listed_names(folder: str, links: list[str]) -> list[str]:
+    """Names of the direct children of ``folder`` among the links, in page order, each once. Nothing is requested."""
+    base = folder if folder.endswith("/") else folder + "/"
+    names: list[str] = []
+    for href in links:
+        path = urlsplit(urljoin("http://listing" + base, href))
+        if path.netloc != "listing" or not path.path.startswith(base):
+            continue  # another host, the parent folder; a sort link such as ?C=N;O=D gives an empty name below
+        name = unquote(path.path[len(base) :])
+        if name and "/" not in name.rstrip("/") and name not in names:
+            names.append(name)
+    return names
+
+
+def is_sensitive_looking(name: str) -> bool:
+    lower = name.lower().rstrip("/")
+    return lower.endswith(SENSITIVE_LOOKING_EXTENSIONS) or any(word in lower for word in SENSITIVE_LOOKING_WORDS)
+
+
+def _directory_listing(response: Response) -> Fact:
+    """A listing needs both: a title of a known listing form and links to children of the requested folder."""
+    check_id = "disclosure.directory_listing"
+    parser = _ListingParser()
+    parser.feed((response.body or b"").decode("utf-8", errors="replace"))
+    folder = urlsplit(response.request_target).path
+    names = listed_names(folder, parser.links) if _LISTING_TITLE.fullmatch(" ".join(parser.title.split())) else []
+    if not names:
+        return Fact(check_id, "pass", "check.disclosure.no_directory_listing", "the answer is not a directory listing")
+    marked = [is_sensitive_looking(name) for name in names]
+    context = [
+        Note("note.listing_count", f"{len(names)} entries, {sum(marked)} look sensitive",
+             (("count", len(names)), ("sensitive", sum(marked)))),
+    ]  # fmt: skip
+    for name, sensitive in list(zip(names, marked, strict=True))[:MAX_LISTED_NAMES]:
+        key = "note.listing_entry.sensitive_looking" if sensitive else "note.listing_entry.plain"
+        shown = mask_text(name)  # only a part that looks like a secret is masked (D29 addition)
+        context.append(Note(key, f"{shown} ({key.rsplit('.', 1)[1]})", (("name", shown),)))
+    if len(names) > MAX_LISTED_NAMES:
+        context.append(Note("note.listing_more", f"{len(names) - MAX_LISTED_NAMES} more", (("count", len(names) - MAX_LISTED_NAMES),)))
+    summary = "the answer is a directory listing; the listed files are never requested"
+    return Fact(check_id, "issue", "check.disclosure.directory_listing", summary, tuple(context))
 
 
 def _source_map(response: Response) -> Fact:

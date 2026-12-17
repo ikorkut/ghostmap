@@ -1,7 +1,7 @@
 # Türkçe metinler: inceleme listesi
 
 Durum: drafted by AI, reviewed by İdil.
-İncelenmesi bekleyen yeni metinler: 92 (⏳ ile işaretli).
+İncelenmesi bekleyen yeni metinler: 104 (⏳ ile işaretli).
 
 Bu dosya `tr.json` ve `en.json` dosyalarından üretilir; elle değiştirilmez. Düzeltmeler
 `src/ghostmap/i18n/tr.json` dosyasına yazılır. `{fields}` gibi parçaların yerine raporda değer gelir;
@@ -410,6 +410,10 @@ bunlara ek eklenmez.
 | `ui.shape.other.text` ⏳ | other text | başka bir metin |
 | `ui.shape.not_recorded.text` ⏳ | shape not recorded | biçim kaydedilmedi |
 | `ui.shape.no_text_value.text` ⏳ | no text or number value | metin ya da sayı değeri yok |
+| `ui.listing.heading` ⏳ | Listed names | Listelenen adlar |
+| `ui.listing.sensitive_looking` ⏳ | looks sensitive | hassas görünüyor |
+| `ui.listing.plain` ⏳ | – | – |
+| `ui.listing.never_requested` ⏳ | name only; the file is never requested | yalnızca ad; dosya hiçbir zaman istenmez |
 
 ## Kontrol sonuçları
 
@@ -489,6 +493,8 @@ bunlara ek eklenmez.
 | `check.disclosure.source_map_readable` | The source map can be read by anyone. | Source map'i herkes okuyabiliyor. |
 | `check.disclosure.source_map_unclear` | The answer is neither a source map nor a clear refusal. | Yanıt ne bir source map ne de açık bir ret. |
 | `check.probe.default_response` | Indistinguishable from the server's default response. | Sunucunun varsayılan yanıtından ayırt edilemiyor. |
+| `check.disclosure.directory_listing` ⏳ | The answer is a directory listing: anyone can see the names of the files in this folder. GhostMap never requests the listed files (D29). | Yanıt bir dizin listesi: bu klasördeki dosyaların adlarını herkes görebiliyor. GhostMap listedeki dosyaları hiçbir zaman istemez (D29). |
+| `check.disclosure.no_directory_listing` ⏳ | The answer is not a directory listing. | Yanıt bir dizin listesi değil. |
 
 ## Kontrol notları
 
@@ -508,3 +514,9 @@ bunlara ek eklenmez.
 | `note.field_row.filled` ⏳ | {field}: filled; shape: {shapes}. | {field}: dolu; biçim: {shapes}. |
 | `note.field_row.empty` ⏳ | {field}: empty. | {field}: boş. |
 | `note.field_row.unknown` ⏳ | {field}: filled or empty is not known. | {field}: dolu mu boş mu bilinmiyor. |
+| `note.listing_count.one` ⏳ | {count} entry is listed; {sensitive} of them look sensitive. | {count} öğe listeleniyor; bunlardan {sensitive} tanesi hassas görünüyor. |
+| `note.listing_count.other` ⏳ | {count} entries are listed; {sensitive} of them look sensitive. | {count} öğe listeleniyor; bunlardan {sensitive} tanesi hassas görünüyor. |
+| `note.listing_entry.plain` ⏳ | {name} | {name} |
+| `note.listing_entry.sensitive_looking` ⏳ | {name} (looks sensitive) | {name} (hassas görünüyor) |
+| `note.listing_more.one` ⏳ | {count} more entry is not shown. | {count} öğe daha gösterilmiyor. |
+| `note.listing_more.other` ⏳ | {count} more entries are not shown. | {count} öğe daha gösterilmiyor. |

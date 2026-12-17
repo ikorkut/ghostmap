@@ -44,9 +44,22 @@
 </table>
 {% endif %}
 {% endmacro %}
+{% macro listing_rows(items) %}
+{% set rows = [] %}{% for item in items if item.key.startswith("note.listing_entry.") %}{% set _ = rows.append(item) %}{% endfor %}
+{% if rows %}
+<h5>{{ t("ui.listing.heading") }}</h5>
+{% for item in items if item.key.startswith("note.listing_count") or item.key.startswith("note.listing_more") %}<p>{{ m(item) }}</p>{% endfor %}
+<table class="fields">
+{% for row in rows %}{% set mark = row.key.rsplit(".", 1)[1] %}
+<tr><td><code>{{ row.params.name }}</code></td><td{% if mark == "sensitive_looking" %} class="sensitive"{% endif %}>{{ t("ui.listing." ~ mark) }}</td><td class="note">{{ t("ui.listing.never_requested") }}</td></tr>
+{% endfor %}
+</table>
+{% endif %}
+{% endmacro %}
 {% macro body(f) %}
 <p>{{ m(f.description) }}</p>
 {{ field_rows(f) }}
+{{ listing_rows(f.evidence_summary) }}
 {% if f.contributing %}
 <p>{{ t("ui.also") }}:</p>
 <ul>
@@ -64,7 +77,7 @@
 <dd>{% for item in f.rationale[step] %}{{ m(item) }} {% endfor %}</dd>
 {% endfor %}
 <dt>{{ t("ui.observed") }}</dt>
-<dd>{% for item in f.evidence_summary if not item.key.startswith("note.field_row.") %}{{ m(item) }} {% endfor %}</dd>
+<dd>{% for item in f.evidence_summary if not item.key.startswith(("note.field_row.", "note.listing_")) %}{{ m(item) }} {% endfor %}</dd>
 <dt>{{ t("ui.evidence") }}</dt>
 <dd class="mono">{{ ids((f.paths|selectattr("target_path", "equalto", f.target_path)|map(attribute="evidence_id")|sum(start=[]))|unique|list, ", ") }}</dd>
 {% if f.source %}
@@ -238,7 +251,7 @@
 <h4>{{ t("ui.checks.without_rule") }}</h4>
 {% if r.without_rule %}
 <ul>
-{% for n in r.without_rule %}<li><code>{{ n.check_id }}</code> {{ m(n.message) }} {{ m(n.reason) }} <code>{{ short(n.target_path) }}</code></li>
+{% for n in r.without_rule %}<li><code>{{ n.check_id }}</code> {{ m(n.message) }} {{ m(n.reason) }} <code>{{ short(n.target_path) }}</code>{{ listing_rows(n.notes) }}</li>
 {% endfor %}
 </ul>
 {% else %}<p>{{ t("ui.checks.none") }}</p>{% endif %}
