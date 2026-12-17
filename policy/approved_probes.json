@@ -215,6 +215,10 @@
     {
       "request": "/ftp/legal.md",
       "reason": "Terms of use document that the application links publicly in its interface; starting point of the parent-folder rule (D30)."
+    },
+    {
+      "request": "/ftp/",
+      "reason": "Parent folder of the approved /ftp/legal.md (D30); needed for the directory listing check; files in it are never requested (D29)."
     }
   ]
 }

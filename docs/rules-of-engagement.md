@@ -5,7 +5,7 @@ What GhostMap may send to the target, and what it may not. Background: D5–D8, 
 
 - **Approved by:** İdil Korkut
 - **Approval date:** 2026-12-17
-- **History:** first approval 2026-12-16 (34 requests); request 35 added 2026-12-17 (see below).
+- **History:** first approval 2026-12-16 (34 requests); requests 35 and 36 added 2026-12-17 (see below).
 - **Based on:** the JavaScript file manifest below
 
 | File | SHA-256 |
@@ -43,6 +43,10 @@ document that the application links publicly in its interface, and the starting 
 She did not approve `/assets/public/images/deluxe/blankBoxes.png` (`main.js`, offset 1150151): a static image with low
 information value, in line with `hackingInstructor.png`; it is recorded as `not_approved`. The file manifest is
 unchanged.
+
+**2026-12-17, parent folder (D30).** A folder is derived only from an approved file, so only `/ftp/` is derived. İdil
+approved it: the parent folder of the approved `/ftp/legal.md`, needed for the directory listing check (step 4(a)). The
+files in it are never requested (D29).
 
 The approval covers the requests listed here, for exactly these files. If any JavaScript file is changed,
 added or removed, or the extractor finds a new candidate, a new approval is needed.
@@ -88,7 +92,7 @@ possible outgoing connections of the target application itself (for example its 
 For the official run, the final evidence head hash is also shared outside the repository (in the submission
 message to the organiser and in the PDF report) as an external anchor.
 
-## 4. Approved probe list (35)
+## 4. Approved probe list (36)
 
 † The code sends this request with runtime `params`. GhostMap omits them and invents no values. The report
 shows: "probe differs from the code's request: runtime params omitted" (D15).
@@ -139,6 +143,7 @@ shows: "probe differs from the code's request: runtime params omitted" (D15).
 | 33 | `/profile` | The browser is sent to this page by the code. |
 | 34 | `/redirect?to=https://github.com/juice-shop/juice-shop` | The only redirect variant that is probed (D11); the redirect is not followed. |
 | 35 | `/ftp/legal.md` | Terms of use document that the application links publicly in its interface; starting point of the parent-folder rule (D30). |
+| 36 | `/ftp/` | Parent folder of the approved /ftp/legal.md (D30); needed for the directory listing check; files in it are never requested (D29). |
 
 ## 5. Approved by hand
 
