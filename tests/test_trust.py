@@ -612,6 +612,20 @@ def test_result_without_paths_is_kept() -> None:
     assert (only.outcome, only.target_path, only.evidence_ids) == ("inconclusive", None, ())
 
 
+def test_results_with_the_same_key_but_other_values_do_not_confirm_each_other() -> None:
+    """Two different weak sources in two attempts are two results, not one that was seen twice (T-CONF-3)."""
+    key = "check.csp.object_weak"
+    results = [
+        result("csp.object_src", "issue", key, ["/rest/a"], [evidence_id]).model_copy(
+            update={"message": message(key, sources=[value])}
+        )
+        for evidence_id, value in zip(IDS, ("*", "https:"), strict=True)
+    ]
+    cases = build_cases(results, {"/rest/a": facts()}, {"/rest/a": IDS})
+    assert [c.seen_in for c in cases] == [frozenset({IDS[0]}), frozenset({IDS[1]})]
+    assert {observation_confidence(c).answer for c in cases} == {"medium"}
+
+
 def test_results_that_differ_only_in_notes_confirm_each_other() -> None:
     cases = build_cases(
         [result("a", "issue", "s", ["/x"], [i], [message(c)]) for i, c in zip(IDS, ("one", "two"), strict=True)],

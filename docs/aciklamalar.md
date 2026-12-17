@@ -647,3 +647,23 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 - Türkçede parametreye ek gelmez, çünkü değer değişince ek yanlış olur.
 
 **Kontroller:** 1026 test geçti. trial-2'nin 317 durumu değişiklikten önce donduruldu ve birebir aynı çıkıyor.
+
+---
+
+## Rapor modülü (2026-12-16)
+
+**Ne yapıldı?** `ghostmap report <klasör>` biten bir taramanın kanıtından `reports/<ad>/` altına `report.json`, `report.en.html` ve `report.tr.html` yazar. İstek göndermez, kanıta dokunmaz. `scan` de sonunda aynısını yapar.
+
+**Parçalar**
+- `build.py`: kanıttan rapor modelini kurar. İçinde cümle yok; anahtar ve parametre var.
+- `privacy.py`: yazmadan önce son kontrol. Sırra benzeyen bir şey görürse hiçbir dosya yazılmaz.
+- `render.py`, `template.html.j2`, `style.css`: modeli seçilen dilde tek bir HTML dosyasına çevirir.
+- `i18n/review.py`: bütün metinleri yan yana `docs/turkce-metinler.md` dosyasına döker.
+
+**Anlatırken işe yarayacak noktalar**
+- **Neden sessizce maskelemiyor?** Buraya bir sır ulaştıysa önceki katmanlardan birinde hata vardır. Maskelemek o hatayı gizlerdi.
+- **HTML hiçbir şey yüklemez:** JavaScript yok, dış kaynak yok, bulunan adresler tıklanamaz. Sunucudan gelen metin kaçışlanır (escape); `<script>` içeren bir yol yalnızca yazı olarak görünür.
+- **Rapor hatası taramayı bozmaz:** kanıt önce mühürlenir, rapor sonra yazılır.
+- İlk gerçek raporu gizlilik kontrolü durdurdu: `access_token=` ile biten bir adres. Gerçek token değil, kodun çalışırken doldurduğu bir yer tutucuydu. Kontrole yalnızca bu yer tutucu tanıtıldı.
+
+**Kontroller:** 1069 test geçti. Bir kopyada 19 koruma bilerek bozuldu; 18'i yakalanıyor, kalan birinin etkisi yok.

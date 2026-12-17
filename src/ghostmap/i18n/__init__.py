@@ -30,6 +30,7 @@ class Catalogue:
     language: Language
     status: str  # who wrote and who reviewed the texts
     messages: dict[str, str]
+    notice: str = ""  # shown at the end of the report, for example while the texts are a draft
 
     def parts(self, message: Message) -> list[Part]:
         text = self.messages.get(message.key)
@@ -58,4 +59,5 @@ def placeholders(text: str) -> set[str]:
 
 def load(language: Language) -> Catalogue:
     content = json.loads((files(__package__) / f"{language}.json").read_text(encoding="utf-8"))
-    return Catalogue(language, content["_meta"]["status"], content["messages"])
+    about = content["_meta"]
+    return Catalogue(language, about["status"], content["messages"], about.get("notice", ""))

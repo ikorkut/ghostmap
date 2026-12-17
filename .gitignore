@@ -6,3 +6,6 @@ evidence/raw/
 research/js/
 .env
 *.egg-info/
+
+# Reports can be made again from the evidence; a selected one can be added with "git add -f"
+reports/

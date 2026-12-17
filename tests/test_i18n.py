@@ -2,19 +2,23 @@
 
 import re
 from pathlib import Path
+from typing import get_args
 
 import pytest
 
 from ghostmap.checks import legacy
 from ghostmap.checks.legacy import with_message
+from ghostmap.i18n.review import review_list
 from ghostmap.i18n import LANGUAGES, Catalogue, TranslationError, load, placeholders
-from ghostmap.models import CheckResult, Message
+from ghostmap.models import Category, CheckResult, Message
 from ghostmap.trust import _COOKIE_PROBLEMS, _PROBLEMS, _SENSITIVE_BY_PATH, _EMPTY_SENSITIVE
 from ghostmap.trust_texts import IMPACT_LEVELS, REMEDIATION_PARTS, SAME_REASON
 
 EN, TR = load("en"), load("tr")
 SOURCE = Path(__file__).resolve().parents[1] / "src" / "ghostmap"
 CODE = "".join(path.read_text(encoding="utf-8") for path in SOURCE.rglob("*.py"))
+BUILD = (SOURCE / "report" / "build.py").read_text(encoding="utf-8")
+TEMPLATE = (SOURCE / "report" / "template.html.j2").read_text(encoding="utf-8")
 TERMS = (
     "CSP", "CORS", "stack trace", "source map", "framework", "Report-Only", "Content-Security-Policy", "Referrer-Policy",
     "Permissions-Policy", "X-Content-Type-Options", "X-Frame-Options", "Access-Control-Allow-Origin", "Cache-Control",
@@ -67,7 +71,36 @@ def used_keys() -> set[str]:
         keys |= {f"finding.{problem.name}.title", f"finding.{problem.name}.description"}
     keys |= {f"impact.{rule}" for rule in {*IMPACT_LEVELS, "T-IMP-12", "T-IMP-41"} - set(SAME_REASON)}
     keys |= {f"remediation.{rule}.{part}" for rule, parts in REMEDIATION_PARTS.items() for part in parts if part != "code"}
-    return keys
+    return keys | report_keys()
+
+
+def report_keys() -> set[str]:
+    keys = set(re.findall(r't\("(ui\.[a-z_.]*[a-z_])"', TEMPLATE))
+    beginnings = set(re.findall(r't\("(ui\.[a-z_.]*\.)" ~', TEMPLATE))
+    levels = ("high", "medium", "low")
+    values = {
+        "ui.kind.": ("trial", "official"),
+        "ui.impact.": levels,
+        "ui.confidence.": (*levels, "inconclusive"),
+        "ui.why.": ("confidence", "impact", "status"),
+        "ui.fix.": ("note", "warning"),
+        "ui.checks.": ("passed", "inconclusive"),
+        "ui.category.": get_args(Category),
+        "ui.reason.": [k.removeprefix("ui.reason.") for k in EN.messages if k.startswith("ui.reason.")],  # test_report.py
+        "ui.ghost.claim.": ("source_map", "default_response"),
+    }
+    assert beginnings == set(values)
+    keys |= {beginning + value for beginning, found in values.items() for value in found}
+    limits = re.findall(r'say\("([a-z_]+)"\)|^        "([a-z_]+)": (?:sum|len|scripts_skipped)', BUILD, re.MULTILINE)
+    return keys | {f"ui.limit.{first or second}" for first, second in limits}
+
+
+REVIEW = SOURCE.parents[1] / "docs" / "turkce-metinler.md"
+
+
+def test_the_review_list_is_up_to_date() -> None:
+    """docs/turkce-metinler.md shows every text in both languages (``python -m ghostmap.i18n.review``)."""
+    assert REVIEW.read_text(encoding="utf-8") == review_list()
 
 
 def test_every_key_in_the_code_has_a_text_and_every_text_is_used() -> None:

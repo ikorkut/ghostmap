@@ -1,0 +1,303 @@
+{% macro ghost_icon(colour, dashed=false) %}
+<svg class="logo" viewBox="0 0 24 26" width="24" height="26" aria-hidden="true" focusable="false"><path d="M12 2C6.5 2 4 6 4 11v12l2.7-2 2.6 2 2.7-2 2.7 2 2.6-2L20 23V11c0-5-2.5-9-8-9z" fill="none" stroke="{{ colour }}" stroke-width="1.8"{% if dashed %} stroke-dasharray="2.6 2"{% endif %}/><circle cx="9.5" cy="11" r="1.4" fill="{{ colour }}"/><circle cx="14.5" cy="11" r="1.4" fill="{{ colour }}"/></svg>
+{%- endmacro %}
+{% macro path_list(paths) %}
+<ul class="paths">{% for path in paths %}<li><code>{{ short(path) }}</code></li>{% endfor %}</ul>
+{%- endmacro %}
+{% macro ids(values, between=" ") %}
+{% for value in values %}<span class="id">{{ value }}</span>{% if not loop.last %}{{ between }}{% endif %}{% endfor %}
+{%- endmacro %}
+{% macro facts(f) %}
+{% if f.target_path %}{{ short(f.target_path) }} · {% endif %}{% if f.paths|length > 1 %}{{ t("ui.paths", count=f.paths|length) }} · {% endif %}{{ t("ui.confidence." ~ f.observation_confidence) }} · {{ ids(f.rule_ids) }}
+{%- endmacro %}
+{% macro remedy(f) %}
+<div class="fix">
+{% for rule in f.remediation %}
+<p>{% if loop.first %}<strong>{{ t("ui.fix") }}</strong> {% endif %}{{ t("remediation." ~ rule ~ ".principle") }}</p>
+{% endfor %}
+<details>
+<summary>{{ t("ui.fix.example") }}</summary>
+{% for rule in f.remediation %}
+<p class="facts">{{ rule }}</p>
+{% for part in remedy_parts[rule] if part != "principle" %}
+{% if part == "code" %}
+<pre>{{ remedy_code[rule] }}</pre>
+{% else %}
+<p>{% if part != "example" %}<strong>{{ t("ui.fix." ~ part) }}</strong> {% endif %}{{ t("remediation." ~ rule ~ "." ~ part) }}</p>
+{% endif %}
+{% endfor %}
+{% endfor %}
+</details>
+</div>
+{%- endmacro %}
+{% macro body(f) %}
+<p>{{ m(f.description) }}</p>
+{% if f.contributing %}
+<p>{{ t("ui.also") }}:</p>
+<ul>
+{% for c in f.contributing %}<li>{{ m(c.message) }} <span class="mono">{{ short(c.target_path) }} · {{ ids(c.evidence_id, ", ") }}</span></li>
+{% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}
+{% macro reasons_of(f) %}
+<details>
+<summary>{{ t("ui.why") }}</summary>
+<dl class="rationale">
+{% for step in ("confidence", "impact", "status") %}
+<dt>{{ t("ui.why." ~ step) }}</dt>
+<dd>{% for item in f.rationale[step] %}{{ m(item) }} {% endfor %}</dd>
+{% endfor %}
+<dt>{{ t("ui.observed") }}</dt>
+<dd>{% for item in f.evidence_summary %}{{ m(item) }} {% endfor %}</dd>
+<dt>{{ t("ui.evidence") }}</dt>
+<dd class="mono">{{ ids((f.paths|selectattr("target_path", "equalto", f.target_path)|map(attribute="evidence_id")|sum(start=[]))|unique|list, ", ") }}</dd>
+{% if f.source %}
+<dt>{{ t("ui.found_in") }}</dt>
+<dd class="mono">{% for source in f.source %}{{ place(source) }}{% if not loop.last %}, {% endif %}{% endfor %}</dd>
+{% endif %}
+</dl>
+</details>
+{% if f.paths|length > 1 %}
+<details class="long">
+<summary>{{ t("ui.all_paths") }} ({{ f.paths|length }})</summary>
+<div class="scroll"><table>
+<thead><tr><th>{{ t("ui.path") }}</th><th>{{ t("ui.result") }}</th><th>{{ t("ui.why.impact") }}</th><th>{{ t("ui.why.confidence") }}</th><th>{{ t("ui.evidence") }}</th></tr></thead>
+<tbody>
+{% for p in f.paths %}
+<tr><td><code>{{ short(p.target_path) }}</code></td><td>{{ m(p.evidence_summary[0]) }}</td><td class="{{ p.impact }}">{{ t("ui.impact." ~ p.impact) }}</td><td>{{ t("ui.confidence." ~ p.observation_confidence) }}</td><td class="mono">{{ ids(p.evidence_id, ", ") }}</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+</details>
+{% endif %}
+{% endmacro %}
+{% macro detailed(f, number) %}
+<article class="finding">
+<div class="core">
+<header><span class="index">{{ number }}</span><h3>{{ m(f.title) }}</h3><span class="rating {{ f.impact }}">{{ t("ui.impact." ~ f.impact) }}</span></header>
+{{ body(f) }}
+<p class="facts">{{ facts(f) }}</p>
+{{ remedy(f) }}
+</div>
+{{ reasons_of(f) }}
+</article>
+{% endmacro %}
+{% macro finding_list(findings) %}
+{% for f in findings if f.impact != "low" %}
+{{ detailed(f, loop.index) }}
+{% endfor %}
+{% set lows = findings|selectattr("impact", "equalto", "low")|list %}
+{% set before = findings|length - lows|length %}
+{% if lows %}
+<h4>{{ t("ui.findings.low_heading") }}</h4>
+<div class="low-list">
+{% for f in lows %}
+<article class="finding"><details>
+<summary class="line"><span class="index">{{ before + loop.index }}</span> {{ m(f.title) }} <span class="facts">{% if f.paths|length > 1 %}{{ t("ui.paths", count=f.paths|length) }}{% else %}{{ short(f.target_path) }}{% endif %}</span></summary>
+{{ body(f) }}
+<p class="facts">{{ facts(f) }}</p>
+{{ remedy(f) }}
+{{ reasons_of(f) }}
+</details></article>
+{% endfor %}
+</div>
+{% endif %}
+{% endmacro %}
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-{{ style_hash }}'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>GhostMap – {{ t("ui.report_name") }} – {{ r.run.name }}</title>
+<style>{{ style }}</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+<span class="brand">{{ ghost_icon("#15171C") }}GhostMap</span>
+<span class="report-name">{{ t("ui.report_name") }} · {{ day(r.run.started) }}</span>
+{% if languages|length > 1 %}
+<nav class="languages" aria-label="{{ t("ui.language_nav") }}">
+{% for code in languages %}<a href="report.{{ code }}.html" lang="{{ code }}" hreflang="{{ code }}"{% if code == lang %} aria-current="page"{% endif %}>{{ {"en": "EN", "tr": "TR"}[code] }}</a>
+{% endfor %}
+</nav>
+{% endif %}
+</header>
+<main>
+<p class="target">{{ t("ui.target") }}: <code>{{ r.run.target }}</code> · {{ t("ui.kind." ~ r.run.kind) }} · <code>{{ r.run.name }}</code></p>
+{% set alarms = r.summary.false_alarms_avoided %}
+<h1>{% if alarms %}{{ t("ui.headline.findings", count=r.summary.findings.total) }} {{ t("ui.headline.alarms", count=alarms) }}{% else %}{{ t("ui.headline.findings_only", count=r.summary.findings.total) }}{% endif %}</h1>
+{% if r.run.status != "completed" %}<p class="warning">{{ t("ui.warning.not_completed", status=r.run.status) }}</p>{% endif %}
+
+{% if not r.run.scripts_match_approval %}<p class="warning">{{ t("ui.warning.scripts_changed") }}</p>{% endif %}
+
+{% if r.run.baseline_check != "stable" %}<p class="warning">{{ t("ui.warning.baseline", result=r.run.baseline_check) }}</p>{% endif %}
+
+{% if r.without_rule %}<p class="warning">{{ t("ui.warning.without_rule") }}</p>{% endif %}
+
+<p class="lead">{{ t("ui.summary.search", scripts=r.summary.scripts_read, count=r.summary.candidates) }} {{ t("ui.summary.probes", probed=r.summary.approved_requests_probed, approved=r.summary.approved_requests) }} {{ t("ui.summary.rules") }}{% if r.potential %} {{ t("ui.summary.potential", count=r.potential|length) }}{% endif %}</p>
+<dl class="numbers">
+{% for level in ("high", "medium", "low") %}
+<div><dt>{{ t("ui.impact." ~ level) }}</dt><dd class="number {{ level }}">{{ r.summary.findings[level] }}</dd></div>
+{% endfor %}
+<div><dt>{{ t("ui.false_alarms_avoided") }}</dt><dd class="number false-alarm">{{ alarms }}</dd></div>
+</dl>
+
+<section id="findings">
+<h2>{{ t("ui.findings.heading") }}</h2>
+{% if r.findings %}{{ finding_list(r.findings) }}{% else %}<p>{{ t("ui.findings.none") }}</p>{% endif %}
+
+<p class="note">{{ t("ui.canary_note", name="ghostmap-canary") }}</p>
+</section>
+
+{% if r.potential %}
+<section id="potential">
+<h2>{{ t("ui.potential.heading") }}</h2>
+<p>{{ t("ui.potential.intro") }}</p>
+{{ finding_list(r.potential) }}
+</section>
+{% endif %}
+
+{% if r.false_alarms %}
+<section class="ghost" id="false-alarms">
+{{ ghost_icon("#0B6B50", true) }}
+<div>
+<h2>{{ t("ui.ghost.heading") }}</h2>
+{% for f in r.false_alarms %}
+<p><s>{{ t("ui.ghost.claim." ~ {"disclosure.source_map": "source_map", "probe.default_response": "default_response"}[f.check_id], path=f.target_path) }}</s></p>
+{% endfor %}
+<p>{{ t("ui.ghost.why") }}</p>
+{% for f in r.false_alarms %}
+<p class="facts">{{ facts(f) }} · {{ ids(f.evidence_id, ", ") }}</p>
+{% endfor %}
+</div>
+</section>
+{% endif %}
+
+<section id="checks">
+<h2>{{ t("ui.checks.heading") }}</h2>
+<p>{{ t("ui.checks.intro") }}</p>
+<h4>{{ t("ui.checks.failed") }}</h4>
+{% if failed %}
+<div class="scroll"><table>
+<thead><tr><th>{{ t("ui.checks.check") }}</th><th>{{ t("ui.result") }}</th><th class="count">{{ t("ui.checks.count") }}</th></tr></thead>
+<tbody>
+{% for key, items in failed.items() %}
+{% set first = items[0] %}
+<tr><td><code class="id">{{ key[0] }}</code></td><td><details><summary>{{ m(first.evidence_summary[0] if first.evidence_summary is defined else first.message) }}</summary>{{ path_list(items|map(attribute="target_path")) }}</details></td><td class="count">{{ items|length }}</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+{% else %}<p>{{ t("ui.checks.none") }}</p>{% endif %}
+
+{% for heading, findings in (("passed", r.passed), ("inconclusive", r.inconclusive)) %}
+<h4>{{ t("ui.checks." ~ heading) }}</h4>
+{% if findings %}
+<div class="scroll"><table>
+<thead><tr><th>{{ t("ui.checks.check") }}</th><th>{{ t("ui.result") }}</th><th>{{ t("ui.why.confidence") }}</th><th class="count">{{ t("ui.checks.count") }}</th></tr></thead>
+<tbody>
+{% for f in findings %}
+{% set paths = f.paths|map(attribute="target_path")|select|list %}
+<tr><td><code class="id">{{ f.check_id }}</code></td><td>{% if paths %}<details><summary>{{ m(f.title) }}</summary>{{ path_list(paths) }}</details>{% else %}{{ m(f.title) }}{% endif %}</td><td>{{ t("ui.confidence." ~ f.observation_confidence) }}</td><td class="count">{% if paths %}{{ paths|length }}{% else %}{{ t("ui.checks.no_path") }}{% endif %}</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+{% else %}<p>{{ t("ui.checks.none") }}</p>{% endif %}
+
+{% endfor %}
+<h4>{{ t("ui.checks.not_applicable") }}</h4>
+{% if r.not_applicable %}
+<div class="scroll"><table>
+<thead><tr><th>{{ t("ui.checks.check") }}</th><th>{{ t("ui.surface.reason") }}</th><th class="count">{{ t("ui.checks.count") }}</th></tr></thead>
+<tbody>
+{% for n in r.not_applicable %}
+<tr><td><code class="id">{{ n.check_id }}</code></td><td><details><summary>{{ m(n.message) }}</summary>{{ path_list(n.paths) }}</details></td><td class="count">{{ n.paths|length }}</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+{% else %}<p>{{ t("ui.checks.none") }}</p>{% endif %}
+
+<h4>{{ t("ui.checks.without_rule") }}</h4>
+{% if r.without_rule %}
+<ul>
+{% for n in r.without_rule %}<li><code>{{ n.check_id }}</code> {{ m(n.message) }} {{ m(n.reason) }} <code>{{ short(n.target_path) }}</code></li>
+{% endfor %}
+</ul>
+{% else %}<p>{{ t("ui.checks.none") }}</p>{% endif %}
+
+</section>
+
+<section id="surface">
+{% set s = r.attack_surface %}
+<h2>{{ t("ui.surface.heading") }}</h2>
+<p>{{ t("ui.surface.intro") }}</p>
+<div class="scroll"><table>
+<thead><tr><th>{{ t("ui.surface.category") }}</th><th class="count">{{ t("ui.surface.found") }}</th><th class="count">{{ t("ui.surface.requested") }}</th></tr></thead>
+<tbody>
+{% for category in listed + counted %}
+<tr><td>{{ t("ui.category." ~ category) }}</td><td class="count">{{ s.by_category.get(category, 0) }}</td><td class="count">{{ s.probed_by_category.get(category, 0) }}</td></tr>
+{% endfor %}
+<tr><td><strong>{{ t("ui.surface.total") }}</strong></td><td class="count"><strong>{{ s["items"]|length }}</strong></td><td class="count"><strong>{{ s["items"]|selectattr("probed")|list|length }}</strong></td></tr>
+</tbody>
+</table></div>
+<p class="note">{{ t("ui.surface.counts_only") }}</p>
+{% if reasons %}
+<h4>{{ t("ui.surface.reasons") }}</h4>
+<div class="scroll"><table>
+<thead><tr><th>{{ t("ui.surface.reason") }}</th><th class="count">{{ t("ui.surface.found") }}</th></tr></thead>
+<tbody>
+{% for reason, count in reasons %}<tr><td>{{ t("ui.reason." ~ reason) }}</td><td class="count">{{ count }}</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+{% endif %}
+{% for category in listed if s.by_category.get(category) %}
+<details>
+<summary>{{ t("ui.category." ~ category) }} ({{ s.by_category[category] }})</summary>
+<div class="scroll"><table>
+<thead><tr><th>{{ t("ui.path") }}</th><th>{{ t("ui.surface.methods") }}</th><th>{{ t("ui.surface.not_requested_because") }}</th></tr></thead>
+<tbody>
+{% for item in s["items"] if item.category == category %}
+<tr><td><code>{{ item.request_target }}</code></td><td class="mono">{{ item.methods|join(", ") }}</td><td>{% if item.probed %}{{ t("ui.surface.yes") }}{% else %}{% for reason in item.not_probed_reasons %}{{ t("ui.reason." ~ reason) }}{% if not loop.last %}; {% endif %}{% endfor %}{% endif %}</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+</details>
+{% endfor %}
+</section>
+
+<section id="limitations">
+<h2>{{ t("ui.limits.heading") }}</h2>
+<ul>
+{% for item in r.limitations %}<li>{{ m(item) }}</li>
+{% endfor %}
+</ul>
+</section>
+
+<section class="bottom">
+<div>
+<h2>{{ t("ui.footer.checks") }}</h2>
+<p>{{ t("ui.footer.check_counts", passed=r.summary.checks_passed, failed=failed.values()|map("length")|sum, inconclusive=r.summary.checks_inconclusive, not_applicable=r.summary.checks_not_applicable) }}</p>
+</div>
+<div>
+<h2>{{ t("ui.footer.scope") }}</h2>
+<p>{{ t("ui.footer.scope_text", target=r.run.target, used=r.run.requests_used, budget=r.run.request_budget, delay=delay) }}</p>
+</div>
+<div>
+<h2>{{ t("ui.footer.verify") }}</h2>
+<p>{{ t("ui.footer.verify_text") }}</p>
+<p><code>ghostmap verify {{ r.evidence.folder }} --expected-head {{ r.evidence.head_hash }}</code></p>
+</div>
+</section>
+</main>
+<footer>
+<p class="versions">{{ t("ui.footer.versions", version=r.run.tool_version, started=minute(r.run.started), commit=(r.run.scan_commit or "–")[:12]) }}</p>
+{% if notice %}<p class="versions"><strong>{{ notice }}</strong></p>{% endif %}
+
+</footer>
+</div>
+</body>
+</html>

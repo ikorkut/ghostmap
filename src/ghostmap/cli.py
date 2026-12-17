@@ -1,9 +1,10 @@
-"""Command line: ``ghostmap scan`` and ``ghostmap verify`` (D19).
+"""Command line: ``ghostmap scan``, ``ghostmap verify`` and ``ghostmap report`` (D19, D26).
 
 There is deliberately no option that changes the target, the request budget or the approval.
 
 Exit codes of ``scan``: 0 completed, 1 error, 2 incomplete or aborted, 3 re-approval required.
 Exit codes of ``verify``: 0 valid, 1 invalid, 2 incomplete.
+Exit codes of ``report``: 0 written, 1 error. A report that fails after a scan does not change the exit code of ``scan``.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import typer
 
@@ -28,9 +29,11 @@ from ghostmap.evidence import EvidenceWriter, canonical_json, late_redaction_war
 from ghostmap.evidence import verify as verify_folder
 from ghostmap.extractor import extract
 from ghostmap.http import GhostMapClient
+from ghostmap.i18n import LANGUAGES, Language
 from ghostmap.models import ProbeAttempt, ProbeRun, RunMetadata
 from ghostmap.probe_policy import ApprovedProbes, load_approved_probes
 from ghostmap.prober import probe
+from ghostmap.report import write_report
 from ghostmap.scope import ScopeGuard
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -247,7 +250,38 @@ def scan(
     if result.head_file is not None:
         typer.echo(f"Commit this file: {result.head_file}")
     typer.echo("Keep the head hash outside the evidence folder; 'ghostmap verify' needs it.")
+    try:
+        for path in make_report(result.folder, LANGUAGES):
+            typer.echo(f"Report:    {path}")
+    except Exception as error:  # the evidence is complete; the report can be made again later
+        typer.echo(f"WARNING: no report was written ({type(error).__name__}). Try: ghostmap report {result.folder}")
     raise typer.Exit(SCAN_EXIT_CODES[result.status])
+
+
+def make_report(
+    folder: Path, languages: tuple[Language, ...], expected_head: str | None = None, root: Path = PROJECT_ROOT
+) -> list[Path]:
+    """Write the report below ``reports/``. For an official run, the head hash stored in the repository is used."""
+    head_file = root / "evidence" / "heads" / f"{folder.resolve().name}.json"
+    if expected_head is None and head_file.exists():
+        expected_head = json.loads(head_file.read_bytes())["head"]
+    return write_report(folder, root / "reports", languages, expected_head, git_state(root)[0])
+
+
+@app.command()
+def report(
+    folder: Annotated[Path, typer.Argument(help="Run folder, for example evidence/raw/2026-01-01-trial")],
+    expected_head: Annotated[str | None, typer.Option(help="Head hash that was kept outside the folder.")] = None,
+    lang: Annotated[Literal["en", "tr", "both"], typer.Option(help="Language of the HTML report.")] = "both",
+) -> None:
+    """Write report.json and the HTML report of a finished run. Sends nothing and does not change the evidence."""
+    try:
+        written = make_report(folder, LANGUAGES if lang == "both" else (lang,), expected_head)
+    except (OSError, ValueError, KeyError) as error:
+        typer.echo(f"No report: {error}", err=True)
+        raise typer.Exit(1) from error
+    for path in written:
+        typer.echo(f"Written: {path}")
 
 
 @app.command()

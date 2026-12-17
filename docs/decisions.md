@@ -676,3 +676,18 @@ The cache rule is limited to sensitive responses so that it does not warn about 
 - **Older evidence** is never changed. `checks/legacy.py` maps exactly the sentences of `trial-2` to keys; an unknown sentence
   is an error.
 - **Check:** a frozen copy of the judgements of all 317 cases of `trial-2` (made before the change) is a test.
+
+## D26. The report is one offline file, made from sealed evidence
+
+- **Decision:** `ghostmap report` reads a finished run, checks its hash chain and writes `report.json` and one HTML file per
+  language to `reports/<run>/`. Broken evidence, and runs without check results, are refused. The evidence folder is not changed.
+- **A report can fail, a scan cannot fail because of it:** `scan` writes the report after the evidence is sealed. An error there
+  is only a warning.
+- **Privacy, two layers:** the report model is an allow-list (no bodies, header values, titles or code snippets). Before writing,
+  everything is checked again for secrets and personal data. If something is found, no file is written: masking it silently would
+  hide a mistake in an earlier layer.
+- **The HTML loads nothing:** no JavaScript, no fonts or images from elsewhere, found addresses are not links, and a CSP allows
+  only its own style. Text from the server is always escaped.
+- **Order:** findings first, in plain language; confidence, impact and status with their rules under "Why this rating"; then the
+  false alarms; then passed, failed and inconclusive checks. External addresses and noise are only counted; the JSON lists them.
+- **New dependency:** Jinja2 3.1.6 (with MarkupSafe 3.0.4), approved by İdil. Contrast (WCAG AA) is checked by a test.

@@ -43,3 +43,7 @@ Material for the narrative README that will be written before the submission. Ev
 - **A hidden weakness found by translating:** preparing a Turkish report showed that the trust engine chose its rules by looking
   for words in English sentences. A corrected typo could have changed a rating without any error. Now every check result has
   a code. Proof that nothing else changed: all 317 cases of `trial-2` get the same confidence, impact, status and rule IDs.
+- Privacy gate stopped the first report: a URL ending in access_token= looked like a secret. It turned out to be a
+  placeholder, not a real token, and was explicitly allow-listed after review.
+- **Tests that tested nothing:** 19 protections were broken on purpose in a copy of the code. Six changes were not noticed at
+  first: five missing tests (now written) and one change without effect, because the check refuses that case anyway.
