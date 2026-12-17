@@ -706,4 +706,7 @@ The cache rule is limited to sensitive responses so that it does not warn about 
   source file. The reference list is used only by the measure command. A test enforces this (no import of `ghostmap.accuracy`
   outside the measure command, and no reference to these files in the other modules). Reason: the planned deobfuscation module
   must find the token sale path from the code, not from the answer key. Decided by İdil.
+- **What "answered" means for a `request`:** a status from 200 to 399 that is not the default answer. Reason: a 404 on
+  `/metrics` must not count as found; a redirect is an answer. The AI made the definition stricter than the approved wording
+  ("answered") before asking; İdil approved it afterwards on 2026-12-17.
 - Method: [accuracy.md](accuracy.md).
