@@ -10,6 +10,7 @@ from typing import Any, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, computed_field
 
+from ghostmap.shapes import ShapeLabel
 from ghostmap.probe_policy import is_denylisted, needs_review
 
 Category = Literal["server_api", "server_page", "client_route", "external_url", "unclassified", "noise"]
@@ -185,13 +186,18 @@ JsonType = Literal["null", "boolean", "number", "string", "array", "object"]
 
 class JsonField(BaseModel):
     """Name, types and "is it empty" of a JSON field. Neither the value nor its length is stored:
-    the length alone can give something away, for example the algorithm of a password hash."""
+    the length alone can give something away, for example the algorithm of a password hash.
+
+    ``shapes`` (D32): only for a filled field whose name looks sensitive, the set of labels from a fixed list
+    (for example ``hex_hash_md5_like``), sorted, without counts. None: not recorded.
+    """
 
     model_config = ConfigDict(frozen=True)
 
     name: str  # path, for example data[].id
     types: list[JsonType]  # every type that occurs, sorted
     empty: bool  # every occurrence is null, "", [] or {}
+    shapes: list[ShapeLabel] | None = Field(default=None, exclude_if=lambda value: value is None)  # left out when None
 
 
 class JsonShape(BaseModel):

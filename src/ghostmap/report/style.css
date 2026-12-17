@@ -125,3 +125,6 @@ td details > :not(summary) { margin-left: 0; }
   .finding details::details-content { content-visibility: visible; block-size: auto; }
   .finding details.long::details-content { content-visibility: hidden; block-size: 0; }
 }
+table.fields td { vertical-align: top; }
+td.blackout { color: var(--ink); letter-spacing: -.05em; white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

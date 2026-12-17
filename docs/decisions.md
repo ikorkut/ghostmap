@@ -738,6 +738,12 @@ The cache rule is limited to sensitive responses so that it does not warn about 
 - **Cost, accepted:** Confidential Document can at best be `found_first_step`. This is a deliberate limit, and the report
   says so in its limitations.
 - Decided by İdil, 2026-12-17.
+- **Addition (İdil, 2026-12-17): names are shown, not masked.** How serious a listing is depends on its names (a backup, a
+  key, a password database); names are not content, anyone who opens the listing sees them, and the content is never
+  requested. Names matching the extensions `.bak .key .pem .kdbx .env .sql .db .log` or the words
+  `backup password secret private credential` are marked `sensitive_looking` and counted separately; the list marks, it
+  does not hide. Only exception: a part of a name that `redaction.py` recognises as a secret (JWT, long key, email) is
+  masked.
 
 ## D30. Relative links in compiled templates (`H_href_relative`)
 
@@ -766,3 +772,31 @@ The cache rule is limited to sensitive responses so that it does not warn about 
   probe list. Reason: `blankBoxes.png` and `hackingInstructor.png` were deliberately not approved; deriving a new path from
   them would go around that decision. On trial-2's files only `/ftp/` is derived. A derived folder is probed only after its
   own approval.
+
+## D31. Principle: blacked out, but visibly there
+
+- **Decision:** sensitive values are blacked out, but the report shows clearly that a value is there. A finding says what
+  was found and what it means, not only how many paths or files.
+- In the report a sensitive field is a row: the name, a fixed bar (`████████`, the same for every value, so it gives away
+  no length), filled or empty, and its shape label. Listed file names use the same layout, with the `sensitive_looking`
+  mark.
+- Decided by İdil, 2026-12-17.
+
+## D32. Shape labels: a limited exception to "values and lengths are not stored"
+
+- **Decision:** for a filled JSON field whose name looks sensitive (the D22 list, now in `fieldnames.py`), each value is
+  looked at once in memory and only a label from a fixed list is stored: `email`, `hex_hash_md5_like`,
+  `hex_hash_sha1_like`, `hex_hash_sha256_like`, `bcrypt_like`, `jwt`, `uuid`, `url`, `number`, `other`. For fields with
+  many values the set of labels is stored, without counts. No length and no part of a value is ever stored.
+- **Reason:** to understand the impact, a rough form is needed: a password field with MD5-like values is worse than one
+  with bcrypt.
+- **Limits:** only sensitive-named, filled fields; other values are not looked at (a test checks this). Evidence from
+  before D32 has no labels; its check results are sealed, so its report keeps the earlier sentence.
+- **Password field:** `password`, `passwd` or `pwd` as a word of the last part of the name, in any case (İdil). Labels
+  exist only for names on the D22 list, which has `password` but not `passwd` or `pwd`.
+- **Trust:** `hex_hash_md5_like` or `hex_hash_sha1_like` in a password field is the observation "weak password hashing"
+  (`trust.weak_password_hashing`). That it raises the impact is İdil's rule: `TODO(idil): rule`; until then the decision
+  does not change (a test checks this).
+- **Tests:** every label and near misses; a full synthetic scan with known values: no value and no part of one in any
+  evidence file, JSON or HTML; the stored field has only name, types, empty and shapes.
+- Decided by İdil, 2026-12-17.

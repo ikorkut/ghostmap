@@ -11,6 +11,7 @@ from ghostmap.checks.legacy import with_message
 from ghostmap.accuracy.reference import ReasonCode
 from ghostmap.i18n.review import review_list
 from ghostmap.report.accuracy_section import RESULTS
+from ghostmap.shapes import SHAPE_LABELS
 from ghostmap.i18n import LANGUAGES, Catalogue, TranslationError, load, placeholders
 from ghostmap.models import Category, CheckResult, Message
 from ghostmap.trust import _COOKIE_PROBLEMS, _PROBLEMS, _SENSITIVE_BY_PATH, _EMPTY_SENSITIVE
@@ -96,6 +97,8 @@ def report_keys() -> set[str]:
         "ui.accuracy.result.": RESULTS,
         "ui.accuracy.first_step.": ("shown", "not_shown"),
         "ui.accuracy.naive.": ("naive_judging", "naive_context"),
+        "ui.field.": ("empty", "unknown"),
+        "ui.shape.": tuple(f"{label}.text" for label in (*SHAPE_LABELS, "not_recorded", "no_text_value")),
         "ui.accuracy.reason.": get_args(ReasonCode),
         "ui.accuracy.verdict.": ("real", "false_alarm", "pending"),
     }

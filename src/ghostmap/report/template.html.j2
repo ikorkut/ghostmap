@@ -30,8 +30,23 @@
 </details>
 </div>
 {%- endmacro %}
+{% macro field_rows(f) %}
+{% set rows = [] %}{% for item in f.evidence_summary if item.key.startswith("note.field_row.") %}{% set _ = rows.append(item) %}{% endfor %}
+{% if rows %}
+<h5>{{ t("ui.field.heading") }}</h5>
+<table class="fields">
+{% for row in rows %}{% set state = row.key.rsplit(".", 1)[1] %}
+<tr><td><code>{{ row.params.field }}</code></td>
+{% if state == "filled" %}<td class="blackout" title="{{ t("ui.field.blacked_out") }}"><span aria-hidden="true">████████</span><span class="sr">{{ t("ui.field.blacked_out") }}</span></td>
+<td>{{ t("ui.field.filled") }} · {% for label in row.params.shapes %}{{ t("ui.shape." ~ label ~ ".text") }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+{% else %}<td>—</td><td>{{ t("ui.field." ~ state) }}</td>{% endif %}</tr>
+{% endfor %}
+</table>
+{% endif %}
+{% endmacro %}
 {% macro body(f) %}
 <p>{{ m(f.description) }}</p>
+{{ field_rows(f) }}
 {% if f.contributing %}
 <p>{{ t("ui.also") }}:</p>
 <ul>
@@ -49,7 +64,7 @@
 <dd>{% for item in f.rationale[step] %}{{ m(item) }} {% endfor %}</dd>
 {% endfor %}
 <dt>{{ t("ui.observed") }}</dt>
-<dd>{% for item in f.evidence_summary %}{{ m(item) }} {% endfor %}</dd>
+<dd>{% for item in f.evidence_summary if not item.key.startswith("note.field_row.") %}{{ m(item) }} {% endfor %}</dd>
 <dt>{{ t("ui.evidence") }}</dt>
 <dd class="mono">{{ ids((f.paths|selectattr("target_path", "equalto", f.target_path)|map(attribute="evidence_id")|sum(start=[]))|unique|list, ", ") }}</dd>
 {% if f.source %}

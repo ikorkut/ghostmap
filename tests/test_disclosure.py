@@ -87,7 +87,23 @@ def test_other_names_are_a_pass(name: str) -> None:
 
 def test_filled_empty_and_unknown_are_named_separately() -> None:
     result = only("sensitive_fields", answer(json_fields={"email": False, "token": True, "hash": None}))
-    assert result.context[1:] == ["filled: email", "empty in every record: token", "filled or empty is not known: hash"]
+    assert result.context[1:4] == ["filled: email", "empty in every record: token", "filled or empty is not known: hash"]
+    assert result.context[4:] == [
+        "email: filled (not_recorded)", "token: empty", "hash: filled or empty is not known"
+    ]  # fmt: skip
+
+
+def test_a_row_for_every_sensitive_field_with_its_shapes() -> None:
+    response = answer(
+        json_fields={"data[].password": False, "data[].email": False, "data[].totpSecret": True, "data[].role": False},
+        json_shapes={"data[].password": ("hex_hash_md5_like",), "data[].email": ()},
+    )
+    rows = [m for m in only("sensitive_fields", response).notes if m.key.startswith("note.field_row")]
+    assert [(m.key.rsplit(".", 1)[1], m.params) for m in rows] == [
+        ("filled", {"field": "data[].password", "shapes": ["hex_hash_md5_like"]}),
+        ("filled", {"field": "data[].email", "shapes": ["no_text_value"]}),
+        ("empty", {"field": "data[].totpSecret"}),
+    ]
 
 
 def test_missing_fields_are_inconclusive_and_not_a_pass() -> None:

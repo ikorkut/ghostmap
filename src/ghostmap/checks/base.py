@@ -25,6 +25,7 @@ class Response:
     body: bytes | None = field(default=None, repr=False)
     role: Role = "page"
     json_fields: dict[str, bool | None] | None = None  # field name -> empty; None if it was not recorded
+    json_shapes: dict[str, tuple[str, ...]] = field(default_factory=dict)  # D32: labels of sensitive filled fields
     fields_complete: bool = True
     note: Note | None = None  # a limitation of this response, shown in every result that uses it
 
@@ -56,6 +57,7 @@ def attempt_response(evidence_id: str, payload: dict[str, Any], body: bytes | No
         role = "canary"
     shape = (payload["fingerprint"] or {}).get("json_shape")
     fields: dict[str, bool | None] | None = None
+    shapes: dict[str, tuple[str, ...]] = {}
     if shape is not None:
         fields = {}
         for item in shape["fields"]:
@@ -63,6 +65,8 @@ def attempt_response(evidence_id: str, payload: dict[str, Any], body: bytes | No
                 fields[item] = None
             else:
                 fields[item["name"]] = item["empty"]
+                if item.get("shapes") is not None:  # D32; older evidence has none
+                    shapes[item["name"]] = tuple(item["shapes"])
     return Response(
         request_target=payload["request_target"],
         evidence_id=evidence_id,
@@ -72,6 +76,7 @@ def attempt_response(evidence_id: str, payload: dict[str, Any], body: bytes | No
         body=body,
         role=role,
         json_fields=fields,
+        json_shapes=shapes,
         fields_complete=shape is None or not shape["fields_truncated"],
     )
 

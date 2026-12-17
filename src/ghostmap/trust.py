@@ -328,8 +328,31 @@ def _filled_fields(case: Case) -> list[str] | None:
     return next((list(note.params["fields"]) for note in case.notes if note.key == _FILLED), None)  # type: ignore[arg-type]
 
 
+# Shape labels that point to a fast, unsalted hash when they appear in a password field (D32).
+WEAK_HASH_SHAPES = frozenset({"hex_hash_md5_like", "hex_hash_sha1_like"})
+# A password field: one of these words in the last part of its name, in any case (İdil, 2026-12-17).
+PASSWORD_WORDS = frozenset({"password", "passwd", "pwd"})
+
+
+def weak_password_hashing(case: Case) -> list[str]:
+    """Password fields whose values look like an MD5 or SHA-1 hash: the observation "weak password hashing" (D32).
+
+    Only the observation. How it changes the impact is İdil's rule and is not written yet.
+    """
+    found = []
+    for note in case.notes:
+        if note.key != "note.field_row.filled":
+            continue
+        if PASSWORD_WORDS.intersection(words_of(last_part(str(note.params["field"])))):
+            if WEAK_HASH_SHAPES.intersection(note.params["shapes"]):  # type: ignore[arg-type]
+                found.append(str(note.params["field"]))
+    return found
+
+
 def _sensitive_fields(case: Case) -> Decision[Impact]:
     filled = _filled_fields(case)
+    if weak_password_hashing(case):
+        pass  # TODO(idil): rule - "weak password hashing" raises the impact; rule ID and effect to be written by İdil.
     if filled is None:
         if any(note.key == "note.fields_unknown" for note in case.notes):
             raise RuleMissingError  # only in evidence that did not record emptiness

@@ -753,3 +753,18 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 - **Türetmek istemek demek değil:** türetilen klasör de ancak kendi RoE onayından sonra istenir. Bir tarama testi bunu doğruluyor.
 
 **Kontroller:** 1184 test geçti; 11 bozmanın 11'i yakalanıyor.
+
+---
+
+## Biçim etiketleri ve karartılmış satırlar (2026-12-17, D31, D32)
+
+**Ne yapıldı?** Adı hassas görünen dolu bir JSON alanının değerine bellekte bir kez bakılıyor ve yalnızca sabit bir listeden bir etiket kaydediliyor (ör. `hex_hash_md5_like`, `jwt`, `email`). Değer, uzunluğu ya da herhangi bir parçası hiç kaydedilmiyor. Raporda her hassas alan bir satır: ad, her zaman aynı uzunlukta bir karartma çubuğu, dolu/boş ve etiket.
+
+**Anlatırken işe yarayacak noktalar**
+- **Neden istisna?** Etkiyi anlamak için kaba bir biçim gerekiyor: MD5'e benzeyen parolalar bcrypt'ten çok daha kötü. İstisna dar: yalnızca hassas adlı, dolu alanlar.
+- **Karartma çubuğu uzunluk vermez:** her değer için aynı `████████`.
+- **Kanıt testi:** bilinen değerlerle sentetik bir tarama yapılıyor; değerlerin hiçbiri ve parçaları kanıtta, JSON'da ya da HTML'de yok.
+- **Trust kuralı İdil'in:** parola alanında MD5/SHA-1 benzeri değer "zayıf parola özeti" gözlemi olarak bulunuyor, ama etkiyi değiştirmiyor; kural `TODO(idil): rule`.
+- **Eski kanıt:** trial-2'nin kontrol sonuçları mühürlü; satırlar yalnızca yeni taramalarda görünür.
+
+**Kontroller:** 1231 test geçti; 22 bozmanın 22'si yakalanıyor.

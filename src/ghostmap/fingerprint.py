@@ -16,9 +16,11 @@ import json
 import re
 from typing import Any
 
+from ghostmap.fieldnames import is_sensitive
 from ghostmap.http import HttpResult
 from ghostmap.models import BaselineMatch, Fingerprint, JsonField, JsonShape, JsonType, MatchLevel
 from ghostmap.redaction import mask_text
+from ghostmap.shapes import ShapeLabel, shape_label
 
 SIMILAR_SIZE_TOLERANCE = 0.05  # D7: not validated, no similar response occurred in the first live run
 MAX_JSON_FIELDS = 200
@@ -111,14 +113,15 @@ def _title(body: bytes) -> str | None:
 def _json_shape(body: bytes) -> JsonShape | None:
     try:
         data = json.loads(body)
-        fields: dict[str, tuple[set[JsonType], bool]] = {}
+        fields: dict[str, tuple[set[JsonType], bool, set[ShapeLabel]]] = {}
         too_deep = _collect_fields(data, "", 1, fields)
     except (ValueError, RecursionError):
         return None
     names = sorted(fields)
     return JsonShape(
         fields=[
-            JsonField(name=name, types=sorted(fields[name][0]), empty=fields[name][1]) for name in names[:MAX_JSON_FIELDS]
+            JsonField(name=name, types=sorted(fields[name][0]), empty=fields[name][1], shapes=_shapes(name, fields[name]))
+            for name in names[:MAX_JSON_FIELDS]
         ],
         fields_truncated=too_deep or len(names) > MAX_JSON_FIELDS,
         record_count=_record_count(data),
@@ -141,8 +144,18 @@ def _is_empty(value: Any) -> bool:
     return value is None or value in ("", [], {})
 
 
-def _collect_fields(value: Any, prefix: str, depth: int, fields: dict[str, tuple[set[JsonType], bool]]) -> bool:
-    """Fields as paths, for example ``data[].id``. Names are masked; of a value only type and emptiness are kept.
+def _shapes(name: str, field: tuple[set[JsonType], bool, set[ShapeLabel]]) -> list[ShapeLabel] | None:
+    """Labels only for a filled field with a sensitive name (D32); otherwise not recorded."""
+    if field[1] or not is_sensitive(name):
+        return None
+    return sorted(field[2])
+
+
+def _collect_fields(
+    value: Any, prefix: str, depth: int, fields: dict[str, tuple[set[JsonType], bool, set[ShapeLabel]]]
+) -> bool:
+    """Fields as paths, for example ``data[].id``. Names are masked; of a value only type and emptiness are kept,
+    and for a sensitive name a shape label from a fixed list (D32). The value itself is never kept.
 
     Returns True if fields were left out because they are too deep.
     """
@@ -155,8 +168,9 @@ def _collect_fields(value: Any, prefix: str, depth: int, fields: dict[str, tuple
     elif isinstance(value, dict):
         for key, item in value.items():
             name = f"{prefix}.{mask_text(key)}" if prefix else mask_text(key)
-            types, empty = fields.get(name, (set(), True))
-            fields[name] = (types | {_json_type(item)}, empty and _is_empty(item))
+            types, empty, labels = fields.get(name, (set(), True, set()))
+            label = shape_label(item) if not _is_empty(item) and is_sensitive(name) else None
+            fields[name] = (types | {_json_type(item)}, empty and _is_empty(item), labels | ({label} if label else set()))
             too_deep |= _collect_fields(item, name, depth + 1, fields)
     return too_deep
 

@@ -1,7 +1,7 @@
 # Türkçe metinler: inceleme listesi
 
 Durum: drafted by AI, reviewed by İdil.
-İncelenmesi bekleyen yeni metinler: 72 (⏳ ile işaretli).
+İncelenmesi bekleyen yeni metinler: 92 (⏳ ile işaretli).
 
 Bu dosya `tr.json` ve `en.json` dosyalarından üretilir; elle değiştirilmez. Düzeltmeler
 `src/ghostmap/i18n/tr.json` dosyasına yazılır. `{fields}` gibi parçaların yerine raporda değer gelir;
@@ -393,6 +393,23 @@ bunlara ek eklenmez.
 | `ui.limit.not_tested.needs_human_analysis` ⏳ | Nothing that needs human analysis was done: decoding, looking at images, reading texts for hidden hints. | İnsan yorumu gerektiren hiçbir şey yapılmadı: şifre çözme, görselleri inceleme, metinlerde gizli ipucu arama. |
 | `ui.limit.not_tested.needs_outside_source` ⏳ | No information from outside the application was used (OSINT). GhostMap does not connect to the internet. | Uygulama dışından hiçbir bilgi kullanılmadı (OSINT). GhostMap internete bağlanmaz. |
 | `ui.limit.listed_files_not_requested` ⏳ | Files named in a directory listing are never requested, because downloading an exposed file would be data extraction. Their names are kept only as evidence (D29). | Dizin listesinde adı geçen dosyalar hiçbir zaman istenmez; açıkta duran bir dosyayı indirmek veri çıkarmak olurdu. Adları yalnızca kanıt olarak kaydedilir (D29). |
+| `ui.field.filled` ⏳ | filled | dolu |
+| `ui.field.empty` ⏳ | empty | boş |
+| `ui.field.unknown` ⏳ | not known | bilinmiyor |
+| `ui.field.blacked_out` ⏳ | value blacked out, never stored | değer karartıldı, hiç saklanmadı |
+| `ui.field.heading` ⏳ | Sensitive fields | Hassas alanlar |
+| `ui.shape.email.text` ⏳ | looks like an email address | e-posta adresine benziyor |
+| `ui.shape.hex_hash_md5_like.text` ⏳ | looks like a hex hash (MD5-like) | hex özete benziyor (MD5 benzeri) |
+| `ui.shape.hex_hash_sha1_like.text` ⏳ | looks like a hex hash (SHA-1-like) | hex özete benziyor (SHA-1 benzeri) |
+| `ui.shape.hex_hash_sha256_like.text` ⏳ | looks like a hex hash (SHA-256-like) | hex özete benziyor (SHA-256 benzeri) |
+| `ui.shape.bcrypt_like.text` ⏳ | looks like a bcrypt hash | bcrypt özetine benziyor |
+| `ui.shape.jwt.text` ⏳ | looks like a JWT | JWT'ye benziyor |
+| `ui.shape.uuid.text` ⏳ | looks like a UUID | UUID'ye benziyor |
+| `ui.shape.url.text` ⏳ | looks like a URL | URL'ye benziyor |
+| `ui.shape.number.text` ⏳ | a number | bir sayı |
+| `ui.shape.other.text` ⏳ | other text | başka bir metin |
+| `ui.shape.not_recorded.text` ⏳ | shape not recorded | biçim kaydedilmedi |
+| `ui.shape.no_text_value.text` ⏳ | no text or number value | metin ya da sayı değeri yok |
 
 ## Kontrol sonuçları
 
@@ -488,3 +505,6 @@ bunlara ek eklenmez.
 | `note.fields_filled` | Filled: {fields}. | Dolu: {fields}. |
 | `note.fields_empty` | Empty in every record: {fields}. | Her kayıtta boş: {fields}. |
 | `note.fields_unknown` | Filled or empty is not known: {fields}. | Dolu mu boş mu bilinmiyor: {fields}. |
+| `note.field_row.filled` ⏳ | {field}: filled; shape: {shapes}. | {field}: dolu; biçim: {shapes}. |
+| `note.field_row.empty` ⏳ | {field}: empty. | {field}: boş. |
+| `note.field_row.unknown` ⏳ | {field}: filled or empty is not known. | {field}: dolu mu boş mu bilinmiyor. |

@@ -26,6 +26,7 @@ from ghostmap.trust import (
     final_status,
     is_session_cookie,
     observation_confidence,
+    weak_password_hashing,
 )
 from ghostmap.trust_texts import CODE_EXAMPLES, IMPACT_LEVELS, REMEDIATION_PARTS, SAME_REASON
 
@@ -686,3 +687,39 @@ def test_trial_2_is_judged_as_before_the_message_keys() -> None:
         ]
         for f in found.findings
     ] == stored["expected_findings"]  # fmt: skip
+
+
+# --- weak password hashing (D32): the observation only; the rule is İdil's
+
+
+def _row(field: str, *shapes: str) -> Message:
+    return Message(key="note.field_row.filled", params={"field": field, "shapes": list(shapes)})
+
+
+@pytest.mark.parametrize(
+    ("row", "weak"),
+    [
+        (_row("data[].password", "hex_hash_md5_like"), True),
+        (_row("data[].User.password", "hex_hash_sha1_like", "other"), True),
+        (_row("data[].password", "bcrypt_like"), False),
+        (_row("data[].password", "hex_hash_sha256_like"), False),
+        (_row("data[].password", "not_recorded"), False),
+        (_row("data[].token", "hex_hash_md5_like"), False),  # not a password field
+        (_row("data[].passwd", "hex_hash_md5_like"), True),
+        (_row("data[].PASSWD", "hex_hash_sha1_like"), True),
+        (_row("data[].userPwd", "hex_hash_md5_like"), True),
+        (_row("data[].PWD", "hex_hash_md5_like"), True),
+        (_row("data[].pwdHint", "hex_hash_md5_like"), True),  # pwd is a word of the last part
+        (_row("data[].password.history", "hex_hash_md5_like"), False),  # only the last part counts
+        (_row("data[].pwdx", "hex_hash_md5_like"), False),  # a different word
+    ],
+)
+def test_weak_password_hashing_is_observed(row: Message, weak: bool) -> None:
+    assert bool(weak_password_hashing(case(SENSITIVE, FIELDS, notes=(filled("password"), row)))) is weak
+
+
+def test_weak_password_hashing_does_not_change_the_impact_yet() -> None:
+    """Until İdil writes the rule, the decision is the same as without the observation."""
+    plain = contextual_impact(case(SENSITIVE, FIELDS, notes=(filled("password"),)))
+    weak = contextual_impact(case(SENSITIVE, FIELDS, notes=(filled("password"), _row("password", "hex_hash_md5_like"))))
+    assert (weak.answer, weak.rules) == (plain.answer, plain.rules)

@@ -74,8 +74,21 @@ def _sensitive_fields(response: Response, sensitive: list[str]) -> Fact:
         names = [name for name in sensitive if fields[name] is state]
         if names:
             context.append(Note(key, f"{label}: {', '.join(names)}", (("fields", tuple(names)),)))
+    context.extend(_field_row(name, fields[name], response.json_shapes.get(name)) for name in sensitive)
     summary = "the response has fields with sensitive names"
     return Fact(check_id, "issue", "check.disclosure.sensitive_fields", summary, tuple(context))
+
+
+def _field_row(name: str, empty: bool | None, shapes: tuple[str, ...] | None) -> Note:
+    """One row of the report: the name, filled or empty, and the shape labels (D32). Never a value."""
+    if empty is None:
+        return Note("note.field_row.unknown", f"{name}: filled or empty is not known", (("field", name),))
+    if empty:
+        return Note("note.field_row.empty", f"{name}: empty", (("field", name),))
+    # "not_recorded": evidence from before D32; "no_text_value": only true/false, objects or lists
+    labels = shapes if shapes is None or shapes else ("no_text_value",)
+    labels = labels if labels is not None else ("not_recorded",)
+    return Note("note.field_row.filled", f"{name}: filled ({', '.join(labels)})", (("field", name), ("shapes", labels)))
 
 
 def _cache_control(response: Response, sensitive: list[str]) -> Fact:
