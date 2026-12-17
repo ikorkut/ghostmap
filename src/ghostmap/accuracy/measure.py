@@ -7,6 +7,7 @@ missed is read from the evidence, never typed by hand.
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -54,6 +55,22 @@ class Verdicts(BaseModel):
     verdicts: list[Verdict]
 
 
+_FILE_NAME = re.compile(r"[^/.][^/]*\.[A-Za-z0-9]+")
+
+
+def folder_key(path: str | None) -> str | None:
+    """``/ftp/`` and ``/ftp`` are the same folder entry (İdil, 2026-12-17). Only for folders: a path whose last segment
+    is a file name, or that has a query, is compared exactly. Used only here; detection never changes (D27)."""
+    if path is None or "?" in path or path == "/":
+        return path
+    trimmed = path.rstrip("/") or "/"
+    return path if _FILE_NAME.fullmatch(trimmed.rsplit("/", 1)[-1]) else trimmed
+
+
+def _same_place(path: str | None, paths: list[str]) -> bool:
+    return folder_key(path) in {folder_key(p) for p in paths}
+
+
 @dataclass(frozen=True)
 class _Facts:
     """What the run shows, taken from the report and from the observation and attempt records.
@@ -70,17 +87,22 @@ class _Facts:
         return [(f, p.check_id, p.target_path) for f in [*self.report.findings, *self.report.potential] for p in f.paths]
 
     def item(self, path: str) -> Any:
-        return next((i for i in self.report.attack_surface.items if i.request_target == path), None)
+        return next((i for i in self.report.attack_surface.items if folder_key(i.request_target) == folder_key(path)), None)
+
+    def codes(self, path: str) -> list[int | None]:
+        same = [found for target, found in self.status_codes.items() if folder_key(target) == folder_key(path)]
+        return [code for found in same for code in found]
 
     def answered(self, path: str) -> bool:
-        return any(code in SUCCESS for code in self.status_codes.get(path, []))
+        return any(code in SUCCESS for code in self.codes(path))
 
     def default_answer(self, path: str) -> bool:
-        alarms = {p.target_path for f in self.report.false_alarms for p in f.paths}
-        return path in alarms or self.observations.get(path, {}).get("matches_default_response") is True
+        alarms = [p.target_path for f in self.report.false_alarms for p in f.paths if p.target_path]
+        seen = [o for target, o in self.observations.items() if folder_key(target) == folder_key(path)]
+        return _same_place(path, alarms) or any(o.get("matches_default_response") is True for o in seen)
 
     def inconclusive(self, path: str) -> bool:
-        return path in {p.target_path for f in self.report.inconclusive for p in f.paths}
+        return _same_place(path, [p.target_path for f in self.report.inconclusive for p in f.paths if p.target_path])
 
 
 def measure(
@@ -163,7 +185,7 @@ def _unique(messages: Iterable[Message]) -> list[Message]:
 
 def _seen(expect: Expectation, facts: _Facts) -> bool:
     if expect.kind == "finding":
-        return any(c == expect.check_id and (not expect.paths or p in expect.paths) for _, c, p in facts.shown)
+        return any(c == expect.check_id and (not expect.paths or _same_place(p, expect.paths)) for _, c, p in facts.shown)
     if expect.kind == "inventory":
         return any(getattr(facts.item(p), "category", None) == "client_route" for p in expect.paths)
     if expect.kind == "request":
@@ -190,7 +212,7 @@ def _why_not(expect: Expectation, facts: _Facts) -> list[Message]:
 
 def _path_reasons(path: str, expect: Expectation, facts: _Facts) -> list[Message]:
     item = facts.item(path)
-    if expect.kind != "inventory" and path in facts.status_codes:
+    if expect.kind != "inventory" and facts.codes(path):
         return _after_request(path, expect, facts)
     if item is None:
         if path.startswith(STANDARD_PATHS):
@@ -229,7 +251,9 @@ def _not_on_list(facts: _Facts, reference: Reference, verdicts: Verdicts | None)
 
     def answers(finding: Finding) -> bool:
         return any(
-            p.check_id == e.check_id and (not e.paths or p.target_path in e.paths) for p in finding.paths for e in expected
+            p.check_id == e.check_id and (not e.paths or _same_place(p.target_path, e.paths))
+            for p in finding.paths
+            for e in expected
         )
 
     decided = {(v.title, v.target_path): v for v in (verdicts.verdicts if verdicts else [])}

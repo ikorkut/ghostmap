@@ -240,3 +240,21 @@ def test_every_reason_of_out_of_scope_is_a_limitation_of_every_report(run) -> No
     assert set(NOT_TESTED) <= {item.key for item in report.limitations}
     assert set(NOT_TESTED) <= load("tr").pending_review
     assert "ui.limit.listed_files_not_requested" in {item.key for item in report.limitations}  # D29
+
+
+@pytest.mark.parametrize(
+    ("one", "other", "same"),
+    [("/ftp", "/ftp/", True), ("/ftp/", "/ftp", True), ("/a/b", "/a/b/", True), ("/", "/", True),
+     ("/ftp/legal.md", "/ftp/legal.md/", False), ("/x?a=1", "/x/?a=1", False), ("/ftp", "/ftp2/", False)],
+)  # fmt: skip
+def test_only_folder_entries_ignore_the_trailing_slash(one: str, other: str, same: bool) -> None:
+    from ghostmap.accuracy.measure import folder_key
+
+    assert (folder_key(one) == folder_key(other)) is same
+
+
+def test_a_finding_on_a_folder_matches_with_or_without_slash(run) -> None:
+    _, found = results(run, challenge("x", {**CORS, "paths": ["/rest/memories"]}))
+    assert found["x"].result == "found"
+    _, found = results(run, challenge("y", {"kind": "request", "paths": ["/main.js.map/"]}))
+    assert found["y"].result == "missed"  # a file path is compared exactly
