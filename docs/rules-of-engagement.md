@@ -4,7 +4,8 @@ What GhostMap may send to the target, and what it may not. Background: D5–D8, 
 [decisions.md](decisions.md).
 
 - **Approved by:** İdil Korkut
-- **Approval date:** 2026-12-16
+- **Approval date:** 2026-12-17
+- **History:** first approval 2026-12-16 (34 requests); request 35 added 2026-12-17 (see below).
 - **Based on:** the JavaScript file manifest below
 
 | File | SHA-256 |
@@ -35,6 +36,13 @@ differs, the manifest and probe list must be re-approved. Installed image: `bkim
 The files were collected on 2026-12-16 in a run of only the collector and the extractor (19 GET requests, no
 probing). The files other than `main.js` contain one more probe-eligible candidate,
 `/assets/public/images/hackingInstructor.png`. İdil did not approve it; it is recorded as `not_approved`.
+
+**2026-12-17, relative links (D30).** The new extractor rule `H_href_relative` finds two more probe-eligible candidates in
+the same files, without any request. İdil approved `/ftp/legal.md` (`about.component`, offset 85644): a terms of use
+document that the application links publicly in its interface, and the starting point of the parent-folder rule.
+She did not approve `/assets/public/images/deluxe/blankBoxes.png` (`main.js`, offset 1150151): a static image with low
+information value, in line with `hackingInstructor.png`; it is recorded as `not_approved`. The file manifest is
+unchanged.
 
 The approval covers the requests listed here, for exactly these files. If any JavaScript file is changed,
 added or removed, or the extractor finds a new candidate, a new approval is needed.
@@ -80,7 +88,7 @@ possible outgoing connections of the target application itself (for example its 
 For the official run, the final evidence head hash is also shared outside the repository (in the submission
 message to the organiser and in the PDF report) as an external anchor.
 
-## 4. Approved probe list (34)
+## 4. Approved probe list (35)
 
 † The code sends this request with runtime `params`. GhostMap omits them and invents no values. The report
 shows: "probe differs from the code's request: runtime params omitted" (D15).
@@ -130,6 +138,7 @@ shows: "probe differs from the code's request: runtime params omitted" (D15).
 | 32 | `/dataerasure` ‡ | GET only opens the form page. |
 | 33 | `/profile` | The browser is sent to this page by the code. |
 | 34 | `/redirect?to=https://github.com/juice-shop/juice-shop` | The only redirect variant that is probed (D11); the redirect is not followed. |
+| 35 | `/ftp/legal.md` | Terms of use document that the application links publicly in its interface; starting point of the parent-folder rule (D30). |
 
 ## 5. Approved by hand
 

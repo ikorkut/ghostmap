@@ -738,3 +738,5 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 **trial-2 (istek gönderilmeden):** 312 → 314 aday. Yeniler: `/ftp/legal.md` ve `/assets/public/images/deluxe/blankBoxes.png`.
 
 **Kontroller:** 1172 test geçti; 15 bozmanın 15'i yakalanıyor.
+
+**RoE (2026-12-17):** İdil `/ftp/legal.md`'yi onaylı yoklama listesine ekledi (35. istek): arayüzde herkese açık bağlantısı olan kullanım koşulları belgesi ve üst klasör kuralının çıkış noktası. `blankBoxes.png` onaylanmadı (statik görsel, bilgi değeri düşük); raporda `not_approved` görünecek. JS dosyalarının listesi değişmedi.

@@ -237,3 +237,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** `src/ghostmap/extractor.py`, `src/ghostmap/collector.py`, `src/ghostmap/report/build.py`, `src/ghostmap/i18n/{en,tr}.json`, `tests/test_extractor.py`, `tests/test_collector.py`, `tests/test_accuracy_measure.py`, `docs/{decisions,aciklamalar,turkce-metinler}.md`
 - **AI generated:** Plan; D29 text and its limitation sentence (pending review); `<base href>` in the collector; resolving relative links; the attribute-pair rule after the before/after comparison showed a wrong candidate (`/matTooltip`); tests; 15 mutation checks (two missing cases found and added); offline before/after comparison.
 - **İdil changed/decided:** Order of the fixes; files in a directory listing are never requested (D29); `/robots.txt` in the standard list without probing its paths; the pattern name and confidence; every new probe path needs her approval.
+
+## 2026-12-17 — RoE: `/ftp/legal.md` approved as a probe
+
+- **Module/files:** `policy/approved_probes.json`, `docs/rules-of-engagement.md`, `docs/aciklamalar.md`
+- **AI generated:** The entries in the policy file and the RoE in the existing format; the test that keeps both in agreement passes.
+- **İdil changed/decided:** Approved `/ftp/legal.md` with its reason; did not approve `blankBoxes.png` (static image, as `hackingInstructor.png`); asked for a separate commit.

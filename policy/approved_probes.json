@@ -1,6 +1,6 @@
 {
   "approved_by": "İdil Korkut",
-  "approved_on": "2026-12-16",
+  "approved_on": "2026-12-17",
   "files": [
     {
       "url": "http://127.0.0.1:3000/about.component-IIqZi-j4.js",
@@ -211,6 +211,10 @@
     {
       "request": "/redirect?to=https://github.com/juice-shop/juice-shop",
       "reason": "The only redirect variant that is probed (D11); the redirect is not followed."
+    },
+    {
+      "request": "/ftp/legal.md",
+      "reason": "Terms of use document that the application links publicly in its interface; starting point of the parent-folder rule (D30)."
     }
   ]
 }
