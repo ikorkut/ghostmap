@@ -26,9 +26,18 @@ def test_list_of_sensitive_fields() -> None:
     assert SENSITIVE_FIELDS == {
         "password", "password hash", "hash", "salt", "secret", "totp secret", "token", "deluxe token", "jwt", "session",
         "api key", "private key", "mnemonic", "seed", "card num", "cvv", "email", "login ip", "security answer",
-        "lastloginip",
+        "lastloginip", "passwd", "pwd",
     }  # fmt: skip
     assert PUBLIC_FIELDS == {"privacy contact email"}
+
+
+@pytest.mark.parametrize(
+    ("name", "sensitive"),
+    [("passwd", True), ("PASSWD", True), ("data[].User.passwd", True), ("pwd", True), ("userPwd", True), ("PWD", True),
+     ("user_pwd", True), ("pwdx", False), ("pwdHint", False), ("passwdHint", False), ("pwd.length", False)],
+)  # fmt: skip
+def test_passwd_and_pwd_are_password_fields(name: str, sensitive: bool) -> None:
+    assert is_sensitive(name) is sensitive
 
 
 def test_last_part() -> None:

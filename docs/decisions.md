@@ -812,6 +812,16 @@ The cache rule is limited to sensitive responses so that it does not warn about 
   listed folders are not followed; a scan test checks that no listed file is requested.
 - **Trust:** no rule yet (`TODO(idil): rule`). Until İdil writes it, the result is shown under "checks without a rule",
   now with its notes, so the listed names are visible.
-- **Measurement:** the reference expects this check on `/ftp`, GhostMap requests `/ftp/` (D30); and `measure` counts only
-  findings. Both are open questions for İdil, decided only in `measure`, never in detection (D27).
+- **Measurement:** the reference expects this check on `/ftp`, GhostMap requests `/ftp/` (D30): see D34. `measure` counts
+  only findings, so the listing counts once İdil's trust rule exists.
 - Decided by İdil, 2026-12-17 (plan of step 4).
+
+## D34. Two small decisions on names and paths
+
+- **`passwd` and `pwd` are sensitive field names (D22 list):** compared with the last part of the name, in any case, like
+  every entry of the list. Reason: common spellings of "password" in real applications. They also count as password fields
+  for the weak-hashing observation (D32).
+- **`measure` treats `/ftp` and `/ftp/` as the same folder entry:** only when the last segment is not a file name and the
+  path has no query; file paths are compared exactly. Detection does not change (D27): GhostMap still requests exactly the
+  paths of the approved list.
+- Decided by İdil, 2026-12-17.

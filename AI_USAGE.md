@@ -261,3 +261,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** `src/ghostmap/checks/disclosure.py`, `src/ghostmap/trust.py`, `src/ghostmap/report/{build.py,template.html.j2,style.css}`, `src/ghostmap/i18n/{en,tr}.json`, `tests/test_directory_listing.py` (new), `tests/{test_checks,test_i18n,test_accuracy_measure}.py`, `docs/{decisions,aciklamalar,turkce-metinler}.md`
 - **AI generated:** The check (title and child links), the `sensitive_looking` mark, masking of secret parts of names, the cap of 100 names; results without a rule now carry their notes, so the names show in the report (structure only, no rule); texts pending review; tests incl. a scan that checks no listed file is requested; 19 mutation checks (one unneeded condition found and removed).
 - **İdil changed/decided:** The plan; names shown, not masked, with the mark (D29 addition); the trust rule stays hers.
+
+## 2026-12-17 — `passwd`/`pwd` as sensitive names; folder entries in `measure` (D34)
+
+- **Module/files:** `src/ghostmap/fieldnames.py`, `src/ghostmap/accuracy/measure.py`, `tests/test_disclosure.py`, `tests/test_accuracy_measure.py`, `docs/{decisions,aciklamalar}.md`
+- **AI generated:** The two list entries and their tests; `folder_key` in `measure` and its use in every path comparison there; tests.
+- **İdil changed/decided:** Both decisions: the two spellings, and the trailing slash only for folder entries, only in `measure`.

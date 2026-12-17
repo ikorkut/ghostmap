@@ -11,6 +11,7 @@ SENSITIVE_FIELDS = frozenset(
         "password", "password hash", "hash", "salt", "secret", "totp secret", "token", "deluxe token", "jwt", "session",
         "api key", "private key", "mnemonic", "seed", "card num", "cvv", "email", "login ip", "security answer",
         "lastloginip",  # written without any word boundary
+        "passwd", "pwd",  # common spellings of password (İdil, 2026-12-17)
     }
 )  # fmt: skip
 # Full names that match the list but are meant to be public.

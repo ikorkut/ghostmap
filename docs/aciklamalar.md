@@ -781,3 +781,5 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 - **Trust kuralı İdil'in:** kural yazılana kadar sonuç "kuralı olmayan kontroller" bölümünde, adlarıyla birlikte görünüyor.
 
 **Kontroller:** 1269 test geçti; 19 bozmanın 19'u yakalanıyor.
+
+**D34 (2026-12-17):** `passwd` ve `pwd` artık hassas alan adı (D22 listesi); böylece zayıf parola özeti gözlemi bu alanlarda da çalışıyor. `measure`, yalnızca klasör girdilerinde `/ftp` ile `/ftp/`'yi aynı sayıyor; dosya yolları birebir karşılaştırılıyor. Tespit kodu değişmedi (D27).
