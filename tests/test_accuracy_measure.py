@@ -239,3 +239,4 @@ def test_every_reason_of_out_of_scope_is_a_limitation_of_every_report(run) -> No
     assert {key.rsplit(".", 1)[1] for key in NOT_TESTED} == codes
     assert set(NOT_TESTED) <= {item.key for item in report.limitations}
     assert set(NOT_TESTED) <= load("tr").pending_review
+    assert "ui.limit.listed_files_not_requested" in {item.key for item in report.limitations}  # D29

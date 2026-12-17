@@ -123,6 +123,7 @@ class CollectionResult(BaseModel):
     index_content_type: str | None = None
     index_headers: list[tuple[str, str]] = []  # masked
     index_html: bytes = Field(exclude=True, repr=False)
+    base_href: str | None = None  # the index page's <base href>, as written; None if it has none
     files: list[CollectedFile]
     skipped: list[SkippedReference]
     requests_used: int
@@ -132,18 +133,28 @@ class CollectionResult(BaseModel):
 
 
 class _IndexParser(HTMLParser):
-    """Collects ``<script src>`` and ``<link rel="modulepreload" href>`` in document order."""
+    """Collects ``<script src>`` and ``<link rel="modulepreload" href>`` in document order, and the first ``<base href>``."""
 
     def __init__(self) -> None:
         super().__init__()
         self.sources: list[tuple[str, DiscoveredBy]] = []
+        self.base_href: str | None = None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = {name: value for name, value in attrs if value}
-        if tag == "script" and "src" in values:
+        if tag == "base" and "href" in values and self.base_href is None:  # only the first one counts, as in browsers
+            self.base_href = values["href"]
+        elif tag == "script" and "src" in values:
             self.sources.append((values["src"], "script_src"))
         elif tag == "link" and "href" in values and "modulepreload" in values.get("rel", "").lower().split():
             self.sources.append((values["href"], "modulepreload"))
+
+
+def find_base_href(html: str) -> str | None:
+    """The ``href`` of the first ``<base>`` element of an HTML page, as written, or None."""
+    parser = _IndexParser()
+    parser.feed(html)
+    return parser.base_href
 
 
 def find_index_sources(html: str) -> list[tuple[str, DiscoveredBy]]:
@@ -373,6 +384,7 @@ def collect(
         index_content_type=index.header("content-type"),
         index_headers=mask_headers(index.headers),
         index_html=index.body,
+        base_href=find_base_href(_decode(index)),
         files=run.files,
         skipped=run.skipped,
         requests_used=run.requests_used,

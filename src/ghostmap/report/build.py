@@ -286,6 +286,7 @@ def _limitations(surface: AttackSurface, scripts_skipped: int, evidence: Evidenc
     found = [say("no_session"), say("read_only"), say("only_javascript"), say("values_not_stored"), say("no_origin")]
     found += [say("source_map_once"), say("stable_is_not_certain"), say("no_js_observations")]
     found += [Message(key=key, params={}) for key in NOT_TESTED]
+    found.append(say("listed_files_not_requested"))  # D29
     counted = {
         "parametric": sum(item.parametric for item in surface.items),
         "runtime_params": sum(item.probed and item.runtime_params_omitted for item in surface.items),

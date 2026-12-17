@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 from ghostmap.collector import CollectionResult
 from ghostmap.jsscan import (
@@ -73,6 +73,10 @@ NAVIGATE = re.compile(r"\.navigate\(\s*(?=\[)")
 NAVIGATE_BY_URL = re.compile(r"\.navigateByUrl\(\s*")
 ROUTER_LINK = re.compile(r"[`'\"]routerLink[`'\"]\s*,\s*")
 LOCATION = re.compile(r"\blocation\.(?:replace|assign)\(\s*|\blocation\.href\s*=(?!=)\s*")
+# A relative link: starts with a letter, digit, "_" or "." and has no scheme ("mailto:"), no space and no fragment.
+RELATIVE_LINK = re.compile(r"(?![A-Za-z][A-Za-z0-9+.-]*:)[\w.][^\s#:]*")
+ATTRIBUTE_TOKEN = re.compile(r"\s*(?:`[^`]*`|\"[^\"]*\"|'[^']*'|\d+)\s*,")
+ATTRIBUTE_LOOKBACK = 2000
 HREF = re.compile(r"[`'\"]href[`'\"]\s*,\s*(?=[`'\"])")
 URL_KEY = re.compile(r"(?<![\w$.])url\s*:\s*")
 PREFIX_KEY = re.compile(r"(?<![\w$.])prefix\s*:\s*(?=[`'\"])")
@@ -306,9 +310,10 @@ class FileScan:
 
 
 class _Scanner:
-    def __init__(self, src: str, base_origin: tuple[str, str | None, int | None]) -> None:
+    def __init__(self, src: str, base_origin: tuple[str, str | None, int | None], document_base: str | None) -> None:
         self.src = src
         self.base_origin = base_origin
+        self.document_base = document_base  # path relative links resolve against; None: they are not resolved
         self.result = FileScan()
         self.consumed: list[tuple[int, int]] = []
         self.classes: list[_ClassScope] = []
@@ -696,12 +701,23 @@ class _Scanner:
         for match in HREF.finditer(self.src):
             expression = self.expression_at(match.end())
             value = string_value(expression.text) if expression else None
-            if expression is None or value is None or not value.startswith(("/", "./", "http://", "https://", "#/")):
+            if expression is None or value is None:
+                continue
+            if not value.startswith(("/", "./", "http://", "https://", "#/")):
+                if _is_attribute_pair(self.src, match.start()):
+                    self.relative_href(value, expression.start)
                 continue
             if self.add_hash_route([Piece("text", value)], expression.start, "H_href", "medium"):
                 continue
             url = normalize_url([Piece("text", value)], self.base_origin)
             self.add_url(url, expression.start, "H_href", "server_page", "medium", "GET")
+
+    def relative_href(self, value: str, offset: int) -> None:
+        """``ftp/legal.md`` in a compiled template: resolved against the document's base, as a browser does."""
+        path = resolve_relative(value, self.document_base) if self.document_base is not None else None
+        if path is not None:
+            url = normalize_url([Piece("text", path)], self.base_origin)
+            self.add_url(url, offset, "H_href_relative", "server_page", "medium", "GET")
 
     def url_options(self) -> None:
         for match in URL_KEY.finditer(self.src):
@@ -862,6 +878,22 @@ def _is_rebound(code: str, name: str) -> bool:
     return len(assignments) > 1 or parameter is not None
 
 
+def _is_attribute_pair(src: str, start: int) -> bool:
+    """Is the ``href`` at ``start`` a name followed by its value in an Angular attribute array?
+
+    In a compiled template, ``[`href`,`ftp/legal.md`,`aria-label`,`x`]`` holds name and value pairs. After a number (an
+    attribute marker such as ``3`` for bindings), the strings are only names: ``[...,3,`href`,`matTooltip`]``. A pair name
+    stands at an even position before any marker.
+    """
+    opening = src.rfind("[", max(0, start - ATTRIBUTE_LOOKBACK), start)
+    if opening == -1:
+        return False
+    tokens = ATTRIBUTE_TOKEN.findall(src, opening + 1, start)
+    if "".join("".join(tokens).split()) != "".join(src[opening + 1 : start].split()):
+        return False  # something else than strings and numbers: not an attribute array
+    return not any(t.rstrip(",").strip().isdigit() for t in tokens) and len(tokens) % 2 == 0
+
+
 def _is_object_key(src: str, start: int) -> bool:
     """An object key follows ``{`` or ``,``. Text such as `` `Invalid path: `+s `` does not."""
     return src[max(0, start - 200) : start].rstrip().endswith(("{", ","))
@@ -934,9 +966,39 @@ def _snippet(src: str, offset: int) -> str:
     return mask_text(text)[:SNIPPET_MAX]
 
 
-def scan_source(src: str, base_url: str) -> FileScan:
+def scan_source(src: str, base_url: str, document_base: str | None = "/") -> FileScan:
     """Scan one JavaScript source text (used by :func:`extract` and by tests)."""
-    return _Scanner(src, _origin(base_url)).run()
+    return _Scanner(src, _origin(base_url), document_base).run()
+
+
+def document_base(base_url: str, base_href: str | None) -> str | None:
+    """The path relative links of the page resolve against: its ``<base href>``, or else the index page's own URL.
+
+    A base on another origin gives None: links relative to it would leave the target, so they are not resolved.
+    """
+    index = base_url if base_url.endswith("/") else base_url + "/"
+    resolved = urljoin(index, base_href) if base_href else index
+    if _origin(resolved) != _origin(index):
+        return None
+    path = urlsplit(resolved).path or "/"
+    return path if path.endswith("/") else path.rsplit("/", 1)[0] + "/"
+
+
+def resolve_relative(value: str, base: str) -> str | None:
+    """Join a relative link to the base path. None for anything that is not a plain relative path."""
+    if not value or not RELATIVE_LINK.fullmatch(value) or "{{" in value:
+        return None
+    path, mark, rest = value.partition("?")
+    segments = [s for s in base.split("/") if s]
+    for segment in path.split("/"):
+        if segment == "..":
+            if not segments:
+                return None  # would leave the root
+            segments.pop()
+        elif segment not in ("", "."):
+            segments.append(segment)
+    joined = "/" + "/".join(segments) + ("/" if path.endswith("/") and segments else "")
+    return joined + mark + rest
 
 
 def extract(collection: CollectionResult) -> ExtractionResult:
@@ -949,7 +1011,7 @@ def extract(collection: CollectionResult) -> ExtractionResult:
     for file_index, file in enumerate(collection.files):
         src = file.content.decode("utf-8", errors="replace")
         lines = LineIndex(src)
-        scan = scan_source(src, collection.base_url)
+        scan = scan_source(src, collection.base_url, document_base(collection.base_url, collection.base_href))
         read += scan.expressions_read
         unreadable += scan.expressions_unreadable
 

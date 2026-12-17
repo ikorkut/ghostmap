@@ -5,7 +5,16 @@ import hashlib
 import pytest
 
 from ghostmap.collector import CollectedFile, CollectionResult
-from ghostmap.extractor import Piece, extract, normalize_route, normalize_url, scan_source, to_pieces
+from ghostmap.extractor import (
+    Piece,
+    document_base,
+    extract,
+    normalize_route,
+    normalize_url,
+    resolve_relative,
+    scan_source,
+    to_pieces,
+)
 from ghostmap.models import Candidate, ExtractionResult
 
 BASE = "http://127.0.0.1:3000/"
@@ -260,6 +269,64 @@ def test_href_server_page_with_constant_query() -> None:
     f = one("[`href`,`./redirect?to=https://github.com/juice-shop/juice-shop`]")
     assert (f.category, f.path, f.pattern) == ("server_page", "/redirect", "H_href")
     assert [(q.name, q.value) for q in f.query] == [("to", "https://github.com/juice-shop/juice-shop")]
+
+
+def test_relative_href_in_a_compiled_template() -> None:
+    f = one("[`id`,`x`,1,`c`],[`href`,`ftp/legal.md`,`aria-label`,`Link to the Terms of Use`]")
+    assert (f.category, f.path, f.pattern, f.confidence) == ("server_page", "/ftp/legal.md", "H_href_relative", "medium")
+
+
+def test_relative_href_resolves_against_the_document_base() -> None:
+    src = "[`href`,`ftp/legal.md`]"
+    assert [f.path for f in scan_source(src, BASE, "/app/").found] == ["/app/ftp/legal.md"]
+    assert scan_source(src, BASE, None).found == []  # base on another origin: not resolved
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "3,`href`,`matTooltip`]",  # after a marker the strings are names, not values
+        "[1,`badge`,3,`href`,`matTooltip`]",
+        "[`target`,`_blank`,3,`href`,`matTooltip`]",
+        "[1,`a`,`b`,3,`href`,`matTooltip`]",  # even position, but after a marker
+        "[`title`,`href`,`docs/a.md`,`x`]",  # href is a value here, not a name
+        "f(`href`,`docs/a.md`)",  # not an attribute array
+        "[a,`href`,`docs/a.md`]",
+    ],
+)
+def test_relative_href_only_as_a_name_value_pair(src: str) -> None:
+    assert found(src) == []
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["mailto:a@b.c", "tel:123", "javascript:void(0)", "data:x", "//e.example/x", "../x", "a/../../x", "{{x}}", "a b",
+     "#top", "?q=1", "", "docs/{{lang}}.md"],
+)  # fmt: skip
+def test_relative_href_refuses_what_is_not_a_plain_relative_path(value: str) -> None:
+    assert resolve_relative(value, "/") is None
+    assert found(f"[`href`,`{value}`]") == [] or found(f"[`href`,`{value}`]")[0].pattern != "H_href_relative"
+
+
+@pytest.mark.parametrize(
+    ("value", "base", "path"),
+    [("docs/", "/", "/docs/"), ("a/./b?x=1", "/", "/a/b?x=1"), ("../x", "/app/", "/x"), ("x", "/a/b/", "/a/b/x")],
+)
+def test_resolve_relative(value: str, base: str, path: str) -> None:
+    assert resolve_relative(value, base) == path
+
+
+@pytest.mark.parametrize(
+    ("base_href", "expected"),
+    [("/", "/"), ("/app/", "/app/"), ("app/index.html", "/app/"), (None, "/"), ("", "/"),
+     ("https://cdn.example/", None), ("http://127.0.0.1:3000/x/", "/x/")],
+)  # fmt: skip
+def test_document_base(base_href: str | None, expected: str | None) -> None:
+    assert document_base("http://127.0.0.1:3000", base_href) == expected
+
+
+def test_old_hrefs_are_unchanged_by_markers() -> None:
+    assert one("[1,`a`,3,`href`,`/#/x`]").path == "/x"
 
 
 def test_hash_route_href_is_client_route() -> None:

@@ -722,3 +722,19 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 **Düzeltme (İdil):** Tablodaki GhostMap satırı yanlıştı ("7'nin 7'si"). GhostMap 9 bulgu raporladı: 7'si listede yok ve gerçek, 2'si challenge'larla eşleşti. Sayı artık kararlardan hesaplanıyor; bir karar eksikse "henüz bilinmiyor" yazıyor.
 
 **Kontroller:** 1131 test geçti; 11 bozmanın 11'i yakalanıyor.
+
+---
+
+## Göreli bağlantılar: `H_href_relative` (2026-12-17, D29, D30)
+
+**Ne yapıldı?** Extractor artık derlenmiş Angular şablonlarındaki `ftp/legal.md` gibi göreli bağlantıları da buluyor. Bunları tarayıcının yaptığı gibi ana sayfanın `<base href>` değerine göre tam yola çeviriyor. Collector bu değeri `collection.json`'a `base_href` olarak yazıyor.
+
+**Anlatırken işe yarayacak noktalar**
+- **Önce/sonra karşılaştırması bir hata yakaladı:** ilk sürüm `/matTooltip`'i de yol sandı. Angular'da `3` işaretinden sonraki dizeler değer değil, bağlanan özellik adı. Artık yalnızca gerçek "ad, değer" çiftindeki `href` alınıyor.
+- **Hiçbir şey uydurulmuyor:** base başka bir siteyi gösteriyorsa göreli bağlantılar çözülmüyor; `mailto:`, `javascript:`, `{{` ve kök dışına çıkan `..` reddediliyor.
+- **Yoklama ayrı bir onay:** yeni yollar RoE'deki onaylı listeye İdil onaylamadan girmez.
+- **D29:** dizin listesindeki dosyalar hiçbir zaman istenmez ("veri çıkarma yok"). Raporun Limitations bölümünde de yazıyor.
+
+**trial-2 (istek gönderilmeden):** 312 → 314 aday. Yeniler: `/ftp/legal.md` ve `/assets/public/images/deluxe/blankBoxes.png`.
+
+**Kontroller:** 1172 test geçti; 15 bozmanın 15'i yakalanıyor.

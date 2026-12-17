@@ -66,6 +66,7 @@
    "ui.accuracy.verdict.pending",
    "ui.accuracy.verdict.real",
    "ui.accuracy.why",
+   "ui.limit.listed_files_not_requested",
    "ui.limit.not_tested.needs_active_attack",
    "ui.limit.not_tested.needs_guessed_value",
    "ui.limit.not_tested.needs_human_analysis",
@@ -512,6 +513,7 @@
   "ui.accuracy.naive.reason.not_applicable_here": "Not applicable in this context: GhostMap's check {check} does not apply to this answer.",
   "ui.accuracy.naive.conservative": "Real header scanners may also report missing CSP or frame protection on JSON responses; this simulation does not count such rows, so its false-alarm numbers are deliberately conservative.",
   "ui.accuracy.naive.ghostmap_real": "{real} of {total} findings are real weaknesses ({off_list} not on the list, {matched} matched challenges)",
-  "ui.accuracy.naive.verdicts_pending": "not known yet: verdicts are pending (see above)"
+  "ui.accuracy.naive.verdicts_pending": "not known yet: verdicts are pending (see above)",
+  "ui.limit.listed_files_not_requested": "Files named in a directory listing are never requested, because downloading an exposed file would be data extraction. Their names are kept only as evidence (D29)."
  }
 }

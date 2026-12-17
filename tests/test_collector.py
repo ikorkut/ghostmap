@@ -17,6 +17,7 @@ from ghostmap.collector import (
     CollectorError,
     CollectorLimits,
     collect,
+    find_base_href,
     find_index_sources,
     find_js_imports,
 )
@@ -57,6 +58,19 @@ def urls(result: CollectionResult) -> list[str]:
 
 def skipped(result: CollectionResult, reason: str) -> list[str]:
     return [s.resolved_url or s.reference for s in result.skipped if s.reason == reason]
+
+
+# --- find_base_href ----------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("page", "expected"),
+    [('<head><base href="/"></head>', "/"), ('<base href="/app/"><base href="/other/">', "/app/"),
+     ('<base target="_blank">', None), ("<p>no base</p>", None),
+     ('<base href="https://cdn.example/">', "https://cdn.example/")],
+)  # fmt: skip
+def test_base_href_is_the_first_one_as_written(page: str, expected: str | None) -> None:
+    assert find_base_href(page) == expected
 
 
 # --- find_index_sources ------------------------------------------------------------------
@@ -502,3 +516,32 @@ def test_index_headers_are_recorded_masked() -> None:
     headers = {name.lower(): value for name, value in run().index_headers}
     assert headers["x-test"] == "visible"
     assert headers["set-cookie"] == "sid=<redacted>; Secure"
+
+
+@respx.mock
+def test_the_base_href_of_the_index_is_recorded() -> None:
+    mock_index(html('<base href="/app/">', '<script src="main.js"></script>'))
+    mock_js("main.js", "x")
+    result = run()
+    assert result.base_href == "/app/" and result.model_dump()["base_href"] == "/app/"
+    mock_index(html('<script src="main.js"></script>'))
+    assert run().base_href is None
+
+
+def test_extract_uses_the_recorded_base_href() -> None:
+    from ghostmap.collector import CollectedFile
+    from ghostmap.extractor import extract
+
+    js = CollectedFile(
+        url=BASE + "main.js", depth=0, referrer=BASE, discovered_by="script_src", status_code=200,
+        content_type="text/javascript", size=1, sha256="x", content=b"[`href`,`ftp/legal.md`]",
+    )  # fmt: skip
+    def paths(base_href: str | None) -> list[str]:
+        collection = CollectionResult(
+            base_url=BASE, index_status=200, index_size=0, index_sha256="i", index_html=b"", files=[js], skipped=[],
+            requests_used=1, base_href=base_href,
+        )  # fmt: skip
+        return [c.path for c in extract(collection).candidates]
+
+    assert paths(None) == ["/ftp/legal.md"] and paths("/app/") == ["/app/ftp/legal.md"]
+    assert paths("https://cdn.example/") == []

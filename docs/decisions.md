@@ -728,3 +728,33 @@ The cache rule is limited to sensitive responses so that it does not warn about 
   context". Every candidate goes to İdil with its evidence ID and reason; only her approved list counts.
 - **Where:** `reports/<run>/naive.json` and `naive.md`, a document in `docs/accuracy/`, and a short paragraph in the HTML accuracy
   section (only through `measure`), next to GhostMap's numbers. Decided by İdil.
+
+## D29. Files named in a directory listing are never requested
+
+- **Decision:** when GhostMap sees a directory listing, it records the names of the files only as evidence; names that look
+  sensitive are masked. It never requests a file named in a listing, and it does not follow listed folders.
+- **Reason:** the challenge's ethics rule says "no data extraction". Downloading a file that happens to be exposed is exactly
+  that.
+- **Cost, accepted:** Confidential Document can at best be `found_first_step`. This is a deliberate limit, and the report
+  says so in its limitations.
+- Decided by İdil, 2026-12-17.
+
+## D30. Relative links in compiled templates (`H_href_relative`)
+
+- **Decision:** a relative `href` value without a scheme (`ftp/legal.md`) is a `server_page` candidate with pattern
+  `H_href_relative` and extraction confidence `medium`. It is resolved as a browser resolves it: against the index page's
+  `<base href>` (the first one, recorded by the collector as `base_href` in collection.json), or else against the index
+  page's own URL. A base on another origin: relative links are not resolved.
+- **Only a real attribute pair:** in a compiled Angular template, `[`href`,`ftp/legal.md`,...]` holds name and value pairs.
+  The value is taken only if `href` stands at an even position of a plain string array and before any number marker; after
+  a marker (`3` = bindings) the strings are only names (`3,`href`,`matTooltip``). This rule was found on trial-2's files:
+  without it `/matTooltip` became a candidate.
+- **Refused:** a scheme (`mailto:`, `tel:`, `javascript:`, `data:`), `//host`, `#…`, `?…`, spaces, `{{`, an empty value and
+  `..` that would leave the root.
+- **Probing:** a new candidate is probed only after its request is in the approved probe list (D14, RoE §4). İdil approves
+  each one.
+- **trial-2 without a request** (old and new extractor on the same JS files, SHA-256 equal to collection.json): 312 → 314
+  candidates; new `/ftp/legal.md` (about.component, offset 85644) and `/assets/public/images/deluxe/blankBoxes.png` (main.js,
+  offset 1150151, an SVG `<image href>`). trial-2's index page is not kept, so its `<base href>` is not known; the files were
+  read with the index URL as base.
+- Plan approved by İdil, 2026-12-17; pattern name and confidence decided by İdil.

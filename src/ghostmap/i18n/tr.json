@@ -66,6 +66,7 @@
    "ui.accuracy.verdict.pending",
    "ui.accuracy.verdict.real",
    "ui.accuracy.why",
+   "ui.limit.listed_files_not_requested",
    "ui.limit.not_tested.needs_active_attack",
    "ui.limit.not_tested.needs_guessed_value",
    "ui.limit.not_tested.needs_human_analysis",
@@ -512,6 +513,7 @@
   "ui.accuracy.naive.reason.not_applicable_here": "Bu bağlamda geçerli değil: GhostMap'in {check} kontrolü bu yanıt için geçerli değil.",
   "ui.accuracy.naive.conservative": "Gerçek başlık tarayıcıları JSON yanıtlarda da CSP veya çerçeve korumasının eksik olduğunu raporlayabilir; bu benzetim bu tür satırları saymaz, bu yüzden yanlış alarm sayıları bilerek temkinlidir.",
   "ui.accuracy.naive.ghostmap_real": "gerçek zayıflık: {total} bulgudan {real} (listede olmayan {off_list}, challenge'larla eşleşen {matched})",
-  "ui.accuracy.naive.verdicts_pending": "henüz bilinmiyor: kararlar bekleniyor (yukarıya bakın)"
+  "ui.accuracy.naive.verdicts_pending": "henüz bilinmiyor: kararlar bekleniyor (yukarıya bakın)",
+  "ui.limit.listed_files_not_requested": "Dizin listesinde adı geçen dosyalar hiçbir zaman istenmez; açıkta duran bir dosyayı indirmek veri çıkarmak olurdu. Adları yalnızca kanıt olarak kaydedilir (D29)."
  }
 }

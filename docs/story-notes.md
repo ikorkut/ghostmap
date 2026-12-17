@@ -49,3 +49,5 @@ Material for the narrative README that will be written before the submission. Ev
   first: five missing tests (now written) and one change without effect, because the check refuses that case anyway.
 - Manual verification caught a parsing bug: İdil counted 18 disabled challenges on the Score Board, the script found 15. Three
   entries used a different YAML indentation and the regex missed them. The script now uses a real YAML parser.
+- The before/after comparison caught a false path: the first version of the relative-link rule read the Angular attribute
+  name matTooltip as a link. Comparing old and new extractor output on real files found it before any request was sent.

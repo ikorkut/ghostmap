@@ -1,7 +1,7 @@
 # Türkçe metinler: inceleme listesi
 
 Durum: drafted by AI, reviewed by İdil.
-İncelenmesi bekleyen yeni metinler: 71 (⏳ ile işaretli).
+İncelenmesi bekleyen yeni metinler: 72 (⏳ ile işaretli).
 
 Bu dosya `tr.json` ve `en.json` dosyalarından üretilir; elle değiştirilmez. Düzeltmeler
 `src/ghostmap/i18n/tr.json` dosyasına yazılır. `{fields}` gibi parçaların yerine raporda değer gelir;
@@ -392,6 +392,7 @@ bunlara ek eklenmez.
 | `ui.limit.not_tested.needs_other_tool` ⏳ | Nothing that needs another tool was tested: wallets, a real browser, or a page on another website. | Başka bir araç gerektiren hiçbir şey test edilmedi: cüzdanlar, gerçek bir tarayıcı ya da başka bir sitedeki bir sayfa. |
 | `ui.limit.not_tested.needs_human_analysis` ⏳ | Nothing that needs human analysis was done: decoding, looking at images, reading texts for hidden hints. | İnsan yorumu gerektiren hiçbir şey yapılmadı: şifre çözme, görselleri inceleme, metinlerde gizli ipucu arama. |
 | `ui.limit.not_tested.needs_outside_source` ⏳ | No information from outside the application was used (OSINT). GhostMap does not connect to the internet. | Uygulama dışından hiçbir bilgi kullanılmadı (OSINT). GhostMap internete bağlanmaz. |
+| `ui.limit.listed_files_not_requested` ⏳ | Files named in a directory listing are never requested, because downloading an exposed file would be data extraction. Their names are kept only as evidence (D29). | Dizin listesinde adı geçen dosyalar hiçbir zaman istenmez; açıkta duran bir dosyayı indirmek veri çıkarmak olurdu. Adları yalnızca kanıt olarak kaydedilir (D29). |
 
 ## Kontrol sonuçları
 
