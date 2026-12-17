@@ -783,3 +783,5 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 **Kontroller:** 1269 test geçti; 19 bozmanın 19'u yakalanıyor.
 
 **D34 (2026-12-17):** `passwd` ve `pwd` artık hassas alan adı (D22 listesi); böylece zayıf parola özeti gözlemi bu alanlarda da çalışıyor. `measure`, yalnızca klasör girdilerinde `/ftp` ile `/ftp/`'yi aynı sayıyor; dosya yolları birebir karşılaştırılıyor. Tespit kodu değişmedi (D27).
+
+**Trust kuralları: dizin listesi ve zayıf parola özeti (2026-12-17):** Dizin listesi orta etkili; listede hassas görünen en az bir ad varsa yüksek etkili (T-IMP-42/43). Her klasör ayrı bir bulgu (T-GRP-14). Gerekçede "dosya içerikleri bilerek istenmedi (D29)" notu yer alıyor. Zayıf parola özeti ayrı bir bulgu (T-GRP-13): güveni orta, çünkü yalnızca biçime dayanıyor (T-CONF-12); etkisi orta (T-IMP-44); durumu her zaman "potential". Raporda kullanıcı verisi bulgusuyla karşılıklı bağlantı veriyor. Çözüm metinleri T-REM-15 ve T-REM-16.

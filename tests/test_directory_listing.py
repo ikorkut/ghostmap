@@ -157,8 +157,12 @@ def test_listed_files_are_never_requested_and_are_reported(tmp_path: Path) -> No
     assert "/ftp/" in sent and "/ftp/legal.md" in sent  # both approved
     assert not sent & {"/ftp/acquisitions.md", "/ftp/coupons_2013.md.bak", "/ftp/incident-support.kdbx", "/ftp/quarantine"}
     report = build_report(folder)
-    (listed,) = [n for n in report.without_rule if n.check_id == "disclosure.directory_listing"]  # TODO(idil): rule
-    assert listed.target_path == "/ftp/" and any(m.params.get("name") == "acquisitions.md" for m in listed.notes)
+    assert not [n for n in report.without_rule if n.check_id == "disclosure.directory_listing"]
+    (listed,) = [f for f in [*report.findings, *report.potential] if f.check_id == "disclosure.directory_listing"]
+    assert listed.target_path == "/ftp/" and any(m.params.get("name") == "acquisitions.md" for m in listed.evidence_summary)
+    # T-IMP-43: .bak and .kdbx look sensitive. One attempt only, so potential (T-STAT-2) with the D29 note.
+    assert listed.impact == "high" and "T-IMP-43" in listed.rule_ids and listed.remediation == ["T-REM-15"]
+    assert "status.contents_not_requested" in [m.key for m in listed.rationale.status]
     html = {p.name: p.read_text() for p in write_built(report, tmp_path / "out", ["en", "tr"]) if p.suffix == ".html"}
     assert "<code>coupons_2013.md.bak</code>" in html["report.en.html"] and "looks sensitive" in html["report.en.html"]
     assert "hassas görünüyor" in html["report.tr.html"]

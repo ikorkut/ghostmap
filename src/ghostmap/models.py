@@ -390,6 +390,15 @@ class Contribution(BaseModel):
     evidence_id: list[str] = Field(min_length=1)
 
 
+class RelatedFinding(BaseModel):
+    """Another finding about the same path with a different root cause (T-GRP-13)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    title: Message
+    target_path: str | None
+
+
 class Finding(PathAssessment):
     """One root cause. The inherited fields come from the path that decides (T-GRP-9, T-GRP-12);
     ``evidence_id`` covers all paths. The judgement comes from the rules in ``trust.py``."""
@@ -400,6 +409,7 @@ class Finding(PathAssessment):
     paths: list[PathAssessment] = Field(min_length=1)
     contributing: list[Contribution] = []
     remediation: list[str]  # T-REM IDs; empty if there is nothing to correct
+    related: list[RelatedFinding] = []
 
 
 # --- evidence (D19) ---------------------------------------------------------------------------------

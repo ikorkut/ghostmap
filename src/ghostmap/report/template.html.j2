@@ -10,13 +10,19 @@
 {% macro facts(f) %}
 {% if f.target_path %}{{ short(f.target_path) }} · {% endif %}{% if f.paths|length > 1 %}{{ t("ui.paths", count=f.paths|length) }} · {% endif %}{{ t("ui.confidence." ~ f.observation_confidence) }} · {{ ids(f.rule_ids) }}
 {%- endmacro %}
+{% macro anchor(title, path) %}f-{{ title.key|replace(".", "-") }}{{ (path or "")|replace("/", "-")|replace(" ", "_") }}{% endmacro %}
+{% macro related(f) %}
+{% for other in f.related %}<p class="related">{{ t("ui.related") }} <a href="#{{ anchor(other.title, other.target_path) }}">{{ m(other.title) }}</a> <span class="mono">{{ short(other.target_path) }}</span></p>
+{% endfor %}
+{% endmacro %}
 {% macro remedy(f) %}
 <div class="fix">
 {% for rule in f.remediation %}
 <p>{% if loop.first %}<strong>{{ t("ui.fix") }}</strong> {% endif %}{{ t("remediation." ~ rule ~ ".principle") }}</p>
 {% endfor %}
 <details>
-<summary>{{ t("ui.fix.example") }}</summary>
+{% set express = [] %}{% for rule in f.remediation %}{% for part in remedy_parts[rule] if part in ("example", "code") %}{% set _ = express.append(part) %}{% endfor %}{% endfor %}
+<summary>{{ t("ui.fix.example" if express else "ui.fix.example_general") }}</summary>
 {% for rule in f.remediation %}
 <p class="facts">{{ rule }}</p>
 {% for part in remedy_parts[rule] if part != "principle" %}
@@ -60,6 +66,7 @@
 <p>{{ m(f.description) }}</p>
 {{ field_rows(f) }}
 {{ listing_rows(f.evidence_summary) }}
+{{ related(f) }}
 {% if f.contributing %}
 <p>{{ t("ui.also") }}:</p>
 <ul>
@@ -101,7 +108,7 @@
 {% endif %}
 {% endmacro %}
 {% macro detailed(f, number) %}
-<article class="finding">
+<article class="finding" id="{{ anchor(f.title, f.target_path) }}">
 <div class="core">
 <header><span class="index">{{ number }}</span><h3>{{ m(f.title) }}</h3><span class="rating {{ f.impact }}">{{ t("ui.impact." ~ f.impact) }}</span></header>
 {{ body(f) }}
@@ -121,7 +128,7 @@
 <h4>{{ t("ui.findings.low_heading") }}</h4>
 <div class="low-list">
 {% for f in lows %}
-<article class="finding"><details>
+<article class="finding" id="{{ anchor(f.title, f.target_path) }}"><details>
 <summary class="line"><span class="index">{{ before + loop.index }}</span> {{ m(f.title) }} <span class="facts">{% if f.paths|length > 1 %}{{ t("ui.paths", count=f.paths|length) }}{% else %}{{ short(f.target_path) }}{% endif %}</span></summary>
 {{ body(f) }}
 <p class="facts">{{ facts(f) }}</p>

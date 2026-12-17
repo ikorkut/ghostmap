@@ -267,3 +267,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** `src/ghostmap/fieldnames.py`, `src/ghostmap/accuracy/measure.py`, `tests/test_disclosure.py`, `tests/test_accuracy_measure.py`, `docs/{decisions,aciklamalar}.md`
 - **AI generated:** The two list entries and their tests; `folder_key` in `measure` and its use in every path comparison there; tests.
 - **İdil changed/decided:** Both decisions: the two spellings, and the trailing slash only for folder entries, only in `measure`.
+
+## 2026-12-17 — Trust rules for directory listings and weak password hashing
+
+- **Module/files:** `docs/trust-rules.md`, `src/ghostmap/{trust,trust_texts,models}.py`, `src/ghostmap/i18n/{en,tr}.json`, `src/ghostmap/report/template.html.j2`, `tests/{test_trust,test_report,test_directory_listing,test_i18n}.py`, `docs/turkce-metinler.md`
+- **AI generated:** The rule table rows and their wording from İdil's notes; T-GRP-14 and the separate rule ID T-CONF-12 (proposals); the engine code (a derived case for weak hashing, one finding per path, `Finding.related` and anchors/links in the HTML report, the D29 note in the status reason); the Turkish texts (pending review); tests; a mutation check (15/15 caught after one added test for anchors in the low list).
+- **İdil changed/decided:** Every level, status and remediation text; weak hashing as a separate finding linked to the exposure; approved the two proposals and the "one attempt gives potential" consequence.

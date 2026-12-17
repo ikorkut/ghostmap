@@ -1,8 +1,9 @@
 # Trust rules
 
 **Status:** read and approved by İdil on 2026-12-16. `trust.py` implements exactly this document, nothing more.
-Added after that reading: T-CONF-11, T-IMP-41 and the note on the origin `null` (approved by İdil), and section 9 (pending
-review).
+Added after that reading: T-CONF-11, T-IMP-41 and the note on the origin `null` (approved by İdil), section 9 (pending
+review), and on 2026-12-17 the rules for directory listings and weak password hashing (T-CONF-12, T-IMP-42 to T-IMP-44,
+T-GRP-13, T-GRP-14, T-REM-15, T-REM-16; decided by İdil).
 
 These rules were drafted in discussion with AI assistants (a chat assistant and Claude Code). Every rule was decided and
 approved by İdil, who can explain each of them.
@@ -17,6 +18,7 @@ Every rule shows who wrote it:
 | level by İdil, rationale drafted by AI, reviewed by İdil | İdil set the level (or the rule), the AI worded the rationale. |
 | proposed by AI, approved by İdil, reviewed by İdil | The AI proposed the level (or the rule) and the rationale, İdil accepted the proposal. |
 | proposed by AI, approved by İdil | The same, but added after İdil had read the whole document. |
+| level decided by İdil; rule ID or wording proposed by AI, approved by İdil | İdil decided the level; the AI proposed to give it its own rule ID or proposed the wording, and İdil approved that. |
 
 Every decision carries the IDs of the rules that were used and a short reason (T-EXP-1).
 
@@ -37,6 +39,7 @@ How sure are we that the observation is right?
 | T-CONF-9 | at most medium | The closing canaries show `drift`: this applies to every observation of the run. Reason in the rationale: "baseline drift: measurement conditions changed during the run". | "Different from the canary" is then not certain. | proposed by AI, approved by İdil, reviewed by İdil |
 | T-CONF-10 | priority | If several confidence rules apply, the lowest confidence wins. T-CONF-9 and T-CONF-11 are applied last and set the upper limit. | One weak point is enough to make an observation less certain. | level by İdil, rationale drafted by AI, reviewed by İdil |
 | T-CONF-11 | at most medium | The closing canaries could not be completed: this applies to every observation of the run. Reason in the rationale: "baseline could not be checked at the end of the run". | Without this check, drift cannot be excluded. | proposed by AI, approved by İdil |
+| T-CONF-12 | medium | The observation rests only on the shape of a value (D32): a value that looks like an MD5 or SHA-1 hash may also be a random ID. | The form is seen, its meaning is assumed. | level decided by İdil; separate rule ID proposed by AI, approved by İdil |
 
 **When "different from the canary" is needed (T-CONF-1)**, decided by İdil: only for claims of existence ("this endpoint
 or file exists"), for example a source map. It is not needed for checks that judge properties of a response (headers, error
@@ -97,6 +100,9 @@ How much does it matter? Each problem has a default level; context can change it
 | T-IMP-39 | No CSP on a normal HTML page other than `/` | low | Not the main application page (T-IMP-5). | proposed by AI, approved by İdil, reviewed by İdil |
 | T-IMP-40 | `object-src` or `base-uri` with a broad source such as `*` | low | As T-IMP-19. | proposed by AI, approved by İdil, reviewed by İdil |
 | T-IMP-41 | Only a Report-Only CSP: counts as no CSP | as T-IMP-5, T-IMP-6 or T-IMP-39 | A report-only policy is present but not enforced. | proposed by AI, approved by İdil |
+| T-IMP-42 | Directory listing | medium | The content of a folder is listed publicly; this makes it easy to find files that should be hidden. | decided by İdil |
+| T-IMP-43 | Directory listing with at least one `sensitive_looking` name | high | What is at risk can be seen concretely. | decided by İdil |
+| T-IMP-44 | Weak password hashing: a password field (`password`, `passwd`, `pwd`) with MD5-like or SHA-1-like values | medium | After a leak the passwords can be cracked easily. | decided by İdil |
 
 Limits: GhostMap sends no `Origin` header (D22), so it cannot observe a reflected origin itself.
 
@@ -118,6 +124,13 @@ What do we report?
 **Drift and unchecked baseline:** with T-CONF-9 or T-CONF-11 no observation is high, so no problem can be a `finding`; all of
 them are `potential`. This is intended.
 
+**Directory listing:** observed directly, so T-STAT-1 (finding) with high confidence; like every finding, lower confidence
+makes it potential (T-STAT-2). Note in the rationale: "File contents were deliberately not requested (D29)." *(decided by
+İdil)*
+
+**Weak password hashing:** always potential (T-STAT-2): that the value is a password hash is an assumption. *(decided by
+İdil)*
+
 `false_alarm` and `pass` stay separate: the number of avoided false alarms is one of the main metrics of the report.
 
 ## 4. Grouping: one finding per root cause
@@ -137,6 +150,8 @@ own evidence IDs and is listed below the finding.
 | T-GRP-8 | No `Referrer-Policy`: one finding for all pages | missing header | – | proposed by AI, approved by İdil, reviewed by İdil |
 | T-GRP-10 | Sensitive fields on any other path: one finding per path | sensitive fields | cache rule, CORS | proposed by AI, approved by İdil, reviewed by İdil |
 | T-GRP-11 | Every other problem without its own rule: one finding per problem | the problem, with all its paths | – | proposed by AI, approved by İdil, reviewed by İdil |
+| T-GRP-13 | Weak password hashing: a separate finding per path. Root cause: how passwords are stored; the exposure of user data is an access problem. The two findings link to each other in the report. | weak hashing | – | decided by İdil |
+| T-GRP-14 | Directory listing: one finding per folder | listing, with its names | – | proposed by AI, approved by İdil |
 
 **T-GRP-9, several paths in one finding:** the finding has the confidence, impact and status of the path with the highest
 impact. Every path keeps its own values and is listed with them. *(proposed by AI, approved by İdil, reviewed by İdil)*
@@ -319,6 +334,18 @@ sources such as `*`, `https:` and `data:`. Set `object-src 'none'` and `base-uri
 **Principle:** Do not name the server software in headers. Do not deploy source maps, or allow them only for developers.
 
 **Example (Express/Node):** `app.disable('x-powered-by')`, and leave `.map` files out of the deployed folder.
+
+### T-REM-15: directory listing (T-IMP-42, T-IMP-43)
+
+**Principle:** Disable directory listing and move files that must not be public out of the web root.
+
+**Example:** Do not use `serve-index` in Express; nginx `autoindex off`; Apache `Options -Indexes`.
+
+### T-REM-16: weak password hashing (T-IMP-44)
+
+**Principle:** Store passwords with a slow, salted algorithm; MD5 and SHA-1 are not suitable for passwords.
+
+**Example:** bcrypt, scrypt or Argon2.
 
 ## 8. Notes for the "Limitations" section of the report
 

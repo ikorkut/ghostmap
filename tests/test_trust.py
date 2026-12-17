@@ -82,7 +82,7 @@ def table_rows(prefix: str) -> list[list[str]]:
 
 def test_impact_levels_and_reasons_are_those_of_the_document() -> None:
     rows = {rule: (level, reason) for rule, _, level, reason, _ in table_rows("T-IMP-")}
-    assert len(rows) == 41
+    assert len(rows) == 44
     assert {rule: level for rule, (level, _) in rows.items() if level in {"high", "medium", "low", "none"}} == IMPACT_LEVELS
     assert {r: m[1] for r, (_, text) in rows.items() if (m := re.fullmatch(r"As (T-IMP-\d+)\.", text))} == SAME_REASON
     # T-IMP-29 is a definition; the reason of T-IMP-23 is an instruction for the rationale.
@@ -94,7 +94,7 @@ def test_impact_levels_and_reasons_are_those_of_the_document() -> None:
 
 LABELS = {
     "principle": "**Principle:** ", "example": "**Example (Express/Node):** ", "note": "**Note on styles:** ",
-    "warning": "**Warning:** ",
+    "warning": "**Warning:** ", "example_general": "**Example:** ",
 }  # fmt: skip
 
 
@@ -689,7 +689,7 @@ def test_trial_2_is_judged_as_before_the_message_keys() -> None:
     ] == stored["expected_findings"]  # fmt: skip
 
 
-# --- weak password hashing (D32): the observation only; the rule is İdil's
+# --- weak password hashing (D32, T-CONF-12, T-IMP-44, T-GRP-13)
 
 
 def _row(field: str, *shapes: str) -> Message:
@@ -718,8 +718,88 @@ def test_weak_password_hashing_is_observed(row: Message, weak: bool) -> None:
     assert bool(weak_password_hashing(case(SENSITIVE, FIELDS, notes=(filled("password"), row)))) is weak
 
 
-def test_weak_password_hashing_does_not_change_the_impact_yet() -> None:
-    """Until İdil writes the rule, the decision is the same as without the observation."""
+def test_weak_password_hashing_does_not_change_the_impact_of_the_exposure() -> None:
+    """T-GRP-13: it is a finding of its own; the exposed fields keep their impact."""
     plain = contextual_impact(case(SENSITIVE, FIELDS, notes=(filled("password"),)))
     weak = contextual_impact(case(SENSITIVE, FIELDS, notes=(filled("password"), _row("password", "hex_hash_md5_like"))))
     assert (weak.answer, weak.rules) == (plain.answer, plain.rules)
+
+
+def _weak_hashing(target: str, *rows: Message, **changes):
+    notes = [message("note.fields_filled", fields=["data[].email", "data[].password"]), *rows]
+    return judge(result(SENSITIVE, "issue", FIELDS, [target], [], notes), **changes)
+
+
+def test_weak_password_hashing_is_its_own_finding_linked_to_the_exposure() -> None:
+    found = _weak_hashing(MEMORIES_PATH, _row("data[].password", "hex_hash_md5_like"), _row("data[].email", "email"))
+    (weak,) = [f for f in found.findings if f.check_id == "disclosure.weak_password_hashing"]
+    (exposed,) = [f for f in found.findings if f.check_id == SENSITIVE]
+    assert weak.target_path == MEMORIES_PATH and weak.title.key == "finding.weak_password_hashing.title"
+    assert weak.description.params == {"fields": ["data[].password"]}
+    # T-CONF-12 even with two equal requests; T-IMP-44; always potential (T-STAT-2).
+    assert (weak.observation_confidence, weak.impact, weak.status) == ("medium", "medium", "potential")
+    assert ["T-CONF-12", "T-IMP-44", "T-STAT-2", "T-GRP-13"] == [r for r in weak.rule_ids if r in {"T-CONF-12", "T-IMP-44", "T-STAT-2", "T-GRP-13"}]
+    assert [m.key for m in weak.rationale.status] == ["status.assumed_password_hash"]
+    assert weak.remediation == ["T-REM-16"]
+    # Only the password rows go with it, never the e-mail row.
+    assert [m.params["field"] for m in weak.evidence_summary if m.key == "note.field_row.filled"] == ["data[].password"]
+    assert [(r.title.key, r.target_path) for r in weak.related] == [(exposed.title.key, MEMORIES_PATH)]
+    assert [(r.title.key, r.target_path) for r in exposed.related] == [(weak.title.key, MEMORIES_PATH)]
+    assert exposed.impact == "high" and "T-REM-16" not in exposed.remediation
+
+
+def test_weak_password_hashing_is_one_finding_per_path() -> None:
+    found = judge(
+        result(SENSITIVE, "issue", FIELDS, ["/rest/a", "/rest/b"], [], [filled("password"), _row("password", "hex_hash_sha1_like")])
+    )
+    weak = [f for f in found.findings if f.check_id == "disclosure.weak_password_hashing"]
+    assert sorted(f.target_path for f in weak) == ["/rest/a", "/rest/b"]
+    assert all(len(f.paths) == 1 and len(f.related) == 1 for f in weak)
+
+
+@pytest.mark.parametrize("shape", ["bcrypt_like", "hex_hash_sha256_like", "not_recorded"])
+def test_no_weak_hashing_finding_without_a_weak_shape(shape: str) -> None:
+    found = _weak_hashing(MEMORIES_PATH, _row("data[].password", shape))
+    assert not [f for f in found.findings if f.check_id == "disclosure.weak_password_hashing"]
+    assert all(not f.related for f in found.findings)
+
+
+def test_weak_hashing_without_a_filled_exposure_is_not_derived() -> None:
+    """The observation needs an issue of the sensitive-field check: a pass never becomes a finding."""
+    found = judge(result(SENSITIVE, "pass", "check.disclosure.no_sensitive_fields", [MEMORIES_PATH], [], [_row("password", "hex_hash_md5_like")]))
+    assert not [f for f in found.findings if f.check_id == "disclosure.weak_password_hashing"]
+
+
+# --- directory listing (T-IMP-42, T-IMP-43, T-GRP-14, T-REM-15)
+
+LISTING = "disclosure.directory_listing"
+
+
+def _listing(sensitive: int) -> list[Message]:
+    return [message("note.listing_count", count=3, sensitive=sensitive)]
+
+
+@pytest.mark.parametrize(("sensitive", "impact", "rule"), [(0, "medium", "T-IMP-42"), (1, "high", "T-IMP-43"), (2, "high", "T-IMP-43")])
+def test_directory_listing_impact(sensitive: int, impact: str, rule: str) -> None:
+    decided = contextual_impact(case(LISTING, "check.disclosure.directory_listing", notes=tuple(_listing(sensitive))))
+    assert (decided.answer, decided.rules) == (impact, (rule,))
+
+
+def test_directory_listing_without_a_count_is_medium() -> None:
+    assert contextual_impact(case(LISTING, "check.disclosure.directory_listing")).answer == "medium"
+
+
+@pytest.mark.parametrize(("confidence", "status"), [("high", "finding"), ("medium", "potential"), ("low", "potential")])
+def test_directory_listing_status_notes_that_contents_were_not_requested(confidence: str, status: str) -> None:
+    decided = final_status(case(LISTING, "check.disclosure.directory_listing"), confidence)
+    assert decided.answer == status and decided.reasons[-1].key == "status.contents_not_requested"
+
+
+def test_directory_listing_is_one_finding_per_folder() -> None:
+    found = judge(result(LISTING, "issue", "check.disclosure.directory_listing", ["/ftp/", "/public/"], [], _listing(0)))
+    listed = [f for f in found.findings if f.check_id == LISTING]
+    assert sorted(f.target_path for f in listed) == ["/ftp/", "/public/"]
+    assert all(f.remediation == ["T-REM-15"] and "T-GRP-14" in f.rule_ids for f in listed)
+    assert not found.without_rule
+
+

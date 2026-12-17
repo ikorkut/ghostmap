@@ -87,7 +87,7 @@ def report_keys() -> set[str]:
         "ui.impact.": levels,
         "ui.confidence.": (*levels, "inconclusive"),
         "ui.why.": ("confidence", "impact", "status"),
-        "ui.fix.": ("note", "warning"),
+        "ui.fix.": ("note", "warning", "example_general"),
         "ui.checks.": ("passed", "inconclusive"),
         "ui.category.": get_args(Category),
         "ui.reason.": [k.removeprefix("ui.reason.") for k in EN.messages if k.startswith("ui.reason.")],  # test_report.py

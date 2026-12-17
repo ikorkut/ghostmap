@@ -466,3 +466,27 @@ def test_messages_are_the_only_texts(written: dict) -> None:
     """A limitation in the JSON is a key that the HTML translates."""
     item = json.loads(written["report.json"])["limitations"][0]
     assert load("en").text(Message(**item)) in Page(written["report.en.html"]).text
+
+
+def test_weak_hashing_and_exposed_fields_link_to_each_other(tmp_path: Path) -> None:
+    """T-GRP-13: two findings on the same path; each names the other with a working link."""
+    password = field("data[].password") | {"shapes": ["hex_hash_md5_like"]}
+    fields = shape(field("data[].email") | {"shapes": ["email"]}, password)
+    memories = [attempt("/rest/memories/", headers=JSON, shape=fields, title="titlemarker")] * 2
+    folder = write(tmp_path, [*canaries(), *memories])
+    html = write_report(folder, tmp_path / "reports", ["en"])[1].read_text()
+    page = Page(html)
+    ids = {attrs["id"] for _, attrs in page.tags if "id" in attrs}
+    links = [attrs["href"][1:] for tag, attrs in page.tags if tag == "a" and attrs.get("href", "").startswith("#f-")]
+    assert len(links) == 2 and set(links) <= ids
+    assert "Weak password hashing" in page.text and "Related finding:" in page.text
+    assert "bcrypt, scrypt or Argon2." in page.text
+
+
+def test_every_finding_has_its_own_anchor(written: dict) -> None:
+    """Links between findings (T-GRP-13) need an id on every finding, also in the short list of low findings."""
+    articles = [attrs for tag, attrs in Page(written["report.en.html"]).tags if tag == "article"]
+    lows = written["report.en.html"].split('class="low-list"', 1)[1]
+    assert articles and all(a.get("id", "").startswith("f-") for a in articles)
+    assert len({a["id"] for a in articles}) == len(articles)
+    assert 'class="finding" id="f-' in lows

@@ -36,6 +36,7 @@ from ghostmap.models import (
     ObservationConfidence,
     PathAssessment,
     Rationale,
+    RelatedFinding,
     SourceLocation,
 )
 from ghostmap.trust_texts import IMPACT_LEVELS, SAME_REASON
@@ -43,6 +44,9 @@ from ghostmap.trust_texts import IMPACT_LEVELS, SAME_REASON
 MEMORIES_PATH = "/rest/memories/"
 CONFIGURATION_PATH = "/rest/admin/application-configuration"
 DEFAULT_RESPONSE_CHECK = "probe.default_response"  # an approved path that only returned the default response
+# Derived from disclosure.sensitive_fields when a password field has MD5- or SHA-1-like values (D32, T-GRP-13).
+WEAK_HASHING_CHECK = "disclosure.weak_password_hashing"
+LISTING_CHECK = "disclosure.directory_listing"
 
 _CONFIDENCE_ORDER = ("inconclusive", "low", "medium", "high")
 _IMPACT_ORDER = ("none", "low", "medium", "high")
@@ -155,6 +159,8 @@ def _weak_points(path: PathFacts, case: Case) -> Iterable[Decision[ObservationCo
         yield _decide("low", ("T-CONF-4", "T-CONF-8"), "confidence.depends_on_missing_fields")
     if any(note.key == _INFERRED for note in case.notes):
         yield _decide("medium", ("T-CONF-3",), "confidence.inference")
+    if case.check_id == WEAK_HASHING_CHECK:
+        yield _decide("medium", ("T-CONF-12",), "confidence.shape_only")
     if len(path.repeats | path.identical) < 2:
         yield _decide("medium", ("T-CONF-3",), "confidence.one_request")
     elif not path.repeats <= case.seen_in:
@@ -206,6 +212,8 @@ _NO_CSP = Problem("no_csp", ("T-REM-9",), "T-GRP-7")
 _NO_NOSNIFF = Problem("no_nosniff", ("T-REM-11",))
 _NO_FRAME_PROTECTION = Problem("no_frame_protection", ("T-REM-11",))
 _WEAK_SCRIPTS = Problem("weak_csp_scripts", ("T-REM-12",))
+_LISTING = Problem("directory_listing", ("T-REM-15",), "T-GRP-14")
+_WEAK_HASHING = Problem("weak_password_hashing", ("T-REM-16",), "T-GRP-13")
 
 # Rules for the main page, for error pages and for all other pages.
 PageRules = tuple[str, str, str]
@@ -248,7 +256,8 @@ _PROBLEMS: dict[str, tuple[Problem, str | PageRules]] = {
     "check.disclosure.stack_trace": (_STACK_TRACE, "T-IMP-3"),
     "check.disclosure.framework_version": (_VERSION, "T-IMP-7"),
     "check.disclosure.source_map_readable": (_P("source_map", ("T-REM-14",)), "T-IMP-25"),
-    # "check.disclosure.directory_listing": TODO(idil): rule (D33). Until then it is reported without a rule.
+    "check.disclosure.directory_listing": (_LISTING, "T-IMP-42"),  # or T-IMP-43, see _directory_listing
+    "check.disclosure.weak_password_hashing": (_WEAK_HASHING, "T-IMP-44"),
 }
 # The same for cookies, where the name decides: session cookie, other cookie (T-IMP-29).
 _NO_HTTPONLY = (
@@ -290,6 +299,8 @@ def contextual_impact(case: Case) -> Decision[Impact]:
     problem, rules = _problem(case)
     if problem is _SENSITIVE:
         return _sensitive_fields(case)
+    if problem is _LISTING:
+        return _directory_listing(case)
     rule = rules if isinstance(rules, str) else _rule_for_page(case, rules)
     if case.message.key == "check.csp.script_weak":
         return _weak_scripts(case, rule)
@@ -338,7 +349,7 @@ PASSWORD_WORDS = frozenset({"password", "passwd", "pwd"})
 def weak_password_hashing(case: Case) -> list[str]:
     """Password fields whose values look like an MD5 or SHA-1 hash: the observation "weak password hashing" (D32).
 
-    Only the observation. How it changes the impact is İdil's rule and is not written yet.
+    It becomes a finding of its own (T-GRP-13), see :func:`weak_hashing_cases`.
     """
     found = []
     for note in case.notes:
@@ -352,8 +363,6 @@ def weak_password_hashing(case: Case) -> list[str]:
 
 def _sensitive_fields(case: Case) -> Decision[Impact]:
     filled = _filled_fields(case)
-    if weak_password_hashing(case):
-        pass  # TODO(idil): rule - "weak password hashing" raises the impact; rule ID and effect to be written by İdil.
     if filled is None:
         if any(note.key == "note.fields_unknown" for note in case.notes):
             raise RuleMissingError  # only in evidence that did not record emptiness
@@ -366,14 +375,25 @@ def _sensitive_fields(case: Case) -> Decision[Impact]:
     return _impact("T-IMP-1", also=[exposed])
 
 
+def _directory_listing(case: Case) -> Decision[Impact]:
+    """T-IMP-43 when at least one listed name looks sensitive; the count covers names beyond the shown ones."""
+    count = next((note for note in case.notes if note.key == "note.listing_count"), None)
+    if count is not None and int(count.params["sensitive"]) > 0:  # type: ignore[arg-type]
+        return _impact("T-IMP-43")
+    return _impact("T-IMP-42")
+
+
 # --- 3. status -------------------------------------------------------------------------------------------
 
 
 def final_status(case: Case, confidence: ObservationConfidence) -> Decision[FindingStatus]:
     if case.outcome == "issue":
+        if case.check_id == WEAK_HASHING_CHECK:  # that the value is a password hash is an assumption
+            return _decide("potential", ("T-STAT-2",), "status.assumed_password_hash")
+        listing = ("status.contents_not_requested",) if case.check_id == LISTING_CHECK else ()
         if confidence == "high":
-            return _decide("finding", ("T-STAT-1",), "status.shown_directly")
-        return _decide("potential", ("T-STAT-2",), f"status.only_{confidence}")
+            return _decide("finding", ("T-STAT-1",), "status.shown_directly", *listing)
+        return _decide("potential", ("T-STAT-2",), f"status.only_{confidence}", *listing)
     if _is_disproved(case):
         return _decide("false_alarm", ("T-STAT-3",), "status.disproved")
     if case.outcome in ("pass", "inconclusive"):
@@ -482,6 +502,20 @@ def _without_repetition(notes: Iterable[Message]) -> tuple[Message, ...]:
     return tuple(found)
 
 
+def weak_hashing_cases(cases: Iterable[Case]) -> list[Case]:
+    """T-GRP-13: weak password hashing is its own finding. It comes from the same check result as the sensitive fields."""
+    found = []
+    for case in cases:
+        if case.check_id != "disclosure.sensitive_fields" or case.outcome != "issue":
+            continue
+        fields = weak_password_hashing(case)
+        if fields:
+            rows = tuple(n for n in case.notes if n.key == "note.field_row.filled" and n.params["field"] in fields)
+            message = _say("check.disclosure.weak_password_hashing", fields=fields)
+            found.append(replace(case, check_id=WEAK_HASHING_CHECK, message=message, notes=rows))
+    return found
+
+
 def default_response_cases(
     facts: Mapping[str, PathFacts], evidence: Mapping[str, Collection[str]], baseline: Baseline
 ) -> list[Case]:
@@ -525,6 +559,7 @@ class _Group:
     remediation: list[str] = field(default_factory=list)
     paths: list[PathAssessment] = field(default_factory=list)
     contributing: list[Contribution] = field(default_factory=list)
+    related: list[tuple[_Group, str | None]] = field(default_factory=list)  # other groups about the same path
 
 
 def evaluate(
@@ -542,6 +577,7 @@ def evaluate(
     results = list(results)
     cases = build_cases([r for r in results if r.outcome != "not_applicable"], facts, evidence, baseline)
     cases += default_response_cases(facts, evidence, baseline)
+    cases += weak_hashing_cases(cases)
     groups: dict[object, _Group] = {}
     without_rule: list[NoRule] = []
     issues = {(c.check_id, c.target_path) for c in cases if c.outcome == "issue"}
@@ -552,6 +588,7 @@ def evaluate(
         except RuleMissingError as error:
             without_rule.append(NoRule(case.check_id, case.target_path, case.message, _say(error.reason), tuple(case.notes)))
     _add_denied(groups, denied_with_500 or {}, without_rule)
+    _link_weak_hashing(groups)
     not_applicable = [result for result in results if result.outcome == "not_applicable"]
     return Assessment([_finding(group, now) for group in groups.values()], not_applicable, without_rule)
 
@@ -587,6 +624,10 @@ def _add(groups: dict[object, _Group], case: Case, assessed: PathAssessment, iss
     if problem is _SENSITIVE:
         group = _sensitive_group(groups, case.target_path)
         _describe_sensitive(group, case)
+    elif problem in (_LISTING, _WEAK_HASHING):  # T-GRP-14 and T-GRP-13: one finding per path
+        params = {"fields": list(case.message.params["fields"])} if problem is _WEAK_HASHING else {}  # type: ignore[arg-type]
+        group = groups.setdefault((problem, case.target_path), _new_group(problem, **params))
+        group.remediation += [r for r in problem.remediation if r not in group.remediation]
     else:
         remediation = problem.remediation
         if problem is _VERSION and ("disclosure.stack_trace", case.target_path) in issues:
@@ -613,6 +654,16 @@ def _describe_sensitive(group: _Group, case: Case) -> None:
         names = sorted({last_part(name) for name in filled})
         described = _new_group(_SENSITIVE_BY_PATH.get(case.target_path or "", _SENSITIVE), fields=names)
     group.title, group.description = described.title, described.description
+
+
+def _link_weak_hashing(groups: dict[object, _Group]) -> None:
+    """T-GRP-13: the weak-hashing finding and the finding about the exposed fields name each other."""
+    for key, group in groups.items():
+        if isinstance(key, tuple) and key and key[0] is _WEAK_HASHING:
+            other = groups.get((_SENSITIVE, key[1]))
+            if other is not None:
+                group.related.append((other, key[1]))
+                other.related.append((group, key[1]))
 
 
 def _contribution(case: Case) -> Contribution:
@@ -655,4 +706,5 @@ def _finding(group: _Group, now: datetime) -> Finding:
         paths=group.paths,
         contributing=group.contributing,
         remediation=list(dict.fromkeys(group.remediation)),
+        related=[RelatedFinding(title=other.title, target_path=target) for other, target in group.related],
     )

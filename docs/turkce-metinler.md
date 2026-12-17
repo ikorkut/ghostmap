@@ -1,7 +1,7 @@
 # Türkçe metinler: inceleme listesi
 
 Durum: drafted by AI, reviewed by İdil.
-İncelenmesi bekleyen yeni metinler: 104 (⏳ ile işaretli).
+İncelenmesi bekleyen yeni metinler: 121 (⏳ ile işaretli).
 
 Bu dosya `tr.json` ve `en.json` dosyalarından üretilir; elle değiştirilmez. Düzeltmeler
 `src/ghostmap/i18n/tr.json` dosyasına yazılır. `{fields}` gibi parçaların yerine raporda değer gelir;
@@ -81,6 +81,10 @@ bunlara ek eklenmez.
 | `finding.server_name.description` | A response header shows the software of the server, without a version number. | Bir yanıt başlığı, sunucunun yazılımını sürüm numarası olmadan gösteriyor. |
 | `finding.source_map.title` | The original source code can be downloaded | Özgün kaynak kod indirilebiliyor |
 | `finding.source_map.description` | The source map of the main script can be read by anyone. | Ana betiğin source map dosyasını herkes okuyabiliyor. |
+| `finding.directory_listing.title` ⏳ | Directory listing | Dizin listesi |
+| `finding.directory_listing.description` ⏳ | The server lists the files of a folder to anyone. GhostMap recorded only their names and never requested the files. | Sunucu bir klasördeki dosyaları herkese listeliyor. GhostMap yalnızca adlarını kaydetti, dosyaları hiç istemedi. |
+| `finding.weak_password_hashing.title` ⏳ | Weak password hashing | Zayıf parola özeti |
+| `finding.weak_password_hashing.description` ⏳ | Password fields hold values that look like MD5 or SHA-1 hashes: {fields}. Such hashes are fast to crack. | Parola alanlarında MD5 ya da SHA-1 özetine benzeyen değerler var: {fields}. Bu tür özetler hızla kırılabilir. |
 
 ## Çözüm önerileri (T-REM)
 
@@ -112,6 +116,10 @@ bunlara ek eklenmez.
 | `remediation.T-REM-13.example` | `res.cookie('sid', id, { httpOnly: true, secure: true, sameSite: 'lax' })` | `res.cookie('sid', id, { httpOnly: true, secure: true, sameSite: 'lax' })` |
 | `remediation.T-REM-14.principle` | Do not name the server software in headers. Do not deploy source maps, or allow them only for developers. | Başlıklarda sunucu yazılımının adını yazmayın. Source map dosyalarını yayınlamayın veya yalnızca geliştiricilere açın. |
 | `remediation.T-REM-14.example` | `app.disable('x-powered-by')`, and leave `.map` files out of the deployed folder. | `app.disable('x-powered-by')` kullanın ve `.map` dosyalarını yayınlanan klasöre koymayın. |
+| `remediation.T-REM-15.principle` ⏳ | Disable directory listing and move files that must not be public out of the web root. | Dizin listelemeyi kapatın ve herkese açık olmaması gereken dosyaları web kök dizininin dışına taşıyın. |
+| `remediation.T-REM-15.example_general` ⏳ | Do not use `serve-index` in Express; nginx `autoindex off`; Apache `Options -Indexes`. | Express'te `serve-index` kullanmayın; nginx'te `autoindex off`; Apache'de `Options -Indexes`. |
+| `remediation.T-REM-16.principle` ⏳ | Store passwords with a slow, salted algorithm; MD5 and SHA-1 are not suitable for passwords. | Parolaları yavaş ve tuzlanmış bir algoritmayla saklayın; MD5 ve SHA-1 parolalar için uygun değildir. |
+| `remediation.T-REM-16.example_general` ⏳ | bcrypt, scrypt or Argon2. | bcrypt, scrypt ya da Argon2. |
 
 ## Etki gerekçeleri (T-IMP)
 
@@ -152,6 +160,9 @@ bunlara ek eklenmez.
 | `impact.T-IMP-38` | As T-IMP-24, with less detail. | T-IMP-24 gibi, ama daha az ayrıntı verir. |
 | `impact.T-IMP-39` | Not the main application page (T-IMP-5). | Ana uygulama sayfası değil (T-IMP-5). |
 | `impact.T-IMP-41` | A report-only policy is present but not enforced. | Report-only bir politika var ama uygulanmıyor. |
+| `impact.T-IMP-42` ⏳ | The content of a folder is listed publicly; this makes it easy to find files that should be hidden. | Bir klasörün içeriği herkese açık listeleniyor; bu, gizli kalması gereken dosyaların bulunmasını kolaylaştırır. |
+| `impact.T-IMP-43` ⏳ | What is at risk can be seen concretely. | Risk altındaki şey somut olarak görülüyor. |
+| `impact.T-IMP-44` ⏳ | After a leak the passwords can be cracked easily. | Bir sızıntıda parolalar kolayca kırılabilir. |
 
 ## Güven gerekçeleri (T-CONF)
 
@@ -169,6 +180,7 @@ bunlara ek eklenmez.
 | `confidence.seen_stays_observed` | Not all fields were recorded, but a problem that was seen stays observed. | Alanların hepsi kaydedilmedi, ama görülmüş bir sorun görülmüş olarak kalır. |
 | `confidence.baseline_drift` | Baseline drift: measurement conditions changed during the run. | Baseline drift: ölçüm koşulları çalıştırma sırasında değişti. |
 | `confidence.baseline_unchecked` | Baseline could not be checked at the end of the run. | Çalıştırmanın sonunda baseline kontrol edilemedi. |
+| `confidence.shape_only` ⏳ | Only the shape of the values was seen; a value that looks like a hash may also be a random ID. | Yalnızca değerlerin biçimi görüldü; özete benzeyen bir değer rastgele bir kimlik de olabilir. |
 
 ## Diğer gerekçeler
 
@@ -186,6 +198,8 @@ bunlara ek eklenmez.
 | `norule.existence_unclear` | Existence is claimed, but the response was not told apart from the default one. | Varlık iddia ediliyor, ama yanıt varsayılan yanıttan ayırt edilemedi. |
 | `norule.no_finding` | There is no finding it could contribute to. | Katkıda bulunabileceği bir bulgu yok. |
 | `contribution.denied_with_500` | Access is denied with status 500 ("Blocked illegal activity"). | Erişim, durum kodu 500 ile reddediliyor ("Blocked illegal activity"). |
+| `status.contents_not_requested` ⏳ | File contents were deliberately not requested (D29). | Dosya içerikleri bilerek istenmedi (D29). |
+| `status.assumed_password_hash` ⏳ | That the values are password hashes is an assumption. | Değerlerin parola özeti olması bir varsayım. |
 
 ## Doğruluk ölçümü
 
@@ -414,6 +428,8 @@ bunlara ek eklenmez.
 | `ui.listing.sensitive_looking` ⏳ | looks sensitive | hassas görünüyor |
 | `ui.listing.plain` ⏳ | – | – |
 | `ui.listing.never_requested` ⏳ | name only; the file is never requested | yalnızca ad; dosya hiçbir zaman istenmez |
+| `ui.fix.example_general` ⏳ | Example: | Örnek: |
+| `ui.related` ⏳ | Related finding: | İlgili bulgu: |
 
 ## Kontrol sonuçları
 
@@ -495,6 +511,7 @@ bunlara ek eklenmez.
 | `check.probe.default_response` | Indistinguishable from the server's default response. | Sunucunun varsayılan yanıtından ayırt edilemiyor. |
 | `check.disclosure.directory_listing` ⏳ | The answer is a directory listing: anyone can see the names of the files in this folder. GhostMap never requests the listed files (D29). | Yanıt bir dizin listesi: bu klasördeki dosyaların adlarını herkes görebiliyor. GhostMap listedeki dosyaları hiçbir zaman istemez (D29). |
 | `check.disclosure.no_directory_listing` ⏳ | The answer is not a directory listing. | Yanıt bir dizin listesi değil. |
+| `check.disclosure.weak_password_hashing` ⏳ | Password fields with values that look like MD5 or SHA-1 hashes: {fields}. | MD5 ya da SHA-1 özetine benzeyen değerler içeren parola alanları: {fields}. |
 
 ## Kontrol notları
 
