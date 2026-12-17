@@ -10,6 +10,7 @@ Status: **planned** = part of the challenge work; **after challenge** = not star
 | 4 | Open-source release | medium | after challenge |
 | 5 | Regression module | medium | after challenge |
 | 6 | Broader accuracy measurement | medium | after challenge |
+| 7 | Authenticated mode and two-account access check | high | planned (after the official passive run) |
 
 ## 1. Passive JS security observations
 
@@ -68,3 +69,13 @@ Compare two runs and report new or removed surfaces and lost protections.
 **Priority:** medium · **Status:** after challenge
 
 The extended version of item 2: measure the accuracy against Juice Shop's documented vulnerabilities more broadly.
+
+## 7. Authenticated mode and two-account access check
+
+**Priority:** high · **Status:** planned (after the official passive run)
+
+Authenticated mode and two-account access check: optional modes (passive default, --authenticated, --safe-active), each gated by
+RoE. In authenticated mode GhostMap uses sessions of two test accounts created by hand and still sends only GET/HEAD. Two-account
+check: with account A's session, request resources known to belong to account B (IDs come from B's own session, never guessed) to
+detect broken access control (IDOR). No payloads, no password attempts. Measured with a separate reference profile; the frozen
+passive reference list does not change. Ask the organiser whether authenticated scanning is in scope.
