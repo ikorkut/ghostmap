@@ -319,6 +319,22 @@
 </tbody>
 </table></div>
 {% else %}<p>{{ t("ui.accuracy.none") }}</p>{% endif %}
+{% if a.naive %}
+<h4>{{ t("ui.accuracy.naive.heading") }}</h4>
+<p>{{ t("ui.accuracy.naive.intro") }}</p>
+<table>
+<thead><tr><th></th><th>{{ t("ui.accuracy.naive.reported") }}</th><th>{{ t("ui.accuracy.naive.duplicates") }}</th><th>{{ t("ui.accuracy.naive.false_alarms") }}</th></tr></thead>
+<tbody>
+<tr><td>{{ t("ui.accuracy.naive.ghostmap") }}</td><td>{{ a.ghostmap_reported }}</td><td>–</td><td>{{ m(a.ghostmap_verdict()) }}</td></tr>
+{% for s in a.naive %}
+<tr><td>{{ t("ui.accuracy.naive." ~ s.variant) }}</td><td>{{ s.total }}</td><td>{{ s.by_class["duplicate"] }}</td>
+<td>{% if s.false_alarms is none %}{{ t("ui.accuracy.naive.pending", count=s.by_class["false_alarm_candidate"]) }}{% else %}{{ s.false_alarms }}{% endif %}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+<p>{{ t("ui.accuracy.naive.conservative") }}</p>
+<p class="note">{{ t("ui.accuracy.naive.details", path="docs/accuracy/naive-" ~ r.run.name ~ ".md") }}</p>
+{% endif %}
 <p class="note">{{ t("ui.accuracy.reference", sha=a.reference_sha256) }}</p>
 </section>
 {% endif %}

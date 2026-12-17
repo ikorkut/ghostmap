@@ -710,3 +710,21 @@ The cache rule is limited to sensitive responses so that it does not warn about 
   `/metrics` must not count as found; a redirect is an answer. The AI made the definition stricter than the approved wording
   ("answered") before asking; İdil approved it afterwards on 2026-12-17.
 - Method: [accuracy.md](accuracy.md).
+
+## D28. Comparison with two simulated naive scanners
+
+- **Decision:** the accuracy measurement also shows what a scanner without GhostMap's context would report from the same
+  stored responses. No request is sent. Both variants are called "simulated naive scanner"; no real tool is named, and the
+  report describes exactly what each one does.
+- **(a) naive-judging:** no trust layer and no canaries. It sees GhostMap's probe and source-map responses, not the canary
+  requests. Every 200 answer counts as "this endpoint or file exists"; every check result with outcome `issue` is reported on
+  its own, one finding per check and path, without grouping, confidence or status.
+- **(b) naive-context:** as (a), and every `not_applicable` result also counts as an issue, as a typical header scanner would
+  report HSTS on HTTP, or CSP and frame protection on JSON answers.
+- **Why two variants:** part of GhostMap's context is not in the trust engine but in the checks themselves (their
+  `not_applicable` rules). Comparing only with (a) would hide this.
+- **False-alarm candidates:** an existence claim whose answer has the same bytes as the home page (the home page's own hash
+  from `collection.json`, not the canary, so the test is not circular); in (b), every result that is "not applicable in this
+  context". Every candidate goes to İdil with its evidence ID and reason; only her approved list counts.
+- **Where:** `reports/<run>/naive.json` and `naive.md`, a document in `docs/accuracy/`, and a short paragraph in the HTML accuracy
+  section (only through `measure`), next to GhostMap's numbers. Decided by İdil.

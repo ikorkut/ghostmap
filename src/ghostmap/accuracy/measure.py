@@ -104,6 +104,7 @@ def measure(
         ),
         challenges=results,
         not_on_list=_not_on_list(facts, reference, verdicts),
+        ghostmap_reported=len(report.findings) + len(report.potential),
     )
 
 

@@ -1,7 +1,7 @@
 # Türkçe metinler: inceleme listesi
 
 Durum: drafted by AI, reviewed by İdil.
-İncelenmesi bekleyen yeni metinler: 56 (⏳ ile işaretli).
+İncelenmesi bekleyen yeni metinler: 71 (⏳ ile işaretli).
 
 Bu dosya `tr.json` ve `en.json` dosyalarından üretilir; elle değiştirilmez. Düzeltmeler
 `src/ghostmap/i18n/tr.json` dosyasına yazılır. `{fields}` gibi parçaların yerine raporda değer gelir;
@@ -239,6 +239,21 @@ bunlara ek eklenmez.
 | `ui.accuracy.miss.check_found_nothing` ⏳ | The check {check} found nothing. | Şu kontrol bir şey bulmadı: {check}. |
 | `ui.accuracy.miss.not_implemented` ⏳ | Observations in the JavaScript code (D20, rule {rule}) are not implemented yet. | JavaScript kodundaki gözlemler (D20, kural {rule}) henüz yok. |
 | `ui.accuracy.miss.other_category` ⏳ | {path} was found, but not as a client route. | {path} bulundu, ama istemci yolu olarak değil. |
+| `ui.accuracy.naive.heading` ⏳ | Compared with two simulated naive scanners | İki benzetilmiş naif tarayıcıyla karşılaştırma |
+| `ui.accuracy.naive.intro` ⏳ | Both are simulations on the same stored responses, not real tools, and no request was sent for them. They use GhostMap's checks but not its judging. | İkisi de aynı kayıtlı yanıtlar üzerinde yapılmış benzetimdir, gerçek araçlar değildir; onlar için hiçbir istek gönderilmedi. GhostMap'in kontrollerini kullanırlar, ama değerlendirmesini kullanmazlar. |
+| `ui.accuracy.naive.naive_judging` ⏳ | Simulated naive scanner (a): no trust layer and no canary requests. Every 200 answer is reported as "exists", and every problem a check found is reported once for each path. | Benzetilmiş naif tarayıcı (a): güven katmanı ve kanarya isteği yok. Her 200 yanıtı "var" diye raporlanır; bir kontrolün bulduğu her sorun her yol için ayrı raporlanır. |
+| `ui.accuracy.naive.naive_context` ⏳ | Simulated naive scanner (b): as (a), and every result that GhostMap's checks call "not applicable" is reported as a problem too, for example HSTS over HTTP. | Benzetilmiş naif tarayıcı (b): (a) gibi; ayrıca GhostMap'in kontrollerinin "geçerli değil" dediği her sonuç da sorun olarak raporlanır, örneğin HTTP üzerinde HSTS. |
+| `ui.accuracy.naive.ghostmap` ⏳ | GhostMap (findings and potential findings) | GhostMap (bulgular ve olası bulgular) |
+| `ui.accuracy.naive.reported` ⏳ | Reported | Raporlanan |
+| `ui.accuracy.naive.duplicates` ⏳ | Same cause on another path | Aynı neden, başka yol |
+| `ui.accuracy.naive.false_alarms` ⏳ | False alarms | Yanlış alarmlar |
+| `ui.accuracy.naive.pending` ⏳ | {count} candidates, review pending | {count} aday, inceleme bekliyor |
+| `ui.accuracy.naive.details` ⏳ | Details, with every candidate and its evidence ID: {path} | Ayrıntılar, her aday ve kanıt kimliğiyle: {path} |
+| `ui.accuracy.naive.reason.same_bytes_as_home_page` ⏳ | The answer has the same bytes as the home page: the application answers unknown paths with it. | Yanıt ana sayfayla aynı baytlara sahip: uygulama bilinmeyen yollara bu sayfayla yanıt veriyor. |
+| `ui.accuracy.naive.reason.not_applicable_here` ⏳ | Not applicable in this context: GhostMap's check {check} does not apply to this answer. | Bu bağlamda geçerli değil: GhostMap'in {check} kontrolü bu yanıt için geçerli değil. |
+| `ui.accuracy.naive.conservative` ⏳ | Real header scanners may also report missing CSP or frame protection on JSON responses; this simulation does not count such rows, so its false-alarm numbers are deliberately conservative. | Gerçek başlık tarayıcıları JSON yanıtlarda da CSP veya çerçeve korumasının eksik olduğunu raporlayabilir; bu benzetim bu tür satırları saymaz, bu yüzden yanlış alarm sayıları bilerek temkinlidir. |
+| `ui.accuracy.naive.ghostmap_real` ⏳ | {real} of {total} findings are real weaknesses ({off_list} not on the list, {matched} matched challenges) | gerçek zayıflık: {total} bulgudan {real} (listede olmayan {off_list}, challenge'larla eşleşen {matched}) |
+| `ui.accuracy.naive.verdicts_pending` ⏳ | not known yet: verdicts are pending (see above) | henüz bilinmiyor: kararlar bekleniyor (yukarıya bakın) |
 
 ## Arayüz
 

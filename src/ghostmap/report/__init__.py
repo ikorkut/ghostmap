@@ -5,6 +5,7 @@ Everything comes from the evidence folder. Nothing is sent, and the evidence is 
 
 from __future__ import annotations
 
+import json
 import os
 from collections.abc import Sequence
 from pathlib import Path
@@ -36,13 +37,22 @@ def write_report(
 
 
 def write_built(
-    report: Report, reports_root: Path, languages: Sequence[Language], accuracy: AccuracySection | None = None
+    report: Report,
+    reports_root: Path,
+    languages: Sequence[Language],
+    accuracy: AccuracySection | None = None,
+    extra: dict[str, str] | None = None,
 ) -> list[Path]:
+    """``extra``: more files of the measurement (for example ``naive.json``, ``naive.md``), checked like the others."""
     check_data(report.model_dump(mode="json"))
     contents = {"report.json": report.model_dump_json(indent=2) + "\n"}
     if accuracy is not None:
         check_data(accuracy.model_dump(mode="json"))
         contents["accuracy.json"] = accuracy.model_dump_json(indent=2) + "\n"
+    for name, text in (extra or {}).items():
+        if name.endswith(".json"):
+            check_data(json.loads(text))
+        contents[name] = text
     for language in languages:
         contents[f"report.{language}.html"] = render_html(report, language, languages, accuracy)
     for text in contents.values():

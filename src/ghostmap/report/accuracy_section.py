@@ -37,6 +37,15 @@ class NotOnList(_Model):
     note: str | None
 
 
+class NaiveSummary(_Model):
+    """Counts of one simulated naive scanner (D28). ``false_alarms`` is None until İdil reviewed the candidates."""
+
+    variant: Literal["naive_judging", "naive_context"]
+    total: int
+    by_class: dict[str, int]
+    false_alarms: int | None
+
+
 class AccuracySection(_Model):
     label: Literal["development", "official"]
     reference_sha256: str
@@ -46,3 +55,14 @@ class AccuracySection(_Model):
     out_of_scope_by_reason: dict[str, int]
     challenges: list[ChallengeResult]
     not_on_list: list[NotOnList]
+    ghostmap_reported: int  # findings and potential findings
+    naive: list[NaiveSummary] = []
+
+    def ghostmap_verdict(self) -> Message:
+        """How many of GhostMap's findings are real: matched challenges plus findings off the list judged real."""
+        if any(n.verdict == "pending" for n in self.not_on_list):
+            return Message(key="ui.accuracy.naive.verdicts_pending", params={})
+        off_list = sum(n.verdict == "real" for n in self.not_on_list)
+        matched = self.ghostmap_reported - len(self.not_on_list)
+        params = {"real": matched + off_list, "total": self.ghostmap_reported, "off_list": off_list, "matched": matched}
+        return Message(key="ui.accuracy.naive.ghostmap_real", params=params)

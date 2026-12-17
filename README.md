@@ -26,7 +26,7 @@ python3 -m venv .venv
 .venv/bin/ghostmap scan --name trial
 .venv/bin/ghostmap verify evidence/raw/<date>-trial --expected-head <hash>
 .venv/bin/ghostmap report evidence/raw/<date>-trial --expected-head <hash> --lang both
-.venv/bin/ghostmap measure evidence/raw/<date>-trial --label development --expected-head <hash>
+.venv/bin/ghostmap measure evidence/raw/<date>-trial --label development --expected-head <hash> [--naive]
 ```
 
 `scan` sends only the requests in `policy/approved_probes.json`, plus the fixed requests described in the

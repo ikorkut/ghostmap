@@ -704,3 +704,21 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 **Kontroller:** 1118 test geçti; 15 bozmanın 15'i yakalanıyor.
 
 **Sonradan (2026-12-17):** İdil "yanıtlandı" tanımını (200–399, varsayılan yanıt değil) onayladı; karar D27'ye gerekçesiyle yazıldı. İdil 7 bulgunun hepsini gerçek zayıflık olarak değerlendirdi (`docs/accuracy/verdicts-2026-12-16-trial-2.json`). Raporun Limitations bölümüne, kapsam dışı her sebep için iki dilde birer cümle eklendi; bu metinler İdil'in incelemesini bekliyor.
+
+---
+
+## Benzetilmiş naif tarayıcılar (2026-12-17, D28)
+
+**Ne yapıldı?** `ghostmap measure --naive`, trial-2'nin kayıtlı yanıtları üzerinde iki "naif tarayıcı" benzetimi yapar; yeni istek göndermez. (a) güven katmanı ve kanarya olmadan her 200 yanıtını "var", her sorunu her yol için ayrı raporlar. (b) buna ek olarak kontrollerin "geçerli değil" dediği sonuçları da sorun sayar.
+
+**Anlatırken işe yarayacak noktalar**
+- **Neden iki varyant?** GhostMap'in bağlam bilgisinin bir kısmı Trust'ta değil, kontrollerin içindeki "geçerli değil" kurallarında. Yalnızca (a) bu değeri göstermezdi.
+- **Döngüsel değil:** "Ana sayfayla aynı baytlar" ölçütü kanaryayı değil, ana sayfanın kendi özetini kullanır.
+- **Aday, yanlış alarm değildir:** yalnızca İdil'in onayladığı adaylar yanlış alarm sayılır.
+- **Kanarya yolları çıkarılır:** naif bir tarayıcı kanarya göndermez; trial-2'de kontrol sonuçlarında 4 kanarya yolu vardı.
+
+**trial-2:** GhostMap 9, (a) 88, (b) 172 bulgu raporluyor. İdil 85 adayın hepsine karar verdi: (a)'da 1, (b)'de 58 yanlış alarm (`/main.js.map`, HTTP üzerinde HSTS, hassas alan içermeyen yanıtlarda önbellek). CSP alt yönergelerinin 27 satırı yanlış alarm değil, "CSP yok" bulgusunun tekrarı sayıldı. JSON yanıtlarda CSP ve çerçeve koruması satırları bilerek eklenmedi: gözlenmemiş sonuç üretmek olurdu; bu yüzden sayılar temkinli.
+
+**Düzeltme (İdil):** Tablodaki GhostMap satırı yanlıştı ("7'nin 7'si"). GhostMap 9 bulgu raporladı: 7'si listede yok ve gerçek, 2'si challenge'larla eşleşti. Sayı artık kararlardan hesaplanıyor; bir karar eksikse "henüz bilinmiyor" yazıyor.
+
+**Kontroller:** 1131 test geçti; 11 bozmanın 11'i yakalanıyor.

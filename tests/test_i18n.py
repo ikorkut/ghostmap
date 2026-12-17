@@ -95,6 +95,7 @@ def report_keys() -> set[str]:
         "ui.accuracy.label.": ("development", "official"),
         "ui.accuracy.result.": RESULTS,
         "ui.accuracy.first_step.": ("shown", "not_shown"),
+        "ui.accuracy.naive.": ("naive_judging", "naive_context"),
         "ui.accuracy.reason.": get_args(ReasonCode),
         "ui.accuracy.verdict.": ("real", "false_alarm", "pending"),
     }

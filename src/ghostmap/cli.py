@@ -294,6 +294,7 @@ def measure(
     label: Annotated[Literal["development", "official"], typer.Option(help="official only for an official run.")],
     expected_head: Annotated[str | None, typer.Option(help="Head hash that was kept outside the folder.")] = None,
     lang: Annotated[Literal["en", "tr", "both"], typer.Option(help="Language of the HTML report.")] = "both",
+    naive: Annotated[bool, typer.Option(help="Also simulate two naive scanners on the same responses (D28).")] = False,
 ) -> None:
     """Compare a finished run with the frozen reference list and write the report with an accuracy section (D27).
 
@@ -301,6 +302,7 @@ def measure(
     """
     from ghostmap.accuracy.measure import MeasureError, load_verdicts
     from ghostmap.accuracy.measure import measure as compare
+    from ghostmap.accuracy.naive import load_review, markdown, simulate
     from ghostmap.accuracy.reference import load as load_reference
 
     root = PROJECT_ROOT
@@ -308,13 +310,25 @@ def measure(
         report = build_report(folder, stored_head(folder, expected_head, root), git_state(root)[0])
         verdicts = load_verdicts(root / "docs" / "accuracy" / f"verdicts-{report.run.name}.json")
         section = compare(report, folder, load_reference(), label, verdicts)
-        written = write_built(report, root / "reports", LANGUAGES if lang == "both" else (lang,), section)
+        extra = {}
+        if naive:
+            review = load_review(root / "docs" / "accuracy" / f"naive-review-{report.run.name}.json")
+            simulated = simulate(report, folder, review)
+            section = section.model_copy(update={"naive": simulated.summaries})
+            extra = {
+                "naive.json": simulated.model_dump_json(indent=2) + "\n",
+                "naive.md": markdown(simulated, section),
+            }
+        written = write_built(report, root / "reports", LANGUAGES if lang == "both" else (lang,), section, extra)
     except (OSError, ValueError, KeyError, MeasureError) as error:
         typer.echo(f"No measurement: {error}", err=True)
         raise typer.Exit(1) from error
     typer.echo(f"Measured {report.run.name} ({label}): " + ", ".join(f"{k} {v}" for k, v in section.counts.items()))
     typer.echo(f"Findings without a challenge: {len(section.not_on_list)}, verdict pending: "
                f"{sum(n.verdict == 'pending' for n in section.not_on_list)}")
+    for summary in section.naive:
+        counts = ", ".join(f"{name} {count}" for name, count in summary.by_class.items())
+        typer.echo(f"Simulated {summary.variant}: {summary.total} findings, {counts}")
     for path in written:
         typer.echo(f"Written: {path}")
 

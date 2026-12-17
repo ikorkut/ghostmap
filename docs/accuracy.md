@@ -54,6 +54,26 @@ It checks the evidence, reads the frozen list and writes `reports/<run>/accuracy
 - Findings that answer no challenge are listed. A person's verdict for each one is read from
   `docs/accuracy/verdicts-<run>.json`; until it exists, the report says "verdict pending".
 
+## Simulated naive scanners (D28)
+
+`ghostmap measure ... --naive` also simulates two naive scanners on the same stored responses; nothing is sent. They are
+simulations, not real tools.
+
+- **(a) naive-judging:** no trust layer, no canary requests. Every 200 answer of a probe or the source map is reported as
+  "exists"; every `issue` of a check is reported once for each path. Check results on canary paths are left out.
+- **(b) naive-context:** as (a), and every `not_applicable` result is reported as a problem too.
+- Each naive finding is classed: `same_as_ghostmap` (the check and path of a GhostMap finding), `duplicate` (a path GhostMap
+  shows inside a finding), `dropped_by_trust` (GhostMap did not report it), `existence_claim`, `false_alarm_candidate`.
+- Candidates: an "exists" claim whose answer has the bytes of the home page (its hash in `collection.json`, not the canary),
+  and in (b) every `not_applicable` result. Only the candidates İdil decided as false alarms in
+  `docs/accuracy/naive-review-<run>.json` count.
+- Real header scanners may also report missing CSP or frame protection on JSON responses; this simulation does not count
+  such rows, so its false-alarm numbers are deliberately conservative. (GhostMap's CSP and frame checks look only at HTML
+  answers, so such rows would be results nobody observed.)
+- İdil decides every candidate: `false_alarm`, or `duplicate` (the same root cause as a GhostMap finding, counted as a
+  duplicate, not as a false alarm). A review that leaves a candidate undecided is refused.
+- Output: `reports/<run>/naive.json`, `naive.md` (copied to `docs/accuracy/naive-<run>.md`) and a short table in the HTML.
+
 ## Runs
 
 - `trial-2`: development measurement. Its results were known before the list was frozen.
