@@ -1,6 +1,6 @@
 # Türkçe metinler: inceleme listesi
 
-Durum: drafted by AI, pending review by İdil.
+Durum: drafted by AI, reviewed by İdil.
 
 Bu dosya `tr.json` ve `en.json` dosyalarından üretilir; elle değiştirilmez. Düzeltmeler
 `src/ghostmap/i18n/tr.json` dosyasına yazılır. `{fields}` gibi parçaların yerine raporda değer gelir;

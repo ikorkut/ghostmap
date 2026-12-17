@@ -2,6 +2,7 @@
 
 import json
 import re
+from dataclasses import replace
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -16,7 +17,7 @@ from ghostmap.evidence import EvidenceWriter
 from ghostmap.i18n import LANGUAGES, TranslationError, load
 from ghostmap.models import Message
 from ghostmap.probe_policy import NOT_APPROVED
-from ghostmap.report import ReportError, build_report, render, write_report
+from ghostmap.report import ReportError, build, build_report, render, write_report
 from ghostmap.report.privacy import PrivacyError, check_data, check_text
 
 RUN = "2026-01-01-test"
@@ -240,8 +241,15 @@ def test_findings_show_reasons_rules_and_correction(written: dict) -> None:
     text = Page(written["report.en.html"]).text
     for part in ("User data can be read without logging in", "Why this rating", "T-IMP-1", "Fix:", "Require a session", "E-00"):
         assert part in text
-    assert "Türkçe metinler taslaktır." in written["report.tr.html"]
-    assert "taslak" not in written["report.en.html"]
+
+
+def test_a_draft_notice_is_shown_only_while_the_catalogue_has_one(written: dict) -> None:
+    assert "taslaktır" not in written["report.tr.html"]
+    report = build.Report.model_validate_json(written["report.json"])
+    real = render.load
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(render, "load", lambda language: replace(real(language), notice="Türkçe metinler taslaktır."))
+        assert "Türkçe metinler taslaktır." in render.render_html(report, "tr", ["tr"])
 
 
 def test_values_from_the_server_are_escaped(written: dict) -> None:

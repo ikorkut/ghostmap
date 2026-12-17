@@ -110,7 +110,7 @@ def test_every_key_in_the_code_has_a_text_and_every_text_is_used() -> None:
 
 
 def test_turkish_texts_are_marked_until_they_are_reviewed() -> None:
-    assert TR.status == "drafted by AI, pending review by İdil"
+    assert TR.status == "drafted by AI, reviewed by İdil"
 
 
 # --- formatting

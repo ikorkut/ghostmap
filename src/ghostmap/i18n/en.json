@@ -1,7 +1,7 @@
 {
  "_meta": {
   "language": "en",
-  "status": "rule texts: docs/trust-rules.md; other texts drafted by AI, pending review by İdil"
+  "status": "rule texts: docs/trust-rules.md; other texts drafted by AI, reviewed by İdil"
  },
  "messages": {
   "confidence.no_data": "There is no data to decide.",

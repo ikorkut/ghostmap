@@ -1,8 +1,7 @@
 {
  "_meta": {
   "language": "tr",
-  "status": "drafted by AI, pending review by İdil",
-  "notice": "Türkçe metinler taslaktır."
+  "status": "drafted by AI, reviewed by İdil"
  },
  "messages": {
   "confidence.no_data": "Karar vermek için veri yok.",

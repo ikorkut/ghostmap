@@ -201,3 +201,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** `src/ghostmap/report/` (new), `src/ghostmap/i18n/` (report texts, `review.py`), `src/ghostmap/cli.py`, `tests/test_report.py` (new), `tests/test_{i18n,trust}.py`, `docs/turkce-metinler.md` (generated), `README.md`, `docs/{decisions,story-notes,aciklamalar}.md`, `pyproject.toml`, `requirements.lock`, `.gitignore`
 - **AI generated:** Report model, privacy check, HTML template and style, `ghostmap report`, English and Turkish report texts (draft), review list of all texts, tests; 19 mutation checks on a copy (five missing tests found and added); report of `trial-2` in both languages, looked at in a browser on screen, on a narrow screen and as a print preview.
 - **İdil changed/decided:** The plan; the visual design (colours, fonts, order, the ghost, no dark theme or badges); plain-language findings with the reasons in a section to open; two languages; the draft note on the Turkish page until the texts are approved. The Turkish texts are waiting for İdil's review.
+
+## 2026-12-16/17 — Turkish and English texts approved
+
+- **Module/files:** `src/ghostmap/i18n/{tr,en}.json`, `tests/test_{i18n,report}.py`, `docs/{decisions,aciklamalar,turkce-metinler}.md`
+- **AI generated:** Removal of the draft notice, new status in both catalogues, adjusted tests.
+- **İdil changed/decided:** Reviewed the report and the Turkish texts and approved them (2026-12-16); approved the English texts too (2026-12-17).

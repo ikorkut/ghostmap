@@ -664,7 +664,9 @@ The cache rule is limited to sensitive responses so that it does not warn about 
   with it.
 - **Turkish grammar:** no suffix is attached to a parameter, and nothing is converted to upper case by CSS (i/İ, ı/I).
 - **Levels stay in Python**, so a translation can never change a judgement.
-- **Review:** the Turkish texts are a draft by the AI. The Turkish HTML says so until İdil has approved them.
+- **Review:** the English and Turkish texts were drafted by the AI (the rule texts come from `docs/trust-rules.md`). İdil
+  reviewed and approved the Turkish texts on 2026-12-16 and the English texts on 2026-12-17; until then the Turkish HTML
+  called them a draft. A catalogue can show such a notice again (`_meta.notice`).
 
 ## D25. Rules are chosen by codes, not by the wording of a sentence
 

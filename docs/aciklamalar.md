@@ -667,3 +667,7 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 - İlk gerçek raporu gizlilik kontrolü durdurdu: `access_token=` ile biten bir adres. Gerçek token değil, kodun çalışırken doldurduğu bir yer tutucuydu. Kontrole yalnızca bu yer tutucu tanıtıldı.
 
 **Kontroller:** 1069 test geçti. Bir kopyada 19 koruma bilerek bozuldu; 18'i yakalanıyor, kalan birinin etkisi yok.
+
+**Sonradan:** İdil raporu ve Türkçe metinleri inceledi, metinleri onayladı. "Taslaktır" notu kalktı; durum artık "drafted by AI, reviewed by İdil". Yazarlık bilgisi bilerek duruyor.
+
+**2026-12-17:** İdil İngilizce metinleri de onayladı. `en.json` durumu: "rule texts: docs/trust-rules.md; other texts drafted by AI, reviewed by İdil". Kural metinleri zaten `trust-rules.md`'den geliyor ve orada onaylanmıştı.
