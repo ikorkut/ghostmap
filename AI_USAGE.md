@@ -219,3 +219,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** `src/ghostmap/accuracy/measure.py` (new), `src/ghostmap/report/accuracy_section.py` (new), `src/ghostmap/report/{__init__,render,privacy}.py`, `src/ghostmap/report/template.html.j2`, `src/ghostmap/cli.py`, `src/ghostmap/i18n/{en,tr,__init__,review}.py/json`, `tests/test_accuracy_measure.py` (new), `tests/test_i18n.py`, `docs/{accuracy,turkce-metinler,aciklamalar}.md`, `README.md`
 - **AI generated:** Plan; matching of the approved expectations; reasons for a miss read from the evidence; neutral data model so that the report never imports the measuring code; the HTML section in both languages (texts marked as pending review); tests; 15 mutation checks (three missing tests found and added); development measurement of `trial-2`. The tests showed that a requested path outside the candidate list (the source map) was first called "not extracted"; fixed.
 - **İdil changed/decided:** The plan; the section only through `measure` (D27); the label and the refusal of `official` for trial runs; verdict files per run.
+
+## 2026-12-17 — verdicts, "answered" decision, limitations
+
+- **Module/files:** `docs/accuracy/verdicts-2026-12-16-trial-2.json` (new), `docs/decisions.md`, `src/ghostmap/report/build.py`, `src/ghostmap/i18n/{en,tr}.json`, `tests/test_accuracy_measure.py`, `docs/{turkce-metinler,aciklamalar}.md`
+- **AI generated:** The verdict file in the agreed format; one sentence in both languages for each reason code in the report's limitations (pending review); a test that keeps codes and sentences together.
+- **İdil changed/decided:** All seven verdicts and their notes; approved the stricter "answered" definition and asked that it be recorded with its reason, because the AI had changed it before asking; asked for the limitation sentences.

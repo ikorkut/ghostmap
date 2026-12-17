@@ -23,6 +23,13 @@ from ghostmap.trust import Assessment
 SCHEMA_VERSION = "1"
 _RUN_NAME = re.compile(r"\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*")  # also keeps the output inside reports/
 _IMPACTS = ("high", "medium", "low")
+# What GhostMap does not test by design: one sentence for each reason code of the accuracy measurement.
+NOT_TESTED = (
+    "ui.limit.not_tested.needs_session", "ui.limit.not_tested.needs_write_method", "ui.limit.not_tested.needs_payload",
+    "ui.limit.not_tested.needs_active_attack", "ui.limit.not_tested.needs_guessed_value",
+    "ui.limit.not_tested.needs_other_tool", "ui.limit.not_tested.needs_human_analysis",
+    "ui.limit.not_tested.needs_outside_source",
+)  # fmt: skip
 
 
 class ReportError(ValueError):
@@ -278,6 +285,7 @@ def _limitations(surface: AttackSurface, scripts_skipped: int, evidence: Evidenc
 
     found = [say("no_session"), say("read_only"), say("only_javascript"), say("values_not_stored"), say("no_origin")]
     found += [say("source_map_once"), say("stable_is_not_certain"), say("no_js_observations")]
+    found += [Message(key=key, params={}) for key in NOT_TESTED]
     counted = {
         "parametric": sum(item.parametric for item in surface.items),
         "runtime_params": sum(item.probed and item.runtime_params_omitted for item in surface.items),

@@ -228,3 +228,14 @@ def test_a_secret_in_a_verdict_note_stops_the_report(tmp_path: Path, run) -> Non
     with pytest.raises(PrivacyError):
         write_built(report, tmp_path / "out", ["en"], section)
     assert not (tmp_path / "out").exists()
+
+
+def test_every_reason_of_out_of_scope_is_a_limitation_of_every_report(run) -> None:
+    from ghostmap.accuracy.reference import NOT_COUNTED, ReasonCode
+    from ghostmap.report.build import NOT_TESTED
+
+    report, _ = run
+    codes = set(ReasonCode.__args__) - NOT_COUNTED
+    assert {key.rsplit(".", 1)[1] for key in NOT_TESTED} == codes
+    assert set(NOT_TESTED) <= {item.key for item in report.limitations}
+    assert set(NOT_TESTED) <= load("tr").pending_review

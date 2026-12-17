@@ -702,3 +702,5 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 **trial-2 (geliştirme ölçümü):** 1 bulundu, 3 yalnızca saldırı yüzeyinde, 1 ilk adım, 5 kapsam içinde kaçırıldı, 90 tasarım gereği kapsam dışı, 18 sayılmadı. 7 bulgu bir challenge'a karşılık gelmiyor ve İdil'in kararını bekliyor.
 
 **Kontroller:** 1118 test geçti; 15 bozmanın 15'i yakalanıyor.
+
+**Sonradan (2026-12-17):** İdil "yanıtlandı" tanımını (200–399, varsayılan yanıt değil) onayladı; karar D27'ye gerekçesiyle yazıldı. İdil 7 bulgunun hepsini gerçek zayıflık olarak değerlendirdi (`docs/accuracy/verdicts-2026-12-16-trial-2.json`). Raporun Limitations bölümüne, kapsam dışı her sebep için iki dilde birer cümle eklendi; bu metinler İdil'in incelemesini bekliyor.

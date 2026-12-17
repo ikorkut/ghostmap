@@ -50,7 +50,15 @@
    "ui.accuracy.verdict.false_alarm",
    "ui.accuracy.verdict.pending",
    "ui.accuracy.verdict.real",
-   "ui.accuracy.why"
+   "ui.accuracy.why",
+   "ui.limit.not_tested.needs_active_attack",
+   "ui.limit.not_tested.needs_guessed_value",
+   "ui.limit.not_tested.needs_human_analysis",
+   "ui.limit.not_tested.needs_other_tool",
+   "ui.limit.not_tested.needs_outside_source",
+   "ui.limit.not_tested.needs_payload",
+   "ui.limit.not_tested.needs_session",
+   "ui.limit.not_tested.needs_write_method"
   ]
  },
  "messages": {
@@ -466,6 +474,14 @@
   "ui.accuracy.miss.no_check": "There is no check {check} yet.",
   "ui.accuracy.miss.check_found_nothing": "The check {check} found nothing.",
   "ui.accuracy.miss.not_implemented": "Observations in the JavaScript code (D20, rule {rule}) are not implemented yet.",
-  "ui.accuracy.miss.other_category": "{path} was found, but not as a client route."
+  "ui.accuracy.miss.other_category": "{path} was found, but not as a client route.",
+  "ui.limit.not_tested.needs_session": "Nothing that needs a logged-in session was tested: other users' data, admin pages and the actions of a user.",
+  "ui.limit.not_tested.needs_write_method": "No request that changes data was sent (POST, PUT, PATCH, DELETE): forms, registrations, uploads and orders were not tested.",
+  "ui.limit.not_tested.needs_payload": "No crafted input was sent: injection (SQL, NoSQL, XSS, XXE), forged tokens and manipulated paths were not tested.",
+  "ui.limit.not_tested.needs_active_attack": "No active attack was made: no password guessing, no flooding, no timing or race attacks.",
+  "ui.limit.not_tested.needs_guessed_value": "No path or value was guessed. What is not in the application's code was not requested, so hidden files and folders may exist.",
+  "ui.limit.not_tested.needs_other_tool": "Nothing that needs another tool was tested: wallets, a real browser, or a page on another website.",
+  "ui.limit.not_tested.needs_human_analysis": "Nothing that needs human analysis was done: decoding, looking at images, reading texts for hidden hints.",
+  "ui.limit.not_tested.needs_outside_source": "No information from outside the application was used (OSINT). GhostMap does not connect to the internet."
  }
 }

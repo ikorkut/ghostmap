@@ -50,7 +50,15 @@
    "ui.accuracy.verdict.false_alarm",
    "ui.accuracy.verdict.pending",
    "ui.accuracy.verdict.real",
-   "ui.accuracy.why"
+   "ui.accuracy.why",
+   "ui.limit.not_tested.needs_active_attack",
+   "ui.limit.not_tested.needs_guessed_value",
+   "ui.limit.not_tested.needs_human_analysis",
+   "ui.limit.not_tested.needs_other_tool",
+   "ui.limit.not_tested.needs_outside_source",
+   "ui.limit.not_tested.needs_payload",
+   "ui.limit.not_tested.needs_session",
+   "ui.limit.not_tested.needs_write_method"
   ]
  },
  "messages": {
@@ -466,6 +474,14 @@
   "ui.accuracy.miss.no_check": "Henüz şu kontrol yok: {check}.",
   "ui.accuracy.miss.check_found_nothing": "Şu kontrol bir şey bulmadı: {check}.",
   "ui.accuracy.miss.not_implemented": "JavaScript kodundaki gözlemler (D20, kural {rule}) henüz yok.",
-  "ui.accuracy.miss.other_category": "{path} bulundu, ama istemci yolu olarak değil."
+  "ui.accuracy.miss.other_category": "{path} bulundu, ama istemci yolu olarak değil.",
+  "ui.limit.not_tested.needs_session": "Oturum gerektiren hiçbir şey test edilmedi: başka kullanıcıların verileri, yönetim sayfaları ve bir kullanıcının işlemleri.",
+  "ui.limit.not_tested.needs_write_method": "Veri değiştiren hiçbir istek gönderilmedi (POST, PUT, PATCH, DELETE): formlar, kayıtlar, yüklemeler ve siparişler test edilmedi.",
+  "ui.limit.not_tested.needs_payload": "Özel hazırlanmış hiçbir girdi gönderilmedi: enjeksiyon (SQL, NoSQL, XSS, XXE), sahte token'lar ve değiştirilmiş yollar test edilmedi.",
+  "ui.limit.not_tested.needs_active_attack": "Aktif saldırı yapılmadı: parola tahmini, yük bindirme, zamanlama ya da yarış (race) saldırısı yok.",
+  "ui.limit.not_tested.needs_guessed_value": "Hiçbir yol ya da değer tahmin edilmedi. Uygulamanın kodunda olmayan hiçbir şey istenmedi; bu yüzden gizli dosya ve klasörler olabilir.",
+  "ui.limit.not_tested.needs_other_tool": "Başka bir araç gerektiren hiçbir şey test edilmedi: cüzdanlar, gerçek bir tarayıcı ya da başka bir sitedeki bir sayfa.",
+  "ui.limit.not_tested.needs_human_analysis": "İnsan yorumu gerektiren hiçbir şey yapılmadı: şifre çözme, görselleri inceleme, metinlerde gizli ipucu arama.",
+  "ui.limit.not_tested.needs_outside_source": "Uygulama dışından hiçbir bilgi kullanılmadı (OSINT). GhostMap internete bağlanmaz."
  }
 }

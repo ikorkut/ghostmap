@@ -1,7 +1,7 @@
 # Türkçe metinler: inceleme listesi
 
 Durum: drafted by AI, reviewed by İdil.
-İncelenmesi bekleyen yeni metinler: 48 (⏳ ile işaretli).
+İncelenmesi bekleyen yeni metinler: 56 (⏳ ile işaretli).
 
 Bu dosya `tr.json` ve `en.json` dosyalarından üretilir; elle değiştirilmez. Düzeltmeler
 `src/ghostmap/i18n/tr.json` dosyasına yazılır. `{fields}` gibi parçaların yerine raporda değer gelir;
@@ -369,6 +369,14 @@ bunlara ek eklenmez.
 | `ui.footer.scope_text` | Only {target}. {used} of at most {budget} requests, at least {delay} seconds apart. Redirects are never followed. | Yalnızca {target}. En fazla {budget} istekten {used} tanesi kullanıldı, aralarında en az {delay} saniye var. Yönlendirmeler izlenmez. |
 | `ui.footer.verify_text` | Every evidence ID (such as E-0001) is a record in a hash chain. This command finds any later change: | Her kanıt kimliği (E-0001 gibi), hash zincirindeki bir kayıttır. Bu komut sonradan yapılan her değişikliği bulur: |
 | `ui.footer.versions` | GhostMap {version} · scan {started} · commit {commit} | GhostMap {version} · tarama {started} · commit {commit} |
+| `ui.limit.not_tested.needs_session` ⏳ | Nothing that needs a logged-in session was tested: other users' data, admin pages and the actions of a user. | Oturum gerektiren hiçbir şey test edilmedi: başka kullanıcıların verileri, yönetim sayfaları ve bir kullanıcının işlemleri. |
+| `ui.limit.not_tested.needs_write_method` ⏳ | No request that changes data was sent (POST, PUT, PATCH, DELETE): forms, registrations, uploads and orders were not tested. | Veri değiştiren hiçbir istek gönderilmedi (POST, PUT, PATCH, DELETE): formlar, kayıtlar, yüklemeler ve siparişler test edilmedi. |
+| `ui.limit.not_tested.needs_payload` ⏳ | No crafted input was sent: injection (SQL, NoSQL, XSS, XXE), forged tokens and manipulated paths were not tested. | Özel hazırlanmış hiçbir girdi gönderilmedi: enjeksiyon (SQL, NoSQL, XSS, XXE), sahte token'lar ve değiştirilmiş yollar test edilmedi. |
+| `ui.limit.not_tested.needs_active_attack` ⏳ | No active attack was made: no password guessing, no flooding, no timing or race attacks. | Aktif saldırı yapılmadı: parola tahmini, yük bindirme, zamanlama ya da yarış (race) saldırısı yok. |
+| `ui.limit.not_tested.needs_guessed_value` ⏳ | No path or value was guessed. What is not in the application's code was not requested, so hidden files and folders may exist. | Hiçbir yol ya da değer tahmin edilmedi. Uygulamanın kodunda olmayan hiçbir şey istenmedi; bu yüzden gizli dosya ve klasörler olabilir. |
+| `ui.limit.not_tested.needs_other_tool` ⏳ | Nothing that needs another tool was tested: wallets, a real browser, or a page on another website. | Başka bir araç gerektiren hiçbir şey test edilmedi: cüzdanlar, gerçek bir tarayıcı ya da başka bir sitedeki bir sayfa. |
+| `ui.limit.not_tested.needs_human_analysis` ⏳ | Nothing that needs human analysis was done: decoding, looking at images, reading texts for hidden hints. | İnsan yorumu gerektiren hiçbir şey yapılmadı: şifre çözme, görselleri inceleme, metinlerde gizli ipucu arama. |
+| `ui.limit.not_tested.needs_outside_source` ⏳ | No information from outside the application was used (OSINT). GhostMap does not connect to the internet. | Uygulama dışından hiçbir bilgi kullanılmadı (OSINT). GhostMap internete bağlanmaz. |
 
 ## Kontrol sonuçları
 
