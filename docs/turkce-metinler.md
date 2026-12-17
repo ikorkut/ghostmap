@@ -1,6 +1,7 @@
 # Türkçe metinler: inceleme listesi
 
 Durum: drafted by AI, reviewed by İdil.
+İncelenmesi bekleyen yeni metinler: 48 (⏳ ile işaretli).
 
 Bu dosya `tr.json` ve `en.json` dosyalarından üretilir; elle değiştirilmez. Düzeltmeler
 `src/ghostmap/i18n/tr.json` dosyasına yazılır. `{fields}` gibi parçaların yerine raporda değer gelir;
@@ -185,6 +186,59 @@ bunlara ek eklenmez.
 | `norule.existence_unclear` | Existence is claimed, but the response was not told apart from the default one. | Varlık iddia ediliyor, ama yanıt varsayılan yanıttan ayırt edilemedi. |
 | `norule.no_finding` | There is no finding it could contribute to. | Katkıda bulunabileceği bir bulgu yok. |
 | `contribution.denied_with_500` | Access is denied with status 500 ("Blocked illegal activity"). | Erişim, durum kodu 500 ile reddediliyor ("Blocked illegal activity"). |
+
+## Doğruluk ölçümü
+
+| Anahtar | English | Türkçe |
+|---|---|---|
+| `ui.accuracy.heading` ⏳ | How accurate is GhostMap? | GhostMap ne kadar isabetli? |
+| `ui.accuracy.label.development` ⏳ | Development measurement: the results of this run were known before the reference list was frozen. The main numbers come from the official run. | Geliştirme ölçümü: bu çalıştırmanın sonuçları, referans liste dondurulmadan önce biliniyordu. Asıl sayılar resmî çalıştırmadan gelir. |
+| `ui.accuracy.label.official` ⏳ | Official measurement: the reference list was frozen before this run. | Resmî ölçüm: referans liste bu çalıştırmadan önce donduruldu. |
+| `ui.accuracy.intro` ⏳ | The reference list names every challenge of Juice Shop {version} ({total}) and says whether passive observation can show it. Challenges that are disabled in this installation are not counted. | Referans liste, Juice Shop {version} sürümündeki her challenge'ı ({total}) adıyla sayar ve pasif gözlemin onu gösterip gösteremeyeceğini belirtir. Bu kurulumda kapalı olan challenge'lar sayılmaz. |
+| `ui.accuracy.result.found` ⏳ | Found | Bulundu |
+| `ui.accuracy.result.found_in_inventory` ⏳ | Only in the attack surface | Yalnızca saldırı yüzeyinde |
+| `ui.accuracy.result.found_first_step` ⏳ | First step shown | İlk adım gösterildi |
+| `ui.accuracy.result.missed` ⏳ | Missed, although in scope | Kapsam içinde ama kaçırıldı |
+| `ui.accuracy.result.out_of_scope` ⏳ | Out of scope by design | Tasarım gereği kapsam dışı |
+| `ui.accuracy.result.not_counted` ⏳ | Disabled here, not counted | Burada kapalı, sayılmaz |
+| `ui.accuracy.in_scope_heading` ⏳ | Challenges in scope | Kapsam içindeki challenge'lar |
+| `ui.accuracy.first_step_heading` ⏳ | Out of scope, with a first step that can be observed | Kapsam dışı, ilk adımı gözlemlenebilen |
+| `ui.accuracy.out_heading` ⏳ | Out of scope, by reason | Kapsam dışı, nedene göre |
+| `ui.accuracy.out_intro` ⏳ | A challenge can have several reasons. By design, GhostMap adds no module for these. | Bir challenge'ın birden çok nedeni olabilir. GhostMap tasarım gereği bunlar için modül eklemez. |
+| `ui.accuracy.challenge` ⏳ | Challenge | Challenge |
+| `ui.accuracy.why` ⏳ | Why | Neden |
+| `ui.accuracy.not_on_list_heading` ⏳ | Findings that answer no challenge | Hiçbir challenge'a karşılık gelmeyen bulgular |
+| `ui.accuracy.not_on_list_intro` ⏳ | A person judges each one: a real weakness, or a false alarm. | Her birini bir insan değerlendirir: gerçek bir zayıflık mı, yanlış alarm mı. |
+| `ui.accuracy.verdict` ⏳ | Verdict | Karar |
+| `ui.accuracy.verdict.real` ⏳ | Real weakness | Gerçek zayıflık |
+| `ui.accuracy.verdict.false_alarm` ⏳ | False alarm | Yanlış alarm |
+| `ui.accuracy.verdict.pending` ⏳ | Verdict pending | Karar bekleniyor |
+| `ui.accuracy.none` ⏳ | None. | Yok. |
+| `ui.accuracy.first_step.shown` ⏳ | First step shown. | İlk adım gösterildi. |
+| `ui.accuracy.first_step.not_shown` ⏳ | First step not shown. | İlk adım gösterilmedi. |
+| `ui.accuracy.reference` ⏳ | Reference list: SHA-256 {sha}. Method: docs/accuracy.md. | Referans liste: SHA-256 {sha}. Yöntem: docs/accuracy.md. |
+| `ui.accuracy.reason.needs_session` ⏳ | needs a logged-in session | oturum açılmış olmasını gerektirir |
+| `ui.accuracy.reason.needs_write_method` ⏳ | needs requests that change data (for example POST) | veri değiştiren istekler gerektirir (örneğin POST) |
+| `ui.accuracy.reason.needs_payload` ⏳ | needs a crafted input (payload) | özel hazırlanmış bir girdi (payload) gerektirir |
+| `ui.accuracy.reason.needs_active_attack` ⏳ | needs an active attack (guessing, flooding, timing) | aktif bir saldırı gerektirir (tahmin, yük bindirme, zamanlama) |
+| `ui.accuracy.reason.needs_guessed_value` ⏳ | needs a path or value that is not in the code | kodda olmayan bir yol ya da değer gerektirir |
+| `ui.accuracy.reason.needs_other_tool` ⏳ | needs another tool (wallet, browser, another website) | başka bir araç gerektirir (cüzdan, tarayıcı, başka bir site) |
+| `ui.accuracy.reason.needs_human_analysis` ⏳ | needs human analysis (decoding, images, reading) | insan yorumu gerektirir (çözme, görsel inceleme, okuma) |
+| `ui.accuracy.reason.needs_outside_source` ⏳ | needs information from outside the application (OSINT) | uygulama dışından bilgi gerektirir (OSINT) |
+| `ui.accuracy.reason.disabled_here` ⏳ | disabled in this installation | bu kurulumda kapalı |
+| `ui.accuracy.miss.not_extracted` ⏳ | {path} was not found in the JavaScript. | {path} JavaScript içinde bulunamadı. |
+| `ui.accuracy.miss.unextractable.one` ⏳ | {count} route was recorded as not extractable. | {count} yol, çıkarılamadı olarak kaydedildi. |
+| `ui.accuracy.miss.unextractable.other` ⏳ | {count} routes were recorded as not extractable. | {count} yol, çıkarılamadı olarak kaydedildi. |
+| `ui.accuracy.miss.not_in_standard_paths` ⏳ | {path} is a standard path, and GhostMap has no list of standard paths yet. | {path} standart bir yol, ve GhostMap'te henüz standart yollar listesi yok. |
+| `ui.accuracy.miss.own_policy` ⏳ | {path} was found but deliberately not requested: only one redirect variant is requested (D11). | {path} bulundu ama bilerek istenmedi: yalnızca bir yönlendirme varyantı istenir (D11). |
+| `ui.accuracy.miss.not_probed` ⏳ | {path} was found but not requested ({reasons}). | {path} bulundu ama istenmedi ({reasons}). |
+| `ui.accuracy.miss.not_answered` ⏳ | {path} was requested, but not answered with success. | {path} istendi ama başarılı bir yanıt gelmedi. |
+| `ui.accuracy.miss.default_answer` ⏳ | {path} returned only the default answer. | {path} yalnızca varsayılan yanıtı döndürdü. |
+| `ui.accuracy.miss.judged_inconclusive` ⏳ | {path} was requested, but the result could not be judged. | {path} istendi ama sonuç değerlendirilemedi. |
+| `ui.accuracy.miss.no_check` ⏳ | There is no check {check} yet. | Henüz şu kontrol yok: {check}. |
+| `ui.accuracy.miss.check_found_nothing` ⏳ | The check {check} found nothing. | Şu kontrol bir şey bulmadı: {check}. |
+| `ui.accuracy.miss.not_implemented` ⏳ | Observations in the JavaScript code (D20, rule {rule}) are not implemented yet. | JavaScript kodundaki gözlemler (D20, kural {rule}) henüz yok. |
+| `ui.accuracy.miss.other_category` ⏳ | {path} was found, but not as a client route. | {path} bulundu, ama istemci yolu olarak değil. |
 
 ## Arayüz
 

@@ -39,6 +39,21 @@ the Score Board on 2026-12-17. They are not counted.
   missed, with a general fix that would also work for other applications.
 - `not_on_list`: a finding without a challenge. İdil decides for each one whether it is a real weakness or a false alarm.
 
+## The command
+
+`ghostmap measure <evidence folder> --label development|official [--expected-head <hash>] [--lang en|tr|both]` sends nothing.
+It checks the evidence, reads the frozen list and writes `reports/<run>/accuracy.json` and the HTML report with a section
+"How accurate is GhostMap?". `official` is refused for a run that is not official. `ghostmap report` never shows this section
+(D27).
+
+- A `request` counts when GhostMap requested the path, the answer had a status from 200 to 399 (a redirect counts), and it was
+  not the default answer. Canary requests never count.
+- Why a challenge was missed is read from the evidence: not extracted, a standard path GhostMap does not request yet, found but
+  not requested (with the prober's reason; D11 is shown as GhostMap's own policy), not answered with success, only the default
+  answer, judged inconclusive, no such check yet, the check found nothing, or a D20 rule that does not exist yet.
+- Findings that answer no challenge are listed. A person's verdict for each one is read from
+  `docs/accuracy/verdicts-<run>.json`; until it exists, the report says "verdict pending".
+
 ## Runs
 
 - `trial-2`: development measurement. Its results were known before the list was frozen.

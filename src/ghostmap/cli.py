@@ -1,4 +1,4 @@
-"""Command line: ``ghostmap scan``, ``ghostmap verify`` and ``ghostmap report`` (D19, D26).
+"""Command line: ``ghostmap scan``, ``verify``, ``report`` and ``measure`` (D19, D26, D27).
 
 There is deliberately no option that changes the target, the request budget or the approval.
 
@@ -33,7 +33,7 @@ from ghostmap.i18n import LANGUAGES, Language
 from ghostmap.models import ProbeAttempt, ProbeRun, RunMetadata
 from ghostmap.probe_policy import ApprovedProbes, load_approved_probes
 from ghostmap.prober import probe
-from ghostmap.report import write_report
+from ghostmap.report import build_report, write_built, write_report
 from ghostmap.scope import ScopeGuard
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -262,10 +262,14 @@ def make_report(
     folder: Path, languages: tuple[Language, ...], expected_head: str | None = None, root: Path = PROJECT_ROOT
 ) -> list[Path]:
     """Write the report below ``reports/``. For an official run, the head hash stored in the repository is used."""
+    return write_report(folder, root / "reports", languages, stored_head(folder, expected_head, root), git_state(root)[0])
+
+
+def stored_head(folder: Path, expected_head: str | None, root: Path = PROJECT_ROOT) -> str | None:
     head_file = root / "evidence" / "heads" / f"{folder.resolve().name}.json"
     if expected_head is None and head_file.exists():
-        expected_head = json.loads(head_file.read_bytes())["head"]
-    return write_report(folder, root / "reports", languages, expected_head, git_state(root)[0])
+        return str(json.loads(head_file.read_bytes())["head"])
+    return expected_head
 
 
 @app.command()
@@ -280,6 +284,37 @@ def report(
     except (OSError, ValueError, KeyError) as error:
         typer.echo(f"No report: {error}", err=True)
         raise typer.Exit(1) from error
+    for path in written:
+        typer.echo(f"Written: {path}")
+
+
+@app.command()
+def measure(
+    folder: Annotated[Path, typer.Argument(help="Run folder, for example evidence/raw/2026-01-01-trial")],
+    label: Annotated[Literal["development", "official"], typer.Option(help="official only for an official run.")],
+    expected_head: Annotated[str | None, typer.Option(help="Head hash that was kept outside the folder.")] = None,
+    lang: Annotated[Literal["en", "tr", "both"], typer.Option(help="Language of the HTML report.")] = "both",
+) -> None:
+    """Compare a finished run with the frozen reference list and write the report with an accuracy section (D27).
+
+    Sends nothing. This is the only command that reads the reference list.
+    """
+    from ghostmap.accuracy.measure import MeasureError, load_verdicts
+    from ghostmap.accuracy.measure import measure as compare
+    from ghostmap.accuracy.reference import load as load_reference
+
+    root = PROJECT_ROOT
+    try:
+        report = build_report(folder, stored_head(folder, expected_head, root), git_state(root)[0])
+        verdicts = load_verdicts(root / "docs" / "accuracy" / f"verdicts-{report.run.name}.json")
+        section = compare(report, folder, load_reference(), label, verdicts)
+        written = write_built(report, root / "reports", LANGUAGES if lang == "both" else (lang,), section)
+    except (OSError, ValueError, KeyError, MeasureError) as error:
+        typer.echo(f"No measurement: {error}", err=True)
+        raise typer.Exit(1) from error
+    typer.echo(f"Measured {report.run.name} ({label}): " + ", ".join(f"{k} {v}" for k, v in section.counts.items()))
+    typer.echo(f"Findings without a challenge: {len(section.not_on_list)}, verdict pending: "
+               f"{sum(n.verdict == 'pending' for n in section.not_on_list)}")
     for path in written:
         typer.echo(f"Written: {path}")
 

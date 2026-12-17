@@ -1,0 +1,230 @@
+"""Tests for `ghostmap measure` (backlog item 2, D27). Synthetic evidence and a small synthetic reference list; no network."""
+
+import json
+from pathlib import Path
+
+import pytest
+from test_report import ATTACK, RUN, write
+from typer.testing import CliRunner
+
+from ghostmap import cli
+from ghostmap.accuracy.measure import MeasureError, Verdict, Verdicts, measure
+from ghostmap.accuracy.reference import Challenge, JuiceShop, Reference
+from ghostmap.i18n import LANGUAGES, load
+from ghostmap.models import Message
+from ghostmap.report import build_report, write_built
+from ghostmap.report.build import SurfaceItem
+
+
+def challenge(key: str, full: dict | None = None, first: dict | None = None, reasons: list[str] | None = None) -> Challenge:
+    decision = "in_scope" if full else "out_of_scope"
+    return Challenge(
+        key=key, name=key.title(), category="c", difficulty=1, decision=decision,
+        reasons=reasons if reasons is not None else ([] if full else ["needs_payload"]), note="", full=full, first_step=first,
+    )  # fmt: skip
+
+
+def reference(*challenges: Challenge) -> Reference:
+    return Reference(status="test", juice_shop=JuiceShop(version="1.0.0", sha256={}), challenges=list(challenges))
+
+
+CORS = {"kind": "finding", "check_id": "cors.allow_origin", "paths": ["/rest/memories/"]}
+
+
+def item(target: str, category: str = "client_route", probed: bool = False, reasons: list[str] | None = None) -> SurfaceItem:
+    return SurfaceItem(
+        request_target=target, category=category, methods=["GET"], parametric=False, confidence="high", noise_rule=None,
+        probed=probed, not_probed_reasons=reasons or [], runtime_params_omitted=False, source=[],
+    )  # fmt: skip
+
+
+@pytest.fixture
+def run(tmp_path: Path):
+    folder = write(tmp_path)
+    report = build_report(folder)
+    surface = report.attack_surface
+    extra = [item("/score-board"), item("/redirect?to=https://b.example/", "server_page", reasons=["redirect_variant_inventory_only"])]
+    report = report.model_copy(update={"attack_surface": surface.model_copy(update={"items": [*surface.items, *extra]})})
+    return report, folder
+
+
+def results(run, *challenges: Challenge, **options):
+    report, folder = run
+    section = measure(report, folder, reference(*challenges), options.pop("label", "development"), **options)
+    return section, {c.key: c for c in section.challenges}
+
+
+def reasons_of(result) -> list[str]:
+    return [m.key.removeprefix("ui.accuracy.miss.") for m in result.why_missed]
+
+
+def test_every_result_type(run) -> None:
+    section, found = results(
+        run,
+        challenge("found", CORS),
+        challenge("inventory", {"kind": "inventory", "paths": ["/score-board"]}),
+        challenge("first", {"kind": "request", "paths": ["/nowhere"]}, CORS),
+        challenge("first_out", None, CORS),
+        challenge("missed", {"kind": "request", "paths": ["/nowhere"]}),
+        challenge("out", None, None),
+        challenge("off", None, None, ["disabled_here"]),
+    )
+    assert {k: r.result for k, r in found.items()} == {
+        "found": "found", "inventory": "found_in_inventory", "first": "found_first_step", "first_out": "found_first_step",
+        "missed": "missed", "out": "out_of_scope", "off": "not_counted",
+    }  # fmt: skip
+    assert section.counts == {
+        "found": 1, "found_in_inventory": 1, "found_first_step": 2, "missed": 1, "out_of_scope": 1, "not_counted": 1
+    }  # fmt: skip
+    assert section.out_of_scope_by_reason == {"needs_payload": 2}  # not counted: not listed
+    assert found["first"].first_step == "shown" and found["missed"].first_step is None
+
+
+@pytest.mark.parametrize(
+    ("expect", "reasons"),
+    [
+        ({"kind": "request", "paths": ["/nowhere"]}, ["not_extracted"]),
+        ({"kind": "inventory", "paths": ["/nowhere"]}, ["not_extracted", "unextractable"]),
+        ({"kind": "inventory", "paths": ["/rest/memories/"]}, ["other_category"]),
+        ({"kind": "request", "paths": ["/.well-known/security.txt"]}, ["not_in_standard_paths"]),
+        ({"kind": "request", "paths": ["/metrics"]}, ["not_in_standard_paths"]),
+        ({"kind": "request", "paths": ["/redirect?to=https://b.example/"]}, ["own_policy"]),
+        ({"kind": "request", "paths": ["/rest/once"]}, ["not_probed"]),
+        ({"kind": "request", "paths": ["/main.js.map"]}, ["default_answer"]),
+        ({"kind": "request", "paths": [ATTACK]}, ["not_answered"]),
+        ({"kind": "finding", "check_id": "disclosure.directory_listing", "paths": ["/ftp"]}, ["no_check"]),
+        ({"kind": "finding", "check_id": "headers.hsts"}, ["check_found_nothing"]),
+        ({"kind": "finding", "check_id": "headers.hsts", "paths": ["/rest/memories/"]}, ["check_found_nothing"]),
+        ({"kind": "js_observation", "rule": "d"}, ["not_implemented"]),
+    ],
+)
+def test_why_a_challenge_was_missed_comes_from_the_evidence(run, expect: dict, reasons: list[str]) -> None:
+    report, folder = run
+    if reasons == ["not_extracted", "unextractable"]:
+        surface = report.attack_surface
+        hidden = surface.model_copy(update={"not_extractable": [surface.items[0].source[0]]})
+        run = (report.model_copy(update={"attack_surface": hidden}), folder)
+    _, found = results(run, challenge("x", expect))
+    assert found["x"].result == "missed" and reasons_of(found["x"]) == reasons
+
+
+def test_a_request_needs_a_success_that_is_not_the_default_answer(run) -> None:
+    _, found = results(run, challenge("x", {"kind": "request", "paths": ["/rest/memories/", "/main.js.map"]}))
+    assert found["x"].result == "found"
+
+
+def test_an_inconclusive_judgement_is_named(run) -> None:
+    report, folder = run
+    finding = report.findings[0]
+    path = finding.paths[0].model_copy(update={"check_id": "headers.hsts", "target_path": "/rest/memories/"})
+    unclear = finding.model_copy(update={"status": "inconclusive", "paths": [path]})
+    run = (report.model_copy(update={"inconclusive": [unclear]}), folder)
+    _, found = results(run, challenge("x", {"kind": "finding", "check_id": "headers.hsts", "paths": ["/rest/memories/"]}))
+    assert reasons_of(found["x"]) == ["judged_inconclusive"]
+
+
+def test_a_first_step_that_was_not_shown_is_explained_too(run) -> None:
+    listing = {"kind": "finding", "check_id": "disclosure.directory_listing", "paths": ["/ftp"]}
+    _, found = results(run, challenge("in", {"kind": "request", "paths": ["/nowhere"]}, listing), challenge("out", None, listing))
+    assert reasons_of(found["in"]) == ["not_extracted", "no_check"] and found["in"].first_step == "not_shown"
+    assert found["out"].result == "out_of_scope" and reasons_of(found["out"]) == ["no_check"]
+
+
+# --- findings without a challenge
+
+
+def test_findings_that_answer_no_challenge_wait_for_a_verdict(run) -> None:
+    report, _ = run
+    section, _ = results(run, challenge("found", CORS))
+    titles = [n.title.key for n in section.not_on_list]
+    shown = [f for f in [*report.findings, *report.potential] if not any(p.check_id == "cors.allow_origin" for p in f.paths)]
+    assert titles == [f.title.key for f in shown] and titles
+    assert {n.verdict for n in section.not_on_list} == {"pending"}
+
+
+def test_verdicts_are_shown_and_must_fit_the_run(run) -> None:
+    report, _ = run
+    first = report.findings[0]
+    verdict = Verdict(title=first.title.key, target_path=first.target_path, verdict="real", note="Checked by hand.")
+    decided = Verdicts(run=RUN, decided_by="İdil", date="2026-01-02", verdicts=[verdict])
+    section, _ = results(run, verdicts=decided)
+    assert (section.not_on_list[0].verdict, section.not_on_list[0].note) == ("real", "Checked by hand.")
+    with pytest.raises(MeasureError, match="not for"):
+        results(run, verdicts=decided.model_copy(update={"run": "2026-01-03-other"}))
+    stale = verdict.model_copy(update={"title": "finding.gone.title"})
+    with pytest.raises(MeasureError, match="out of date"):
+        results(run, verdicts=decided.model_copy(update={"verdicts": [verdict, stale]}))
+
+
+def test_a_trial_never_gives_the_official_numbers(run) -> None:
+    with pytest.raises(MeasureError, match="official"):
+        results(run, label="official")
+
+
+# --- report
+
+
+def test_the_section_is_written_in_both_languages_and_only_by_measure(tmp_path: Path, run) -> None:
+    report, folder = run
+    section, _ = results(run, challenge("found", CORS), challenge("missed", {"kind": "request", "paths": ["/metrics"]}))
+    files = {p.name: p.read_text() for p in write_built(report, tmp_path / "out", LANGUAGES, section)}
+    assert json.loads(files["accuracy.json"])["label"] == "development"
+    assert "How accurate is GhostMap?" in files["report.en.html"] and "GhostMap ne kadar isabetli?" in files["report.tr.html"]
+    assert "Development measurement" in files["report.en.html"] and "is a standard path" in files["report.en.html"]
+    plain = {p.name: p.read_text() for p in write_built(report, tmp_path / "plain", LANGUAGES)}
+    assert "accuracy.json" not in plain and "How accurate" not in plain["report.en.html"]
+    assert "accuracy" not in plain["report.json"]
+
+
+def test_every_reason_code_and_miss_has_a_text() -> None:
+    texts = load("en").messages
+    for code in Challenge.model_fields["reasons"].annotation.__args__[0].__args__:
+        assert f"ui.accuracy.reason.{code}" in texts
+
+
+def test_measure_command(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    folder = write(tmp_path)
+    monkeypatch.setattr(cli, "PROJECT_ROOT", tmp_path)
+    result = CliRunner().invoke(cli.app, ["measure", str(folder), "--label", "development", "--lang", "en"])
+    assert result.exit_code == 0, result.output
+    assert "Measured 2026-01-01-test (development)" in result.output
+    assert {p.name for p in (tmp_path / "reports" / RUN).iterdir()} == {"report.json", "accuracy.json", "report.en.html"}
+    refused = CliRunner().invoke(cli.app, ["measure", str(folder), "--label", "official"])
+    assert refused.exit_code == 1 and "official" in refused.output
+    assert CliRunner().invoke(cli.app, ["measure", str(folder)]).exit_code == 2  # the label is required
+
+
+def test_texts_of_the_section_are_used(run) -> None:
+    """A miss message renders in both languages without a missing parameter."""
+    section, _ = results(run, challenge("x", {"kind": "request", "paths": ["/rest/once"]}))
+    for language in LANGUAGES:
+        for message in section.challenges[0].why_missed:
+            assert load(language).text(Message(key=message.key, params=message.params))
+
+
+def test_canary_requests_never_count_as_requests_to_the_application(run) -> None:
+    report, folder = run
+    canary = next(
+        json.loads(line)["payload"]["request_target"]
+        for line in (folder / "evidence.jsonl").read_bytes().splitlines()
+        if json.loads(line)["type"] == "attempt" and json.loads(line)["payload"]["role"].endswith("canary")
+    )
+    _, found = results(run, challenge("x", {"kind": "request", "paths": [canary]}))
+    assert found["x"].result == "missed"
+
+
+def test_a_finding_on_another_path_does_not_count(run) -> None:
+    _, found = results(run, challenge("x", {**CORS, "paths": ["/elsewhere"]}))
+    assert found["x"].result == "missed"
+
+
+def test_a_secret_in_a_verdict_note_stops_the_report(tmp_path: Path, run) -> None:
+    from ghostmap.report.privacy import PrivacyError
+
+    report, _ = run
+    first = report.findings[0]
+    verdict = Verdict(title=first.title.key, target_path=first.target_path, verdict="real", note="key Ab1Cd2Ef3Gh4Ij5Kl6Mn7Op8")
+    section, _ = results(run, verdicts=Verdicts(run=RUN, decided_by="İdil", date="2026-01-02", verdicts=[verdict]))
+    with pytest.raises(PrivacyError):
+        write_built(report, tmp_path / "out", ["en"], section)
+    assert not (tmp_path / "out").exists()

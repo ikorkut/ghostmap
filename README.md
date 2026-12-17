@@ -26,6 +26,7 @@ python3 -m venv .venv
 .venv/bin/ghostmap scan --name trial
 .venv/bin/ghostmap verify evidence/raw/<date>-trial --expected-head <hash>
 .venv/bin/ghostmap report evidence/raw/<date>-trial --expected-head <hash> --lang both
+.venv/bin/ghostmap measure evidence/raw/<date>-trial --label development --expected-head <hash>
 ```
 
 `scan` sends only the requests in `policy/approved_probes.json`, plus the fixed requests described in the
@@ -33,6 +34,8 @@ python3 -m venv .venv
 
 `report` sends nothing. It checks the evidence and writes `report.json`, `report.en.html` and `report.tr.html` to
 `reports/<run>/`; an older report of the same run is replaced. `scan` does the same at its end. `--lang` is `en`, `tr` or `both`.
+
+`measure` compares a run with the frozen reference list of Juice Shop challenges ([accuracy](docs/accuracy.md)).
 
 ## Documentation
 

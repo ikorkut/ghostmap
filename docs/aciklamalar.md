@@ -686,3 +686,19 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 - Sayıma giren 100 challenge'ın 9'u kapsam içi, 9'unun ilk adımı gözlemlenebilir; 18'i bu kurulumda kapalı ve sayılmaz.
 
 **Kontroller:** 1088 test geçti.
+
+---
+
+## `ghostmap measure` (2026-12-17)
+
+**Ne yapıldı?** Biten bir taramayı dondurulmuş referans listeyle karşılaştıran komut. İstek göndermez. `reports/<ad>/accuracy.json` ve doğruluk bölümü olan HTML raporu yazar. Bu bölüm yalnızca `measure` ile çıkar; cevap anahtarını yalnızca bu komut okur (D27).
+
+**Anlatırken işe yarayacak noktalar**
+- **Kaçırma nedeni elle yazılmaz, kanıttan okunur:** yol JS'te yok mu, bulundu ama istenmedi mi (hangi kuralla), istendi ama yanıt başarısız mı, yoksa yalnızca varsayılan yanıt mı geldi?
+- **Kanarya istekleri sayılmaz;** bir istek ancak 200–399 arası ve varsayılan olmayan bir yanıtla sayılır.
+- **Deneme çalıştırması resmî sayı veremez:** `--label official` bir deneme için reddedilir.
+- **Testler bir hata yakaladı:** kaynak haritası gibi aday listesinde olmayan ama istenmiş bir yol "JavaScript'te bulunamadı" diye raporlanıyordu. Artık önce gerçekten istenip istenmediğine bakılıyor.
+
+**trial-2 (geliştirme ölçümü):** 1 bulundu, 3 yalnızca saldırı yüzeyinde, 1 ilk adım, 5 kapsam içinde kaçırıldı, 90 tasarım gereği kapsam dışı, 18 sayılmadı. 7 bulgu bir challenge'a karşılık gelmiyor ve İdil'in kararını bekliyor.
+
+**Kontroller:** 1118 test geçti; 15 bozmanın 15'i yakalanıyor.

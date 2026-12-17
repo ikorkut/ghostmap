@@ -8,7 +8,9 @@ import pytest
 
 from ghostmap.checks import legacy
 from ghostmap.checks.legacy import with_message
+from ghostmap.accuracy.reference import ReasonCode
 from ghostmap.i18n.review import review_list
+from ghostmap.report.accuracy_section import RESULTS
 from ghostmap.i18n import LANGUAGES, Catalogue, TranslationError, load, placeholders
 from ghostmap.models import Category, CheckResult, Message
 from ghostmap.trust import _COOKIE_PROBLEMS, _PROBLEMS, _SENSITIVE_BY_PATH, _EMPTY_SENSITIVE
@@ -62,6 +64,7 @@ def test_no_suffix_is_attached_to_a_parameter_in_turkish() -> None:
 def used_keys() -> set[str]:
     """Keys written in the code, and keys that are built from a table."""
     keys = set(re.findall(r'"((?:check|note|confidence|rationale|status|norule|contribution|ui)\.[a-z0-9_.]+)"', CODE))
+    keys = {key for key in keys if not key.endswith(".")}  # prefixes, for example the groups of the review list
     keys |= {f"check.csp.{name}_{state}" for name in ("script", "object", "base") for state in ("unrestricted", "weak")}
     keys |= {f"check.cors.{key}" for key in re.findall(r'fact\("(?:issue|inconclusive)", "([a-z_]+)"', CODE)}
     keys |= {f"check.cookies.{key}" for key in re.findall(r'fact\("[a-z]+", "(?:issue|pass)", "([a-z_]+)"', CODE)}
@@ -88,6 +91,12 @@ def report_keys() -> set[str]:
         "ui.category.": get_args(Category),
         "ui.reason.": [k.removeprefix("ui.reason.") for k in EN.messages if k.startswith("ui.reason.")],  # test_report.py
         "ui.ghost.claim.": ("source_map", "default_response"),
+        "ui.accuracy.": ("in_scope_heading", "first_step_heading"),
+        "ui.accuracy.label.": ("development", "official"),
+        "ui.accuracy.result.": RESULTS,
+        "ui.accuracy.first_step.": ("shown", "not_shown"),
+        "ui.accuracy.reason.": get_args(ReasonCode),
+        "ui.accuracy.verdict.": ("real", "false_alarm", "pending"),
     }
     assert beginnings == set(values)
     keys |= {beginning + value for beginning, found in values.items() for value in found}

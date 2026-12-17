@@ -277,6 +277,52 @@
 </ul>
 </section>
 
+{% if a %}
+<section id="accuracy">
+<h2>{{ t("ui.accuracy.heading") }}</h2>
+<p><strong>{{ t("ui.accuracy.label." ~ a.label) }}</strong></p>
+<p>{{ t("ui.accuracy.intro", version=a.juice_shop_version, total=a.total) }}</p>
+<div class="scroll"><table>
+<tbody>
+{% for result, count in a.counts.items() %}<tr><td>{{ t("ui.accuracy.result." ~ result) }}</td><td class="count">{{ count }}</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+{% for heading, rows in (("in_scope_heading", a.challenges|selectattr("in_scope")|list), ("first_step_heading", a.challenges|rejectattr("in_scope")|selectattr("first_step")|rejectattr("result", "equalto", "not_counted")|list)) %}
+<h4>{{ t("ui.accuracy." ~ heading) }}</h4>
+<div class="scroll"><table>
+<thead><tr><th>{{ t("ui.accuracy.challenge") }}</th><th>{{ t("ui.result") }}</th><th>{{ t("ui.accuracy.why") }}</th></tr></thead>
+<tbody>
+{% for c in rows %}
+<tr><td>{{ c.name }} <span class="mono">{{ c.key }}</span></td><td>{{ t("ui.accuracy.result." ~ c.result) }}{% if c.first_step and c.result != "found_first_step" %}<br>{{ t("ui.accuracy.first_step." ~ c.first_step) }}{% endif %}</td><td>{% for item in c.why_missed %}{{ m(item) }} {% endfor %}{% if not c.why_missed %}–{% endif %}</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+{% endfor %}
+<h4>{{ t("ui.accuracy.out_heading") }}</h4>
+<p>{{ t("ui.accuracy.out_intro") }}</p>
+<div class="scroll"><table>
+<tbody>
+{% for code, count in a.out_of_scope_by_reason.items() %}<tr><td>{{ t("ui.accuracy.reason." ~ code) }}</td><td class="count">{{ count }}</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+<h4>{{ t("ui.accuracy.not_on_list_heading") }}</h4>
+<p>{{ t("ui.accuracy.not_on_list_intro") }}</p>
+{% if a.not_on_list %}
+<div class="scroll"><table>
+<thead><tr><th>{{ t("ui.findings.heading") }}</th><th>{{ t("ui.path") }}</th><th>{{ t("ui.accuracy.verdict") }}</th></tr></thead>
+<tbody>
+{% for n in a.not_on_list %}
+<tr><td>{{ m(n.title) }}</td><td><code>{{ short(n.target_path) }}</code></td><td>{{ t("ui.accuracy.verdict." ~ n.verdict) }}{% if n.note %}<br><span class="note">{{ n.note }}</span>{% endif %}</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+{% else %}<p>{{ t("ui.accuracy.none") }}</p>{% endif %}
+<p class="note">{{ t("ui.accuracy.reference", sha=a.reference_sha256) }}</p>
+</section>
+{% endif %}
+
 <section class="bottom">
 <div>
 <h2>{{ t("ui.footer.checks") }}</h2>

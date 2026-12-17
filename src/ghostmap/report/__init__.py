@@ -10,11 +10,12 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from ghostmap.i18n import LANGUAGES, Language
+from ghostmap.report.accuracy_section import AccuracySection
 from ghostmap.report.build import Report, ReportError, build_report
 from ghostmap.report.privacy import check_data, check_text
 from ghostmap.report.render import render_html
 
-__all__ = ["Report", "ReportError", "build_report", "write_report"]
+__all__ = ["Report", "ReportError", "build_report", "write_built", "write_report"]
 
 
 def write_report(
@@ -23,16 +24,27 @@ def write_report(
     languages: Sequence[Language] = LANGUAGES,
     expected_head: str | None = None,
     report_commit: str | None = None,
+    accuracy: AccuracySection | None = None,
 ) -> list[Path]:
     """Write the report and return its files, JSON first. An older report of the same run is replaced.
 
-    All files are prepared in memory first: an error never leaves half a report.
+    All files are prepared in memory first: an error never leaves half a report. ``accuracy`` comes only from
+    ``ghostmap measure`` (D27); it adds ``accuracy.json`` and a section to the HTML.
     """
     report = build_report(evidence_folder, expected_head, report_commit)
+    return write_built(report, reports_root, languages, accuracy)
+
+
+def write_built(
+    report: Report, reports_root: Path, languages: Sequence[Language], accuracy: AccuracySection | None = None
+) -> list[Path]:
     check_data(report.model_dump(mode="json"))
     contents = {"report.json": report.model_dump_json(indent=2) + "\n"}
+    if accuracy is not None:
+        check_data(accuracy.model_dump(mode="json"))
+        contents["accuracy.json"] = accuracy.model_dump_json(indent=2) + "\n"
     for language in languages:
-        contents[f"report.{language}.html"] = render_html(report, language, languages)
+        contents[f"report.{language}.html"] = render_html(report, language, languages, accuracy)
     for text in contents.values():
         check_text(text)
 

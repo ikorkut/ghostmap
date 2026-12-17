@@ -17,6 +17,7 @@ from markupsafe import Markup, escape
 
 from ghostmap.i18n import Catalogue, Language, load
 from ghostmap.models import Message, PathAssessment, SourceLocation
+from ghostmap.report.accuracy_section import AccuracySection
 from ghostmap.report.build import Report
 from ghostmap.scope import DEFAULT_DELAY_SECONDS
 from ghostmap.trust_texts import CODE_EXAMPLES, REMEDIATION_PARTS
@@ -27,7 +28,9 @@ LISTED_CATEGORIES = ("server_api", "server_page", "client_route", "unclassified"
 COUNTED_CATEGORIES = ("external_url", "noise")
 
 
-def render_html(report: Report, language: Language, languages: Sequence[Language]) -> str:
+def render_html(
+    report: Report, language: Language, languages: Sequence[Language], accuracy: AccuracySection | None = None
+) -> str:
     environment = Environment(
         loader=PackageLoader("ghostmap.report", "."),
         autoescape=True,
@@ -39,6 +42,7 @@ def render_html(report: Report, language: Language, languages: Sequence[Language
     texts = _Texts(load(language))
     return environment.get_template("template.html.j2").render(
         r=report,
+        a=accuracy,
         lang=language,
         languages=languages,
         notice=texts.catalogue.notice,

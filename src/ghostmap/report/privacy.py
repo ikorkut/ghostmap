@@ -12,7 +12,7 @@ from typing import Any
 from ghostmap.redaction import EMAIL_PATTERN, JWT_PATTERN, mask_text
 
 # Long values that GhostMap writes itself.
-_OWN_HASHES = frozenset({"head_hash", "scan_commit", "report_commit"})
+_OWN_HASHES = frozenset({"head_hash", "scan_commit", "report_commit", "reference_sha256"})
 # Also written by GhostMap itself: canary addresses, and the placeholder for a value that the code adds while running.
 _OWN_TEXT = re.compile(r"ghostmap-canary-[0-9a-f]{16}|(?<==)\{dynamic\}(?=&|$)")
 

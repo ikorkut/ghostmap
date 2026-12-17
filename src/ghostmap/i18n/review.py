@@ -13,7 +13,8 @@ _GROUPS: tuple[tuple[str | tuple[str, ...], str], ...] = (
     ("impact.", "Etki gerekçeleri (T-IMP)"),
     ("confidence.", "Güven gerekçeleri (T-CONF)"),
     (("rationale.", "status.", "norule.", "contribution."), "Diğer gerekçeler"),
-    ("ui.", "Arayüz"),
+    ("ui.accuracy.", "Doğruluk ölçümü"),
+    (("ui.",), "Arayüz"),
     ("check.", "Kontrol sonuçları"),
     ("note.", "Kontrol notları"),
 )
@@ -25,17 +26,19 @@ def review_list() -> str:
         "# Türkçe metinler: inceleme listesi",
         "",
         f"Durum: {turkish.status}.",
+        *([f"İncelenmesi bekleyen yeni metinler: {len(turkish.pending_review)} (⏳ ile işaretli)."] if turkish.pending_review else []),
         "",
         "Bu dosya `tr.json` ve `en.json` dosyalarından üretilir; elle değiştirilmez. Düzeltmeler",
         "`src/ghostmap/i18n/tr.json` dosyasına yazılır. `{fields}` gibi parçaların yerine raporda değer gelir;",
         "bunlara ek eklenmez.",
     ]
-    for prefix, title in _GROUPS:
+    group = {key: next(title for prefix, title in _GROUPS if key.startswith(prefix)) for key in english.messages}
+    for _, title in _GROUPS:
         lines += ["", f"## {title}", "", "| Anahtar | English | Türkçe |", "|---|---|---|"]
         lines += [
-            f"| `{key}` | {_cell(text)} | {_cell(turkish.messages[key])} |"
+            f"| `{key}`{' ⏳' if key in turkish.pending_review else ''} | {_cell(text)} | {_cell(turkish.messages[key])} |"
             for key, text in english.messages.items()
-            if key.startswith(prefix)
+            if group[key] == title
         ]
     return "\n".join(lines) + "\n"
 
