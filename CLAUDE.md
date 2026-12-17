@@ -53,6 +53,7 @@ Every Finding has: `check_id`, `timestamp` (UTC, ISO 8601), `target_path`, `sour
 `evidence_summary`, `evidence_id`, `observation_confidence` (high/medium/low/inconclusive),
 `impact` (high/medium/low/none), `status` (finding / potential / false_alarm / inconclusive / pass),
 `rationale` (human-readable why), `remediation`.
+The JSON report contains message keys and parameters; human-readable rationale is provided by the HTML report.
 Reports must show passed, failed and inconclusive checks separately (R5).
 
 ## Trust engine rule

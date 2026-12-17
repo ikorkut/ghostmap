@@ -306,6 +306,15 @@ class ProbeRun(BaseModel):
 CheckOutcome = Literal["pass", "issue", "not_applicable", "inconclusive"]
 
 
+class Message(BaseModel):
+    """A text as a key and its parameters, independent of a language (D24). ``i18n/`` has the sentences."""
+
+    model_config = ConfigDict(frozen=True)
+
+    key: str
+    params: dict[str, int | str | list[str]] = {}
+
+
 class CheckResult(BaseModel):
     """What a check observed. Severity and final status are decided by the trust engine."""
 
@@ -315,6 +324,9 @@ class CheckResult(BaseModel):
     outcome: CheckOutcome
     summary: str
     context: list[str] = []  # facts that help to judge the result
+    # The same in a form that does not depend on wording: the trust engine reads only these (D24).
+    message: Message | None = None  # None: evidence from before D24, see ``checks/legacy.py``
+    notes: list[Message] = []
     affected: list[str] = []  # request targets
     evidence_ids: list[str] = []
 
@@ -335,6 +347,16 @@ class SourceLocation(BaseModel):
     offset: int
 
 
+class Rationale(BaseModel):
+    """Why a judgement was made, one list for each question. No list may be empty (T-EXP-1)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    confidence: list[Message] = Field(min_length=1)
+    impact: list[Message] = Field(min_length=1)
+    status: list[Message] = Field(min_length=1)
+
+
 class PathAssessment(BaseModel):
     """The judgement of one check result on one path. A finding keeps it for each of its paths (T-GRP-9)."""
 
@@ -343,13 +365,13 @@ class PathAssessment(BaseModel):
     check_id: str
     target_path: str | None  # None: the check saw no suitable response
     source: list[SourceLocation] = []  # empty for "/", canaries and the source map address
-    evidence_summary: str
+    evidence_summary: list[Message] = Field(min_length=1)
     evidence_id: list[str]
     observation_confidence: ObservationConfidence
     impact: Impact
     status: FindingStatus
     rule_ids: list[str] = Field(min_length=1)  # T-EXP-1
-    rationale: str = Field(min_length=1)
+    rationale: Rationale
 
 
 class Contribution(BaseModel):
@@ -358,7 +380,7 @@ class Contribution(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     target_path: str
-    summary: str
+    message: Message
     evidence_id: list[str] = Field(min_length=1)
 
 
@@ -366,11 +388,12 @@ class Finding(PathAssessment):
     """One root cause. The inherited fields come from the path that decides (T-GRP-9, T-GRP-12);
     ``evidence_id`` covers all paths. The judgement comes from the rules in ``trust.py``."""
 
-    title: str
+    title: Message
+    description: Message | None = None  # only for problems
     timestamp: AwareDatetime
     paths: list[PathAssessment] = Field(min_length=1)
     contributing: list[Contribution] = []
-    remediation: str  # empty if there is nothing to correct
+    remediation: list[str]  # T-REM IDs; empty if there is nothing to correct
 
 
 # --- evidence (D19) ---------------------------------------------------------------------------------

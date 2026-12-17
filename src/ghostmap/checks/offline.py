@@ -9,10 +9,10 @@ import json
 from pathlib import Path
 from typing import Any
 
-from ghostmap.checks.base import Response, attempt_response
+from ghostmap.checks.base import Note, Response, attempt_response
 from ghostmap.evidence import CHAIN_FILE, verify
 
-INFERRED_INDEX_HEADERS = "headers inferred from the / canary, not observed on /"
+INFERRED_INDEX_HEADERS = Note("note.index_headers_inferred", "headers inferred from the / canary, not observed on /")
 
 
 def responses_from_evidence(folder: Path, expected_head: str | None = None) -> list[Response]:

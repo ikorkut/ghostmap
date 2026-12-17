@@ -40,3 +40,6 @@ Material for the narrative README that will be written before the submission. Ev
   the check looks at, not about the whole body. Later İdil also limited "different from the canary" to claims of existence.
 - **The tool lowers its own confidence:** "no version field" for the application configuration is a `pass` with low
   confidence, because not all fields of that response were recorded.
+- **A hidden weakness found by translating:** preparing a Turkish report showed that the trust engine chose its rules by looking
+  for words in English sentences. A corrected typo could have changed a rating without any error. Now every check result has
+  a code. Proof that nothing else changed: all 317 cases of `trial-2` get the same confidence, impact, status and rule IDs.

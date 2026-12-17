@@ -645,11 +645,34 @@ The cache rule is limited to sensitive responses so that it does not warn about 
 ## D23. Trust rules live in a document, and the code is compared with it
 
 - **Decision:** İdil's trust rules are written in `docs/trust-rules.md`. `trust.py` applies them and puts the rule IDs and
-  the reasons into every finding. `trust_texts.py` holds the impact levels, reasons and remediation texts; tests compare it
-  with the document, so that the two cannot drift apart.
+  the reasons into every finding. `trust_texts.py` holds the impact levels and code examples, `i18n/en.json` the reasons and
+  remediation texts; tests compare both with the document, so that they cannot drift apart.
 - **No silent default:** a case without a rule gets no judgement. It is listed as "no impact rule".
 - **One finding per root cause:** every path keeps its own confidence, impact, status, evidence and rationale.
 - **Judged from evidence:** `assessment.py` reads a finished run after checking its hash chain and sends nothing. The same
   evidence always gives the same findings, so a changed rule can be applied to an old run.
 - **Not covered yet:** rules on JavaScript observations (T-CONF-2, the first part of T-STAT-2) wait for D20. The sentence of
   T-CONF-6 belongs to the report.
+
+## D24. Two languages: keys in the data, sentences only in the HTML
+
+- **Decision:** GhostMap writes its report in English and Turkish, so that Turkish-speaking teams and customers can use it.
+  Data (findings, JSON) contains message keys and parameters. The sentences are in `i18n/en.json` and `i18n/tr.json` and are
+  chosen only when the HTML is written.
+- **Strict:** both files must have the same keys and parameters. A missing text or parameter is an error, never an empty text.
+- **Not translated:** technical terms, code, paths, rule IDs. `docs/trust-rules.md` stays English; the English file is compared
+  with it.
+- **Turkish grammar:** no suffix is attached to a parameter, and nothing is converted to upper case by CSS (i/İ, ı/I).
+- **Levels stay in Python**, so a translation can never change a judgement.
+- **Review:** the Turkish texts are a draft by the AI. The Turkish HTML says so until İdil has approved them.
+
+## D25. Rules are chosen by codes, not by the wording of a sentence
+
+- **Problem:** the checks stored only English sentences, and `trust.py` looked for words in them. Correcting a sentence could
+  have changed which rule applies, without any error.
+- **Decision:** every check result also carries a message key and parameters, and these are stored in the evidence.
+  `trust.py` reads only them. The English sentence stays in the evidence for people. This is worth it without a second
+  language too.
+- **Older evidence** is never changed. `checks/legacy.py` maps exactly the sentences of `trial-2` to keys; an unknown sentence
+  is an error.
+- **Check:** a frozen copy of the judgements of all 317 cases of `trial-2` (made before the change) is a test.

@@ -631,3 +631,19 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 **Sonradan eklenenler:** Kapanış kanaryaları tamamlanamazsa güven en fazla medium (T-CONF-11). Report-Only CSP "CSP yok" sayılır (T-IMP-41). Belgenin 9. bölümü, kodun kuralları nasıl okuduğunu 17 maddede açıklar; İdil'in incelemesini bekliyor.
 
 **Kontroller:** 999 test geçti.
+
+---
+
+## Mesaj anahtarları ve iki dil (2026-12-16)
+
+**Ne değişti?** Kod artık cümle üretmiyor; anahtar ve parametre üretiyor (`confidence.same_result` + `count: 3`). Cümleler `i18n/en.json` ve `i18n/tr.json` dosyalarında ve yalnızca HTML yazılırken seçiliyor.
+
+**Asıl kazanç:** `trust.py` eskiden kuralı İngilizce cümledeki kelimelere bakarak seçiyordu. Bir cümleyi düzeltmek, hata vermeden kuralı değiştirebilirdi. Artık her kontrol sonucunun bir kodu var.
+
+**Anlatırken işe yarayacak noktalar**
+- Eksik çeviri boş metin değil, açık hata verir.
+- Düzeyler (high/medium/low) çeviri dosyasında değil Python'da; çeviri bir kararı değiştiremez.
+- Eski kanıt değişmedi. `checks/legacy.py`, trial-2'nin cümlelerini kodlara çevirir; tanımadığı cümlede durur.
+- Türkçede parametreye ek gelmez, çünkü değer değişince ek yanlış olur.
+
+**Kontroller:** 1026 test geçti. trial-2'nin 317 durumu değişiklikten önce donduruldu ve birebir aynı çıkıyor.

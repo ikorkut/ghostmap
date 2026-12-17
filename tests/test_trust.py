@@ -1,5 +1,6 @@
 """Tests for the trust engine. The rules come from docs/trust-rules.md; the tests use the same rule IDs."""
 
+import json
 import re
 from datetime import UTC, datetime
 from pathlib import Path
@@ -9,12 +10,11 @@ from pydantic import ValidationError
 
 from ghostmap.checks import run_checks
 from ghostmap.checks.base import Response
-from ghostmap.checks.offline import INFERRED_INDEX_HEADERS
-from ghostmap.models import CheckResult, SourceLocation
+from ghostmap.checks.legacy import with_message
+from ghostmap.i18n import load
+from ghostmap.models import CheckResult, Message, SourceLocation
 from ghostmap.trust import (
     CONFIGURATION_PATH,
-    DRIFT_REASON,
-    UNCHECKED_REASON,
     MEMORIES_PATH,
     Case,
     PathFacts,
@@ -27,31 +27,48 @@ from ghostmap.trust import (
     is_session_cookie,
     observation_confidence,
 )
-from ghostmap.trust_texts import IMPACT_RULES, REMEDIATIONS
+from ghostmap.trust_texts import CODE_EXAMPLES, IMPACT_LEVELS, REMEDIATION_PARTS, SAME_REASON
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCUMENT = (ROOT / "docs" / "trust-rules.md").read_text(encoding="utf-8")
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
 SOURCE = SourceLocation(file_url="http://127.0.0.1:3000/main.js", offset=7)
 IDS = ("E-0005", "E-0006")
+EN = load("en")
 
 
 def facts(**changes) -> PathFacts:
     return PathFacts(**({"status_codes": (200, 200), "repeats": frozenset(IDS), "sources": (SOURCE,)} | changes))
 
 
-def case(check_id: str = "headers.nosniff", summary: str = "no X-Content-Type-Options", **changes) -> Case:
+def message(key: str, **params) -> Message:
+    return Message(key=key, params=params)
+
+
+def filled(*names: str) -> Message:
+    return message("note.fields_filled", fields=list(names))
+
+
+def empty(*names: str) -> Message:
+    return message("note.fields_empty", fields=list(names))
+
+
+def case(check_id: str = "headers.nosniff", key: str = "check.headers.nosniff_missing", **changes) -> Case:
     values = {
-        "check_id": check_id, "outcome": "issue", "summary": summary, "context": (), "target_path": "/rest/a",
+        "check_id": check_id, "outcome": "issue", "message": message(key), "notes": (), "target_path": "/rest/a",
         "evidence_ids": IDS, "path": facts(), "seen_in": frozenset(IDS),
     }  # fmt: skip
     return Case(**(values | changes))
 
 
-def result(check_id: str, outcome: str, summary: str, affected: list[str], ids: list[str], context=()) -> CheckResult:
+def result(check_id: str, outcome: str, key: str, affected: list[str], ids: list[str], notes=()) -> CheckResult:
     return CheckResult(
-        check_id=check_id, outcome=outcome, summary=summary, affected=affected, evidence_ids=ids, context=list(context)
+        check_id=check_id, outcome=outcome, summary="", affected=affected, evidence_ids=ids, message=message(key), notes=list(notes)
     )
+
+
+def english(messages) -> str:
+    return " ".join(EN.text(item) for item in messages)
 
 
 # --- the document is the source
@@ -63,21 +80,42 @@ def table_rows(prefix: str) -> list[list[str]]:
 
 
 def test_impact_levels_and_reasons_are_those_of_the_document() -> None:
-    levels = {"high", "medium", "low", "none"}
-    written = {rule: (level if level in levels else "", reason) for rule, _, level, reason, _ in table_rows("T-IMP-")}
-    assert len(written) == 41
-    assert written == IMPACT_RULES
+    rows = {rule: (level, reason) for rule, _, level, reason, _ in table_rows("T-IMP-")}
+    assert len(rows) == 41
+    assert {rule: level for rule, (level, _) in rows.items() if level in {"high", "medium", "low", "none"}} == IMPACT_LEVELS
+    assert {r: m[1] for r, (_, text) in rows.items() if (m := re.fullmatch(r"As (T-IMP-\d+)\.", text))} == SAME_REASON
+    # T-IMP-29 is a definition; the reason of T-IMP-23 is an instruction for the rationale.
+    assert "target is served over HTTP" in rows["T-IMP-23"][1] and "target is served over HTTP" in EN.messages["impact.T-IMP-23"]
+    written = {f"impact.{rule}": text for rule, (_, text) in rows.items() if rule not in {*SAME_REASON, "T-IMP-23", "T-IMP-29"}}
+    stored = {key: text for key, text in EN.messages.items() if key.startswith("impact.") and key != "impact.T-IMP-23"}
+    assert written == stored
+
+
+LABELS = {
+    "principle": "**Principle:** ", "example": "**Example (Express/Node):** ", "note": "**Note on styles:** ",
+    "warning": "**Warning:** ",
+}  # fmt: skip
 
 
 def test_remediation_texts_are_those_of_the_document() -> None:
     sections = re.findall(r"### (T-REM-\d+): .*?\n\n(.*?)(?=\n\n### |\n\n## )", DOCUMENT, re.DOTALL)
-    assert len(sections) == 14
-    assert dict(sections) == REMEDIATIONS
-    assert all("**Principle:**" in text and "**Example (Express/Node):**" in text for text in REMEDIATIONS.values())
+    assert [rule for rule, _ in sections] == list(REMEDIATION_PARTS)
+    for rule, written in sections:
+        stored = []
+        for part in REMEDIATION_PARTS[rule]:
+            if part == "code":
+                if "example" not in REMEDIATION_PARTS[rule]:
+                    stored.append(LABELS["example"])
+                stored.append(f"```js\n{CODE_EXAMPLES[rule]}\n```")
+                assert stored[-1] in written  # line breaks of code count
+            else:
+                stored.append(LABELS[part] + EN.messages[f"remediation.{rule}.{part}"])
+        assert " ".join(written.split()) == " ".join(" ".join(stored).split())
 
 
 def test_code_and_document_have_the_same_rule_ids() -> None:
-    code = "".join((ROOT / "src" / "ghostmap" / name).read_text() for name in ("trust.py", "trust_texts.py"))
+    names = ("trust.py", "trust_texts.py", "i18n/en.json")
+    code = "".join((ROOT / "src" / "ghostmap" / name).read_text(encoding="utf-8") for name in names)
     pattern = r"T-(?:CONF|IMP|STAT|GRP|EXP|REM)-\d+"
     # Rules on JavaScript observations (D20), and a sentence that the report will show.
     waiting = {"T-CONF-2", "T-CONF-6"}
@@ -98,7 +136,7 @@ def test_code_and_document_have_the_same_rule_ids() -> None:
         (case(path=facts(repeats=frozenset({IDS[0]}), status_codes=(200,))), "medium", ("T-CONF-3",)),
         (case(seen_in=frozenset({IDS[0]})), "medium", ("T-CONF-3",)),
         (case(path=facts(repeats=frozenset({IDS[0]}), identical=frozenset({"E-0001"}))), "high", ("T-CONF-1", "T-CONF-7")),
-        (case(context=(f"/: {INFERRED_INDEX_HEADERS}",)), "medium", ("T-CONF-3",)),
+        (case(notes=(message("note.index_headers_inferred", path="/rest/a"),)), "medium", ("T-CONF-3",)),
         (case(path=facts(status_codes=(200, 500))), "low", ("T-CONF-4",)),
         (case(path=facts(status_codes=(200, 500)), seen_in=frozenset({IDS[0]})), "low", ("T-CONF-4", "T-CONF-10")),
         (case(outcome="inconclusive"), "inconclusive", ("T-CONF-5",)),
@@ -109,19 +147,19 @@ def test_code_and_document_have_the_same_rule_ids() -> None:
 def test_confidence(given: Case, answer: str, rules: tuple) -> None:
     found = observation_confidence(given)
     assert (found.answer, found.rules) == (answer, rules)
-    assert found.reason
+    assert english(found.reasons)
 
 
 @pytest.mark.parametrize(
-    ("outcome", "context", "answer", "rules"),
+    ("outcome", "notes", "answer", "rules"),
     [
         ("pass", (), "low", ("T-CONF-4", "T-CONF-8")),
-        ("issue", ("filled: email",), "high", ("T-CONF-1", "T-CONF-8")),
-        ("issue", ("empty in every record: email",), "low", ("T-CONF-4", "T-CONF-8")),  # a filled one may be missing
+        ("issue", (filled("email"),), "high", ("T-CONF-1", "T-CONF-8")),
+        ("issue", (empty("email"),), "low", ("T-CONF-4", "T-CONF-8")),  # a filled one may be missing
     ],
 )
-def test_missing_fields_weaken_only_what_depends_on_them(outcome: str, context: tuple, answer: str, rules: tuple) -> None:
-    given = case("disclosure.sensitive_fields", outcome=outcome, context=context, path=facts(fields_complete=False))
+def test_missing_fields_weaken_only_what_depends_on_them(outcome: str, notes: tuple, answer: str, rules: tuple) -> None:
+    given = case("disclosure.sensitive_fields", outcome=outcome, notes=notes, path=facts(fields_complete=False))
     found = observation_confidence(given)
     assert (found.answer, found.rules) == (answer, rules)
 
@@ -137,9 +175,9 @@ def test_missing_fields_weaken_only_what_depends_on_them(outcome: str, context: 
 @pytest.mark.parametrize(
     ("baseline", "rule", "reason"),
     [
-        ("drift", "T-CONF-9", DRIFT_REASON),
-        ("not_completed", "T-CONF-11", UNCHECKED_REASON),
-        ("not_run", "T-CONF-11", UNCHECKED_REASON),
+        ("drift", "T-CONF-9", "Baseline drift: measurement conditions changed"),
+        ("not_completed", "T-CONF-11", "Baseline could not be checked at the end of the run"),
+        ("not_run", "T-CONF-11", "Baseline could not be checked at the end of the run"),
     ],
 )
 def test_baseline_is_the_upper_limit(
@@ -148,12 +186,12 @@ def test_baseline_is_the_upper_limit(
     assert observation_confidence(case(path=path, outcome=outcome)).answer == before
     found = observation_confidence(case(path=path, outcome=outcome, baseline=baseline))
     assert (found.answer, found.rules[-1]) == (after, rule)
-    assert reason in found.reason
+    assert reason in english(found.reasons)
 
 
 @pytest.mark.parametrize("matches", [True, None])
 def test_existence_is_never_confirmed_without_a_difference_from_the_canary(matches: bool | None) -> None:
-    claim = case("disclosure.source_map", "the source map can be read by anyone", path=facts(matches_default_response=matches))
+    claim = case("disclosure.source_map", "check.disclosure.source_map_readable", path=facts(matches_default_response=matches))
     with pytest.raises(RuleMissingError):
         observation_confidence(claim)
 
@@ -173,7 +211,7 @@ def impacts(response: Response, check_id: str) -> list[tuple[str, tuple[str, ...
     for item in run_checks([response]):
         if item.check_id == check_id and item.outcome == "issue":
             given = case(
-                check_id, item.summary, context=tuple(item.context), target_path=response.request_target,
+                check_id, message=item.message, notes=tuple(item.notes), target_path=response.request_target,
                 path=facts(status_codes=(response.status_code,) * 2),
             )  # fmt: skip
             decision = contextual_impact(given)
@@ -246,16 +284,16 @@ def test_impact_of_everything_the_checks_can_report(response: Response, check_id
 
 
 @pytest.mark.parametrize(
-    ("check_id", "summary", "level", "rule"),
+    ("check_id", "key", "level", "rule"),
     [
-        ("disclosure.challenge_answer", "challenge answer disclosed with the challenge", "medium", "T-IMP-4"),
-        ("disclosure.version_field", "the response has a top-level version field", "low", "T-IMP-8"),
-        ("disclosure.cache_control", "a response with sensitive fields has neither no-store", "low", "T-IMP-11"),
-        ("disclosure.source_map", "the source map can be read by anyone", "medium", "T-IMP-25"),
+        ("disclosure.challenge_answer", "check.disclosure.challenge_answer", "medium", "T-IMP-4"),
+        ("disclosure.version_field", "check.disclosure.version_field", "low", "T-IMP-8"),
+        ("disclosure.cache_control", "check.disclosure.cache_unprotected", "low", "T-IMP-11"),
+        ("disclosure.source_map", "check.disclosure.source_map_readable", "medium", "T-IMP-25"),
     ],
 )
-def test_impact_of_json_checks(check_id: str, summary: str, level: str, rule: str) -> None:
-    found = contextual_impact(case(check_id, summary))
+def test_impact_of_json_checks(check_id: str, key: str, level: str, rule: str) -> None:
+    found = contextual_impact(case(check_id, key))
     assert (found.answer, found.rules) == (level, (rule,))
 
 
@@ -283,48 +321,61 @@ def test_a_cookie_name_cannot_choose_the_rule() -> None:
 
 
 def test_a_reference_to_another_reason_is_written_out() -> None:
-    found = contextual_impact(case("disclosure.version_field", "the response has a top-level version field"))
-    assert found.reason == IMPACT_RULES["T-IMP-7"][1].rstrip(".")
+    found = contextual_impact(case("disclosure.version_field", "check.disclosure.version_field"))
+    assert [item.key for item in found.reasons] == ["impact.T-IMP-7"]
 
 
 @pytest.mark.parametrize(
-    ("check_id", "summary", "context"),
+    ("check_id", "key", "notes"),
     [
         ("test.unknown", "x", ()),
-        ("cors.allow_origin", "something new", ()),
-        ("csp.script_src", "something new", ()),
-        ("disclosure.sensitive_fields", "x", ("filled or empty is not known: email",)),
+        ("cors.allow_origin", "check.cors.something_new", ()),
+        ("csp.script_src", "check.csp.something_new", ()),
+        (
+            "disclosure.sensitive_fields",
+            "check.disclosure.sensitive_fields",
+            (message("note.fields_unknown", fields=["email"]),),
+        ),
     ],
 )
-def test_a_case_without_a_rule_raises_and_never_gets_a_default(check_id: str, summary: str, context: tuple) -> None:
-    with pytest.raises(RuleMissingError, match="no impact rule"):
-        contextual_impact(case(check_id, summary, context=context))
+def test_a_case_without_a_rule_raises_and_never_gets_a_default(check_id: str, key: str, notes: tuple) -> None:
+    with pytest.raises(RuleMissingError, match="norule.no_impact_rule"):
+        contextual_impact(case(check_id, key, notes=notes))
+
+
+def test_the_wording_of_the_evidence_does_not_matter() -> None:
+    """Rules used to look for words in the English text (before D24)."""
+    item = result("cors.allow_origin", "issue", "check.cors.any_origin", ["/a"], list(IDS))
+    changed = item.model_copy(update={"summary": "'null' is allowed, together", "context": ["filled: email"]})
+    for given in (item, changed):
+        (only,) = build_cases([given], {"/a": facts()}, {"/a": set(IDS)})
+        assert contextual_impact(only).rules == ("T-IMP-10",)
 
 
 SENSITIVE = "disclosure.sensitive_fields"
-CORS_ISSUE = ("cors.allow_origin", "issue", "any origin may read the response")
-CACHE_ISSUE = ("disclosure.cache_control", "issue", "a response with sensitive fields has neither no-store")
+FIELDS = "check.disclosure.sensitive_fields"
+CORS_ISSUE = ("cors.allow_origin", "issue", "check.cors.any_origin")
+CACHE_ISSUE = ("disclosure.cache_control", "issue", "check.disclosure.cache_unprotected")
 
 
 @pytest.mark.parametrize(
-    ("context", "others", "level", "rules"),
+    ("notes", "others", "level", "rules"),
     [
-        (("filled: email", "empty in every record: token"), (), "high", ("T-IMP-1",)),
-        (("empty in every record: token",), (), "medium", ("T-IMP-2",)),
-        (("filled: email",), (CORS_ISSUE, CACHE_ISSUE), "high", ("T-IMP-1", "T-IMP-12")),
-        (("filled: email",), (CORS_ISSUE,), "high", ("T-IMP-1",)),
-        (("filled: email",), (CACHE_ISSUE,), "high", ("T-IMP-1",)),
+        ((filled("email"), empty("token")), (), "high", ("T-IMP-1",)),
+        ((empty("token"),), (), "medium", ("T-IMP-2",)),
+        ((filled("email"),), (CORS_ISSUE, CACHE_ISSUE), "high", ("T-IMP-1", "T-IMP-12")),
+        ((filled("email"),), (CORS_ISSUE,), "high", ("T-IMP-1",)),
+        ((filled("email"),), (CACHE_ISSUE,), "high", ("T-IMP-1",)),
     ],
 )
-def test_impact_of_sensitive_fields(context: tuple, others: tuple, level: str, rules: tuple) -> None:
-    found = contextual_impact(case(SENSITIVE, "fields", context=context, others=frozenset(others)))
+def test_impact_of_sensitive_fields(notes: tuple, others: tuple, level: str, rules: tuple) -> None:
+    found = contextual_impact(case(SENSITIVE, FIELDS, notes=notes, others=frozenset(others)))
     assert (found.answer, found.rules) == (level, rules)
 
 
 def test_report_only_is_named_in_the_reason() -> None:
-    given = case("csp.present", "only a Report-Only policy is sent; it blocks nothing", target_path="/")
-    found = contextual_impact(given)
-    assert "no additional layer against XSS. A report-only policy is present but not enforced" in found.reason
+    found = contextual_impact(case("csp.present", "check.csp.report_only", target_path="/"))
+    assert "no additional layer against XSS. A report-only policy is present but not enforced" in english(found.reasons)
 
 
 # --- 3. status
@@ -372,19 +423,20 @@ def judge(*results: CheckResult, paths: dict[str, PathFacts] | None = None, **op
 def test_exposed_user_data_is_one_finding_with_contributions() -> None:
     """İdil's example: /rest/memories/."""
     found = judge(
-        result(SENSITIVE, "issue", "fields", [MEMORIES_PATH], [], ["filled: email, password, deluxeToken"]),
+        result(SENSITIVE, "issue", FIELDS, [MEMORIES_PATH], [], [filled("data[].User.email", "data[].User.password", "deluxeToken")]),
         result(*CACHE_ISSUE, [MEMORIES_PATH], []),
         result(*CORS_ISSUE, [MEMORIES_PATH, "/api/Products/"], []),
     )
     exposure, origin = found.findings
-    assert (exposure.title, exposure.target_path) == ("Unauthenticated exposure of user data", MEMORIES_PATH)
+    assert (exposure.title.key, exposure.target_path) == ("finding.user_data.title", MEMORIES_PATH)
+    assert exposure.description.params == {"fields": ["deluxeToken", "email", "password"]}
     assert (exposure.observation_confidence, exposure.impact, exposure.status) == ("high", "high", "finding")
-    for text in ("without a session", "email, password, deluxeToken", "CORS *", "no-store"):
-        assert text in exposure.rationale
-    assert "value type (real or hashed) not verified" in exposure.rationale
+    why = english(exposure.rationale.impact)
+    for text in ("without a session", "data[].User.email", "deluxeToken", "CORS `*`", "no-store", "value type (real or hashed)"):
+        assert text in why
     assert {"T-CONF-1", "T-IMP-1", "T-IMP-12", "T-IMP-11", "T-STAT-1", "T-GRP-1"} == set(exposure.rule_ids)
     assert [c.evidence_id for c in exposure.contributing] == [["E-0101", "E-0102"]] * 2
-    assert exposure.remediation == REMEDIATIONS["T-REM-1"] + "\n\n" + REMEDIATIONS["T-REM-3"]
+    assert exposure.remediation == ["T-REM-1", "T-REM-3"]
     # CORS keeps its own finding for the whole site, with every path.
     assert [p.target_path for p in origin.paths] == [MEMORIES_PATH, "/api/Products/"]
     assert "T-GRP-3" in origin.rule_ids
@@ -392,22 +444,22 @@ def test_exposed_user_data_is_one_finding_with_contributions() -> None:
 
 def test_public_data_with_any_origin() -> None:
     """İdil's example: /api/Products/."""
-    found = judge(result(*CORS_ISSUE, ["/api/Products/"], []), result(SENSITIVE, "pass", "none", ["/api/Products/"], []))
+    found = judge(result(*CORS_ISSUE, ["/api/Products/"], []), result(SENSITIVE, "pass", "check.disclosure.no_sensitive_fields", ["/api/Products/"], []))
     origin = found.findings[0]
     assert (origin.observation_confidence, origin.impact, origin.status) == ("high", "low", "finding")
-    assert "do not send cookies" in origin.rationale
-    assert "no field with a sensitive name" in origin.rationale
+    why = english(origin.rationale.impact)
+    assert "do not send cookies" in why and "no field with a sensitive name" in why
 
 
 def test_the_path_with_the_highest_impact_decides() -> None:
     """İdil's example: no CSP. T-GRP-9: every path keeps its own values."""
     index = facts(status_codes=(200,), repeats=frozenset({"E-0001"}), identical=frozenset({"E-0901"}), sources=())
     (found,) = judge(
-        result("csp.present", "issue", "no Content-Security-Policy", ["/", "/profile"], []),
+        result("csp.present", "issue", "check.csp.missing", ["/", "/profile"], []),
         paths={"/": index, "/profile": facts(status_codes=(500, 500), repeats=frozenset({"E-0101", "E-0102"}))},
     ).findings
     assert (found.target_path, found.observation_confidence, found.impact, found.status) == ("/", "high", "medium", "finding")
-    assert "no additional layer against XSS" in found.rationale
+    assert "no additional layer against XSS" in english(found.rationale.impact)
     assert [(p.target_path, p.impact) for p in found.paths] == [("/", "medium"), ("/profile", "low")]
     assert {"T-GRP-7", "T-GRP-9"} <= set(found.rule_ids)
     assert "E-0901" in found.evidence_id and "E-0102" in found.evidence_id
@@ -428,14 +480,14 @@ def test_with_equal_impact_the_highest_confidence_decides() -> None:
 def test_error_handling_is_one_finding_and_a_lone_version_another() -> None:
     """İdil's example: stack trace on an unknown /rest path."""
     both, alone = judge(
-        result("disclosure.stack_trace", "issue", "trace", ["/rest/unknown"], []),
-        result("disclosure.framework_version", "issue", "version", ["/profile", "/rest/unknown"], []),
+        result("disclosure.stack_trace", "issue", "check.disclosure.stack_trace", ["/rest/unknown"], []),
+        result("disclosure.framework_version", "issue", "check.disclosure.framework_version", ["/profile", "/rest/unknown"], []),
         denied_with_500={"/profile": {"E-0001"}},
     ).findings
-    assert (both.title, both.observation_confidence, both.impact, both.status) == (
-        "Verbose error handling", "high", "medium", "finding",
+    assert (both.title.key, both.observation_confidence, both.impact, both.status) == (
+        "finding.verbose_errors.title", "high", "medium", "finding",
     )  # fmt: skip
-    assert "Anyone without a session can trigger it" in both.rationale
+    assert "Anyone without a session can trigger it" in english(both.rationale.impact)
     assert [p.check_id for p in both.paths] == ["disclosure.stack_trace", "disclosure.framework_version"]
     assert [(c.target_path, c.evidence_id) for c in both.contributing] == [("/profile", ["E-0001"])]
     assert {"T-GRP-4", "T-GRP-6"} <= set(both.rule_ids)
@@ -444,23 +496,32 @@ def test_error_handling_is_one_finding_and_a_lone_version_another() -> None:
 
 
 def test_sensitive_fields_are_one_finding_per_path() -> None:
-    context = ["filled: email"]
     found = judge(
-        result(SENSITIVE, "issue", "fields", [CONFIGURATION_PATH, "/rest/a", "/rest/b"], [], context),
+        result(SENSITIVE, "issue", FIELDS, [CONFIGURATION_PATH, "/rest/a", "/rest/b"], [], [filled("email")]),
         result(*CACHE_ISSUE, ["/rest/a"], []),
     ).findings
     assert [(f.target_path, len(f.contributing)) for f in found] == [(CONFIGURATION_PATH, 0), ("/rest/a", 1), ("/rest/b", 0)]
     assert [next(r for r in f.rule_ids if "GRP" in r) for f in found] == ["T-GRP-2", "T-GRP-10", "T-GRP-10"]
-    assert found[0].remediation == REMEDIATIONS["T-REM-2"]
+    assert found[0].remediation == ["T-REM-2"]
+    assert [f.title.key.split(".")[1] for f in found] == ["security_answers", "sensitive_fields", "sensitive_fields"]
+
+
+@pytest.mark.parametrize("path", [MEMORIES_PATH, CONFIGURATION_PATH, "/rest/a"])
+def test_a_finding_never_claims_filled_fields_that_were_not_seen(path: str) -> None:
+    (found,) = judge(result(SENSITIVE, "issue", FIELDS, [path], [], [empty("email")])).findings
+    assert (found.title.key, found.impact) == ("finding.empty_sensitive_fields.title", "medium")
 
 
 def test_everything_else_is_one_finding_per_problem() -> None:
     found = judge(
-        result("headers.nosniff", "issue", "no X-Content-Type-Options", ["/a"], []),
-        result("headers.nosniff", "issue", "X-Content-Type-Options has no valid value", ["/b"], []),
-        result("headers.permissions_policy", "issue", "no Permissions-Policy", ["/a"], []),
+        result("headers.nosniff", "issue", "check.headers.nosniff_missing", ["/a"], []),
+        result("headers.nosniff", "issue", "check.headers.nosniff_invalid", ["/b"], []),
+        result("headers.permissions_policy", "issue", "check.headers.permissions_missing", ["/a"], []),
     ).findings
-    assert [(f.title, len(f.paths)) for f in found] == [("No nosniff", 2), ("No Permissions-Policy", 1)]
+    assert [(f.title.key, len(f.paths)) for f in found] == [
+        ("finding.no_nosniff.title", 2),
+        ("finding.no_permissions_policy.title", 1),
+    ]
     assert all("T-GRP-11" in f.rule_ids for f in found)
 
 
@@ -469,8 +530,8 @@ def test_passes_with_different_confidence_are_not_mixed() -> None:
         result("headers.nosniff", "pass", "ok", ["/a", "/b"], []), paths={"/a": facts(repeats=frozenset({"E-0001"}))}
     ).findings
     assert [(f.status, f.observation_confidence, f.target_path, f.remediation) for f in found] == [
-        ("pass", "medium", "/a", ""),
-        ("pass", "high", "/b", ""),
+        ("pass", "medium", "/a", []),
+        ("pass", "high", "/b", []),
     ]
 
 
@@ -482,6 +543,7 @@ def test_nothing_is_dropped_without_a_rule() -> None:
     )
     assert found.findings == []
     assert [(n.check_id, n.target_path) for n in found.without_rule] == [("test.unknown", "/a"), ("T-GRP-6", "/a")]
+    assert [n.reason.key for n in found.without_rule] == ["norule.no_impact_rule", "norule.no_finding"]
     assert [r.check_id for r in found.not_applicable] == ["headers.hsts"]
 
 
@@ -512,21 +574,23 @@ def test_without_a_stable_baseline_no_problem_is_a_finding(baseline: str) -> Non
 def test_every_judgement_has_rules_and_a_reason_for_each_step() -> None:
     found = assess(case())
     assert found.rule_ids == ["T-CONF-1", "T-IMP-13", "T-STAT-1"]
-    assert re.fullmatch(r"Confidence high: .+\. Impact low: .+\. Status finding: .+\.", found.rationale)
     assert (found.source, found.evidence_id) == ([SOURCE], list(IDS))
-    for missing in ({"rule_ids": []}, {"rationale": ""}):
+    for missing in ({"rule_ids": []}, {"rationale": {"confidence": [], "impact": [], "status": []}}):
         with pytest.raises(ValidationError):
             type(found)(**(found.model_dump() | missing))
+
+
+INFERRED = message("note.index_headers_inferred", path="/")
 
 
 def test_each_path_becomes_a_case_with_its_own_evidence() -> None:
     known = {"/": facts(sources=()), "/rest/a": facts()}
     cases = build_cases(
-        [result("a", "issue", "s", ["/", "/rest/a"], ["E-0002", *IDS], [f"/: {INFERRED_INDEX_HEADERS}", "x"])],
+        [result("a", "issue", "s", ["/", "/rest/a"], ["E-0002", *IDS], [INFERRED, message("x")])],
         known,
         {"/": {"E-0002"}, "/rest/a": {*IDS, "E-0009"}},
     )
-    assert [(c.target_path, c.evidence_ids, c.path, len(c.context)) for c in cases] == [
+    assert [(c.target_path, c.evidence_ids, c.path, len(c.notes)) for c in cases] == [
         ("/", ("E-0002",), known["/"], 2),
         ("/rest/a", IDS, known["/rest/a"], 1),  # the note about "/" says nothing about this path
     ]
@@ -548,13 +612,13 @@ def test_result_without_paths_is_kept() -> None:
     assert (only.outcome, only.target_path, only.evidence_ids) == ("inconclusive", None, ())
 
 
-def test_results_that_differ_only_in_context_confirm_each_other() -> None:
+def test_results_that_differ_only_in_notes_confirm_each_other() -> None:
     cases = build_cases(
-        [result("a", "issue", "s", ["/x"], [i], [c]) for i, c in zip(IDS, ("one", "two"), strict=True)],
+        [result("a", "issue", "s", ["/x"], [i], [message(c)]) for i, c in zip(IDS, ("one", "two"), strict=True)],
         {"/x": facts()},
         {"/x": set(IDS)},
     )
-    assert [(c.context, c.evidence_ids, c.seen_in) for c in cases] == [(("one", "two"), IDS, set(IDS))]
+    assert [([n.key for n in c.notes], c.evidence_ids, c.seen_in) for c in cases] == [(["one", "two"], IDS, set(IDS))]
 
 
 def test_others_name_only_results_on_the_same_path() -> None:
@@ -564,3 +628,47 @@ def test_others_name_only_results_on_the_same_path() -> None:
     ]
     cases = build_cases(results, {"/x": facts(), "/y": facts()}, {"/x": {"E-0001"}, "/y": {"E-0002"}})
     assert [c.others for c in cases] == [{("b", "pass", "s")}, frozenset(), {("a", "issue", "s")}]
+
+
+def test_result_without_a_key_is_an_error() -> None:
+    given = result("a", "issue", "s", ["/x"], ["E-0001"]).model_copy(update={"message": None})
+    with pytest.raises(ValueError, match="no message key"):
+        build_cases([given], {"/x": facts()}, {"/x": {"E-0001"}})
+
+
+# --- trial-2
+
+
+def test_trial_2_is_judged_as_before_the_message_keys() -> None:
+    """All 317 cases of a real run, frozen before D24 (confidence, impact, status, rule IDs)."""
+    stored = json.loads((ROOT / "tests" / "fixtures" / "trial2_judgements.json").read_text(encoding="utf-8"))
+    results = [with_message(CheckResult(**item)) for item in stored["results"]]
+    known = {
+        target: PathFacts(
+            **{name: value for name, value in item.items() if name not in ("status_codes", "repeats", "identical")},
+            status_codes=tuple(item["status_codes"]),
+            repeats=frozenset(item["repeats"]),
+            identical=frozenset(item["identical"]),
+        )
+        for target, item in stored["facts"].items()
+    }
+    cases = []
+    for given in build_cases([r for r in results if r.outcome != "not_applicable"], known, stored["evidence"]):
+        j = assess(given)
+        values = [j.observation_confidence, j.impact, j.status, j.rule_ids]
+        cases.append([given.check_id, given.outcome, given.target_path, *values])
+    for item in results:
+        if item.outcome == "not_applicable":
+            cases += [[item.check_id, item.outcome, target, None, None, None, []] for target in item.affected]
+    assert len(cases) == 317
+    assert cases == stored["expected_cases"]
+
+    found = evaluate(results, known, stored["evidence"], NOW, denied_with_500=stored["denied_with_500"])
+    assert found.without_rule == []
+    assert [
+        [
+            f.check_id, f.target_path, f.observation_confidence, f.impact, f.status, f.rule_ids, len(f.paths),
+            len(f.contributing), f.evidence_id,
+        ]
+        for f in found.findings
+    ] == stored["expected_findings"]  # fmt: skip

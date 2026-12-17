@@ -10,37 +10,38 @@ Then it joins the cases with the same root cause to one finding.
 
 The rules are İdil's and are written in ``docs/trust-rules.md``; the IDs (``T-CONF-1``) are the same here. This module
 adds no rule of its own: a case without a rule is returned as "no impact rule" and never gets a default judgement.
+
+Rules are chosen by message keys, never by the wording of a text, and reasons are message keys too (D24).
 """
 
 from __future__ import annotations
 
-import re
+import json
 from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Generic, Literal, TypeVar
 
-from ghostmap.checks.disclosure import words_of
+from ghostmap.checks.csp import BROAD
+from ghostmap.checks.disclosure import last_part, words_of
 from ghostmap.checks.offline import INFERRED_INDEX_HEADERS
 from ghostmap.models import (
-    DEFAULT_RESPONSE_NOTE,
     CheckOutcome,
     CheckResult,
     Contribution,
     Finding,
     FindingStatus,
     Impact,
+    Message,
     ObservationConfidence,
     PathAssessment,
+    Rationale,
     SourceLocation,
 )
-from ghostmap.trust_texts import IMPACT_RULES, REMEDIATIONS
+from ghostmap.trust_texts import IMPACT_LEVELS, SAME_REASON
 
 MEMORIES_PATH = "/rest/memories/"
 CONFIGURATION_PATH = "/rest/admin/application-configuration"
-DRIFT_REASON = "baseline drift: measurement conditions changed during the run"
-UNCHECKED_REASON = "baseline could not be checked at the end of the run"
-VALUE_NOTE = "value type (real or hashed) not verified"
 DEFAULT_RESPONSE_CHECK = "probe.default_response"  # an approved path that only returned the default response
 
 _CONFIDENCE_ORDER = ("inconclusive", "low", "medium", "high")
@@ -50,22 +51,30 @@ _FIELD_CHECKS = frozenset(
     {"disclosure.sensitive_fields", "disclosure.cache_control", "disclosure.challenge_answer", "disclosure.version_field"}
 )
 _SESSION_WORDS = frozenset({"sid", "session", "token", "auth", "jwt"})
-_COOKIE = re.compile(r"cookie '(.*)' (.+)")
-_FILLED = "filled: "
+_FILLED = "note.fields_filled"
+_INFERRED = INFERRED_INDEX_HEADERS.key
 
 Baseline = Literal["stable", "drift", "not_completed", "not_run"]  # result of the closing canaries
 # Every other result than "stable" limits the confidence of the whole run.
 _BASELINE_LIMITS = {
-    "drift": ("T-CONF-9", DRIFT_REASON),
-    "not_completed": ("T-CONF-11", UNCHECKED_REASON),
-    "not_run": ("T-CONF-11", UNCHECKED_REASON),
+    "drift": ("T-CONF-9", "confidence.baseline_drift"),
+    "not_completed": ("T-CONF-11", "confidence.baseline_unchecked"),
+    "not_run": ("T-CONF-11", "confidence.baseline_unchecked"),
 }
 
 Answer = TypeVar("Answer")
 
 
 class RuleMissingError(ValueError):
-    """``docs/trust-rules.md`` has no rule for this case."""
+    """``docs/trust-rules.md`` has no rule for this case. ``reason`` is a message key."""
+
+    def __init__(self, reason: str = "norule.no_impact_rule") -> None:
+        super().__init__(reason)
+        self.reason = reason
+
+
+# What a check saw, as far as two requests can agree on it: check, outcome, message with its parameters.
+Seen = tuple[str, CheckOutcome, str]
 
 
 @dataclass(frozen=True)
@@ -90,23 +99,31 @@ class Case:
 
     check_id: str
     outcome: CheckOutcome
-    summary: str
-    context: tuple[str, ...]
+    message: Message
+    notes: tuple[Message, ...]
     target_path: str | None  # None: the check saw no suitable response
     evidence_ids: tuple[str, ...]  # requests for this path that showed the result
     path: PathFacts | None  # None only without a path
     seen_in: frozenset[str] = frozenset()  # all requests that showed the result, also for other paths
-    others: frozenset[tuple[str, CheckOutcome, str]] = frozenset()  # check, outcome, summary on the same path
+    others: frozenset[tuple[str, CheckOutcome, str]] = frozenset()  # check, outcome, message key on the same path
     baseline: Baseline = "stable"
 
 
 @dataclass(frozen=True)
 class Decision(Generic[Answer]):
-    """An answer with the rules behind it and the reason in words (T-EXP-1)."""
+    """An answer with the rules behind it and the reasons as messages (T-EXP-1)."""
 
     answer: Answer
     rules: tuple[str, ...]
-    reason: str
+    reasons: tuple[Message, ...]
+
+
+def _say(key: str, **params: int | str | list[str]) -> Message:
+    return Message(key=key, params=params)
+
+
+def _decide(answer: Answer, rules: tuple[str, ...], *keys: str) -> Decision[Answer]:
+    return Decision(answer, rules, tuple(_say(key) for key in keys))
 
 
 # --- 1. confidence --------------------------------------------------------------------------------------
@@ -114,34 +131,34 @@ class Decision(Generic[Answer]):
 
 def observation_confidence(case: Case) -> Decision[ObservationConfidence]:
     if case.outcome == "inconclusive" or case.path is None:
-        return Decision("inconclusive", ("T-CONF-5",), "there is no data to decide")
+        return _decide("inconclusive", ("T-CONF-5",), "confidence.no_data")
     found = [*_weak_points(case.path, case)] or [_confirmed(case.path, case)]
     # T-CONF-10: the lowest one wins.
     lowest = min(found, key=lambda decision: _CONFIDENCE_ORDER.index(decision.answer))
     if len({decision.answer for decision in found}) > 1:
         lowest = replace(lowest, rules=(*lowest.rules, "T-CONF-10"))
     if case.outcome == "issue" and not case.path.fields_complete and case.check_id in _FIELD_CHECKS:
-        reason = f"{lowest.reason}; not all fields were recorded, but a problem that was seen stays observed"
         if "T-CONF-8" not in lowest.rules:
-            lowest = replace(lowest, rules=(*lowest.rules, "T-CONF-8"), reason=reason)
+            reasons = (*lowest.reasons, _say("confidence.seen_stays_observed"))
+            lowest = replace(lowest, rules=(*lowest.rules, "T-CONF-8"), reasons=reasons)
     if case.baseline != "stable":  # last: it sets the upper limit
         rule, why = _BASELINE_LIMITS[case.baseline]
         answer = "medium" if lowest.answer == "high" else lowest.answer
-        return Decision(answer, (*lowest.rules, rule), f"{lowest.reason}; {why}")
+        return Decision(answer, (*lowest.rules, rule), (*lowest.reasons, _say(why)))
     return lowest
 
 
 def _weak_points(path: PathFacts, case: Case) -> Iterable[Decision[ObservationConfidence]]:
     if len(set(path.status_codes)) > 1:
-        yield Decision("low", ("T-CONF-4",), "the status code differs between the requests")
+        yield _decide("low", ("T-CONF-4",), "confidence.status_differs")
     if not path.fields_complete and case.check_id in _FIELD_CHECKS and _depends_on_missing_fields(case):
-        yield Decision("low", ("T-CONF-4", "T-CONF-8"), "not all fields were recorded, and the result depends on them")
-    if any(text.endswith(INFERRED_INDEX_HEADERS) for text in case.context):
-        yield Decision("medium", ("T-CONF-3",), "the observation rests on an inference")
+        yield _decide("low", ("T-CONF-4", "T-CONF-8"), "confidence.depends_on_missing_fields")
+    if any(note.key == _INFERRED for note in case.notes):
+        yield _decide("medium", ("T-CONF-3",), "confidence.inference")
     if len(path.repeats | path.identical) < 2:
-        yield Decision("medium", ("T-CONF-3",), "there is only one answered request")
+        yield _decide("medium", ("T-CONF-3",), "confidence.one_request")
     elif not path.repeats <= case.seen_in:
-        yield Decision("medium", ("T-CONF-3",), "the result of the check differs between the requests")
+        yield _decide("medium", ("T-CONF-3",), "confidence.result_differs")
 
 
 def _depends_on_missing_fields(case: Case) -> bool:
@@ -154,14 +171,14 @@ def _depends_on_missing_fields(case: Case) -> bool:
 def _confirmed(path: PathFacts, case: Case) -> Decision[ObservationConfidence]:
     # Only a claim of existence needs a response different from the default one.
     if case.check_id == "disclosure.source_map" and case.outcome == "issue" and path.matches_default_response is not False:
-        raise RuleMissingError("existence is claimed, but the response was not told apart from the default one")
-    count = len(path.repeats | path.identical)
-    reason = f"same status code and same result of the check in {count} of {count} requests"
+        raise RuleMissingError("norule.existence_unclear")
+    reasons = [_say("confidence.same_result", count=len(path.repeats | path.identical))]
     if path.identical:
-        reason += " (the canaries returned the identical page)"
+        reasons.append(_say("confidence.identical_canaries"))
     if path.content_varies:
-        reason += "; the body varies, the checked property does not"
-    return Decision("high", ("T-CONF-1", "T-CONF-7") if path.identical or path.content_varies else ("T-CONF-1",), reason)
+        reasons.append(_say("confidence.body_varies"))
+    rules = ("T-CONF-1", "T-CONF-7") if path.identical or path.content_varies else ("T-CONF-1",)
+    return Decision("high", rules, tuple(reasons))
 
 
 # --- 2. impact -------------------------------------------------------------------------------------------
@@ -171,54 +188,81 @@ def _confirmed(path: PathFacts, case: Case) -> Decision[ObservationConfidence]:
 class Problem:
     """A kind of problem. Cases with the same problem form one finding, unless a T-GRP rule says otherwise."""
 
-    title: str
+    name: str  # finding.<name>.title and finding.<name>.description have the texts
     remediation: tuple[str, ...]
     grouping: str = "T-GRP-11"
 
 
-_STACK_TRACE = Problem("Verbose error handling", ("T-REM-5",), "T-GRP-4")
-_VERSION = Problem("Framework version in error pages", ("T-REM-6",), "T-GRP-5")
-_ANY_ORIGIN = Problem("Any origin may read responses", ("T-REM-4",), "T-GRP-3")
-_SENSITIVE = Problem("Sensitive fields without a session", ("T-REM-1",), "T-GRP-10")
-_CACHE = Problem("Sensitive response without cache protection", ("T-REM-3",))
+_STACK_TRACE = Problem("verbose_errors", ("T-REM-5",), "T-GRP-4")
+_VERSION = Problem("framework_version", ("T-REM-6",), "T-GRP-5")
+_SENSITIVE = Problem("sensitive_fields", ("T-REM-1",), "T-GRP-10")
+_EMPTY_SENSITIVE = Problem("empty_sensitive_fields", ("T-REM-1",))
+_SENSITIVE_BY_PATH = {
+    MEMORIES_PATH: Problem("user_data", ("T-REM-1",), "T-GRP-1"),
+    CONFIGURATION_PATH: Problem("security_answers", ("T-REM-2",), "T-GRP-2"),
+}
+_CACHE = Problem("unprotected_cache", ("T-REM-3",))
+_NO_CSP = Problem("no_csp", ("T-REM-9",), "T-GRP-7")
+_NO_NOSNIFF = Problem("no_nosniff", ("T-REM-11",))
+_NO_FRAME_PROTECTION = Problem("no_frame_protection", ("T-REM-11",))
+_WEAK_SCRIPTS = Problem("weak_csp_scripts", ("T-REM-12",))
 
-# Check, part of its summary, problem, rule on the main page, rule on error pages, rule elsewhere.
-# A fact of a check without a line here has no rule.
+# Rules for the main page, for error pages and for all other pages.
+PageRules = tuple[str, str, str]
+_CSP_RULES: PageRules = ("T-IMP-5", "T-IMP-6", "T-IMP-39")
+_FRAME_RULES: PageRules = ("T-IMP-14", "T-IMP-15", "T-IMP-15")
+
+# Message key of the check -> problem and impact rule. A key without a line here has no rule.
 _P = Problem
-_PROBLEMS: tuple[tuple[str, str, Problem, tuple[str, str, str]], ...] = (
-    ("csp.present", "", _P("No Content-Security-Policy", ("T-REM-9",), "T-GRP-7"), ("T-IMP-5", "T-IMP-6", "T-IMP-39")),
-    ("csp.script_src", "", _P("Weak Content-Security-Policy for scripts", ("T-REM-12",)), ("", "", "")),  # _script_rules
-    ("csp.object_src", "not restricted", _P("CSP without object-src", ("T-REM-12",)), ("T-IMP-19",) * 3),
-    ("csp.object_src", "any host", _P("CSP with a broad object-src", ("T-REM-12",)), ("T-IMP-40",) * 3),
-    ("csp.base_uri", "not restricted", _P("CSP without base-uri", ("T-REM-12",)), ("T-IMP-19",) * 3),
-    ("csp.base_uri", "any base address", _P("CSP with a broad base-uri", ("T-REM-12",)), ("T-IMP-40",) * 3),
-    ("headers.nosniff", "", _P("No nosniff", ("T-REM-11",)), ("T-IMP-13",) * 3),
-    ("headers.frame_protection", "", _P("No frame protection", ("T-REM-11",)), ("T-IMP-14", "T-IMP-15", "T-IMP-15")),
-    ("headers.permissions_policy", "", _P("No Permissions-Policy", ("T-REM-11",)), ("T-IMP-16",) * 3),
-    ("headers.referrer_policy", "no valid", _P("No Referrer-Policy", ("T-REM-10",), "T-GRP-8"), ("T-IMP-9",) * 3),
-    ("headers.referrer_policy", "full address", _P("Unsafe Referrer-Policy", ("T-REM-10",)), ("T-IMP-37",) * 3),
-    ("cookies.httponly", "session", _P("Session cookie without HttpOnly", ("T-REM-13",)), ("T-IMP-20",) * 3),
-    ("cookies.httponly", "other", _P("Cookie without HttpOnly", ("T-REM-13",)), ("T-IMP-30",) * 3),
-    ("cookies.samesite none", "session", _P("Session cookie with SameSite=None", ("T-REM-13",)), ("T-IMP-31",) * 3),
-    ("cookies.samesite none", "other", _P("Cookie with SameSite=None", ("T-REM-13",)), ("T-IMP-32",) * 3),
-    ("cookies.samesite", "", _P("Cookie without SameSite", ("T-REM-13",)), ("T-IMP-21",) * 3),
-    ("cookies.domain", "", _P("Cookie with a broad Domain", ("T-REM-13",)), ("T-IMP-22",) * 3),
-    ("cookies.secure", "", _P("Cookie without Secure", ("T-REM-13",)), ("T-IMP-23",) * 3),
-    ("cors.allow_origin", "any origin may read", _ANY_ORIGIN, ("T-IMP-10",) * 3),
-    ("cors.allow_origin", "any origin is allowed, together", _P("CORS * with credentials", ("T-REM-4",)), ("T-IMP-27",) * 3),
-    ("cors.allow_origin", "'null' is allowed, together", _P("CORS null with credentials", ("T-REM-4",)), ("T-IMP-26",) * 3),
-    ("cors.allow_origin", "'null' is allowed;", _P("CORS allows the origin null", ("T-REM-4",)), ("T-IMP-33",) * 3),
-    ("cors.allow_origin", "several", _P("Several CORS origin headers", ("T-REM-4",)), ("T-IMP-34",) * 3),
-    ("disclosure.sensitive_fields", "", _SENSITIVE, ("", "", "")),  # _sensitive_fields
-    ("disclosure.cache_control", "", _CACHE, ("T-IMP-11",) * 3),
-    ("disclosure.challenge_answer", "", _P("Challenge answer sent with the challenge", ("T-REM-8",)), ("T-IMP-4",) * 3),
-    ("disclosure.version_field", "", _P("Application version is public", ("T-REM-7",)), ("T-IMP-8",) * 3),
-    ("disclosure.server_header", "with a version", _P("Server software and version", ("T-REM-14",)), ("T-IMP-24",) * 3),
-    ("disclosure.server_header", "without a version", _P("Server software is named", ("T-REM-14",)), ("T-IMP-38",) * 3),
-    ("disclosure.stack_trace", "", _STACK_TRACE, ("T-IMP-3",) * 3),
-    ("disclosure.framework_version", "", _VERSION, ("T-IMP-7",) * 3),
-    ("disclosure.source_map", "", _P("Readable source map", ("T-REM-14",)), ("T-IMP-25",) * 3),
+_PROBLEMS: dict[str, tuple[Problem, str | PageRules]] = {
+    "check.csp.missing": (_NO_CSP, _CSP_RULES),
+    "check.csp.report_only": (_NO_CSP, _CSP_RULES),
+    "check.csp.script_unrestricted": (_WEAK_SCRIPTS, ("T-IMP-35", "T-IMP-36", "T-IMP-36")),
+    "check.csp.script_weak": (_WEAK_SCRIPTS, ("T-IMP-17", "T-IMP-18", "T-IMP-18")),
+    "check.csp.object_unrestricted": (_P("no_object_src", ("T-REM-12",)), "T-IMP-19"),
+    "check.csp.object_weak": (_P("broad_object_src", ("T-REM-12",)), "T-IMP-40"),
+    "check.csp.base_unrestricted": (_P("no_base_uri", ("T-REM-12",)), "T-IMP-19"),
+    "check.csp.base_weak": (_P("broad_base_uri", ("T-REM-12",)), "T-IMP-40"),
+    "check.headers.nosniff_missing": (_NO_NOSNIFF, "T-IMP-13"),
+    "check.headers.nosniff_invalid": (_NO_NOSNIFF, "T-IMP-13"),
+    "check.headers.frame_missing": (_NO_FRAME_PROTECTION, _FRAME_RULES),
+    "check.headers.frame_ancestors_broad": (_NO_FRAME_PROTECTION, _FRAME_RULES),
+    "check.headers.x_frame_options_invalid": (_NO_FRAME_PROTECTION, _FRAME_RULES),
+    "check.headers.permissions_missing": (_P("no_permissions_policy", ("T-REM-11",)), "T-IMP-16"),
+    "check.headers.referrer_missing": (_P("no_referrer_policy", ("T-REM-10",), "T-GRP-8"), "T-IMP-9"),
+    "check.headers.referrer_unsafe": (_P("unsafe_referrer_policy", ("T-REM-10",)), "T-IMP-37"),
+    "check.cookies.samesite_missing": (_P("cookie_samesite", ("T-REM-13",)), "T-IMP-21"),
+    "check.cookies.domain_set": (_P("cookie_domain", ("T-REM-13",)), "T-IMP-22"),
+    "check.cookies.secure_missing": (_P("cookie_secure", ("T-REM-13",)), "T-IMP-23"),
+    "check.cors.any_origin": (_P("any_origin", ("T-REM-4",), "T-GRP-3"), "T-IMP-10"),
+    "check.cors.any_origin_credentials": (_P("wildcard_credentials", ("T-REM-4",)), "T-IMP-27"),
+    "check.cors.null_credentials": (_P("null_credentials", ("T-REM-4",)), "T-IMP-26"),
+    "check.cors.null": (_P("null_origin", ("T-REM-4",)), "T-IMP-33"),
+    "check.cors.several_origins": (_P("several_origins", ("T-REM-4",)), "T-IMP-34"),
+    "check.disclosure.sensitive_fields": (_SENSITIVE, "T-IMP-1"),  # or T-IMP-2, see _sensitive_fields
+    "check.disclosure.cache_unprotected": (_CACHE, "T-IMP-11"),
+    "check.disclosure.challenge_answer": (_P("challenge_answer", ("T-REM-8",)), "T-IMP-4"),
+    "check.disclosure.version_field": (_P("app_version", ("T-REM-7",)), "T-IMP-8"),
+    "check.disclosure.server_version": (_P("server_version", ("T-REM-14",)), "T-IMP-24"),
+    "check.disclosure.server_name": (_P("server_name", ("T-REM-14",)), "T-IMP-38"),
+    "check.disclosure.stack_trace": (_STACK_TRACE, "T-IMP-3"),
+    "check.disclosure.framework_version": (_VERSION, "T-IMP-7"),
+    "check.disclosure.source_map_readable": (_P("source_map", ("T-REM-14",)), "T-IMP-25"),
+}
+# The same for cookies, where the name decides: session cookie, other cookie (T-IMP-29).
+_NO_HTTPONLY = (
+    (_P("session_cookie_httponly", ("T-REM-13",)), "T-IMP-20"),
+    (_P("cookie_httponly", ("T-REM-13",)), "T-IMP-30"),
 )
+_SAMESITE_NONE = (
+    (_P("session_cookie_samesite_none", ("T-REM-13",)), "T-IMP-31"),
+    (_P("cookie_samesite_none", ("T-REM-13",)), "T-IMP-32"),
+)
+_COOKIE_PROBLEMS = {
+    "check.cookies.httponly_missing": _NO_HTTPONLY,
+    "check.cookies.samesite_none": _SAMESITE_NONE,
+    "check.cookies.samesite_none_insecure": _SAMESITE_NONE,
+}
 
 
 def is_session_cookie(name: str) -> bool:
@@ -229,73 +273,73 @@ def is_session_cookie(name: str) -> bool:
     return "sess" in lower or bool(_SESSION_WORDS.intersection(words_of(name)))
 
 
-def _problem(case: Case) -> tuple[Problem, tuple[str, str, str]]:
-    check_id, text = case.check_id, case.summary
-    if cookie := _COOKIE.fullmatch(text):  # the name comes from the server and must not be taken for our own text
-        name, text = cookie.groups()
-        if check_id == "cookies.httponly" or "(SameSite=None)" in text:
-            check_id += " none" if check_id == "cookies.samesite" else ""
-            text = "session" if is_session_cookie(name) else "other"
-    for known_check, part, problem, rules in _PROBLEMS:
-        if known_check == check_id and part in text:
-            return problem, rules
-    raise RuleMissingError("no impact rule")
+def _problem(case: Case) -> tuple[Problem, str | PageRules]:
+    key = case.message.key
+    if key in _COOKIE_PROBLEMS:
+        for_session, for_other = _COOKIE_PROBLEMS[key]
+        return for_session if is_session_cookie(str(case.message.params["name"])) else for_other
+    if key not in _PROBLEMS:
+        raise RuleMissingError
+    return _PROBLEMS[key]
 
 
 def contextual_impact(case: Case) -> Decision[Impact]:
     if case.outcome != "issue":
         return _impact("T-IMP-28")
-    problem, (on_main_page, on_error_page, elsewhere) = _problem(case)
+    problem, rules = _problem(case)
     if problem is _SENSITIVE:
         return _sensitive_fields(case)
-    if case.check_id == "csp.present" and "Report-Only" in case.summary:
-        page = replace(case, summary="no Content-Security-Policy")
-        found, (_, reason) = contextual_impact(page), IMPACT_RULES["T-IMP-41"]
-        return replace(found, rules=(*found.rules, "T-IMP-41"), reason=f"{found.reason}. {reason.rstrip('.')}")
-    is_main = case.target_path == "/"
-    if case.check_id == "csp.script_src":
-        return _script_rules(case.summary, is_main)
-    if is_main:
-        return _impact(on_main_page)
+    rule = rules if isinstance(rules, str) else _rule_for_page(case, rules)
+    if case.message.key == "check.csp.script_weak":
+        return _weak_scripts(case, rule)
+    if case.message.key == "check.csp.report_only":
+        return _impact(rule, "T-IMP-41", also=[_reason("T-IMP-41")])
+    if rule == "T-IMP-10" and ("disclosure.sensitive_fields", "pass") in {(check, outcome) for check, outcome, _ in case.others}:
+        return _impact(rule, also=[_say("rationale.no_sensitive_fields")])
+    return _impact(rule)
+
+
+def _rule_for_page(case: Case, rules: PageRules) -> str:
+    on_main_page, on_error_page, elsewhere = rules
+    if case.target_path == "/":
+        return on_main_page
     codes = case.path.status_codes if case.path else ()
-    return _impact(on_error_page if codes and min(codes) >= 400 else elsewhere)
+    return on_error_page if codes and min(codes) >= 400 else elsewhere
 
 
-def _impact(rule: str, *more: str, extra: str = "") -> Decision[Impact]:
-    level, reason = IMPACT_RULES[rule]
-    while same := re.fullmatch(r"As (T-IMP-\d+)\.", reason):  # show the reason itself, not only a reference
-        reason = IMPACT_RULES[same[1]][1]
-    return Decision(level, (rule, *more), reason.rstrip(".") + extra)  # type: ignore[arg-type]
+def _reason(rule: str) -> Message:
+    while rule in SAME_REASON:
+        rule = SAME_REASON[rule]
+    return _say(f"impact.{rule}")
 
 
-def _script_rules(summary: str, is_main: bool) -> Decision[Impact]:
-    rules = []
-    if "'unsafe-" in summary or "any host" in summary:
-        rules.append("T-IMP-17" if is_main else "T-IMP-18")
-    if "any host" in summary or "not restricted" in summary:  # the check does not tell * from http:, https: or data:
-        rules.append("T-IMP-35" if is_main else "T-IMP-36")
-    if not rules:
-        raise RuleMissingError("no impact rule")
-    return _impact(*rules)
+def _impact(rule: str, *more: str, also: Collection[Message] = ()) -> Decision[Impact]:
+    return Decision(IMPACT_LEVELS[rule], (rule, *more), (_reason(rule), *also))  # type: ignore[arg-type]
 
 
-def _filled_fields(case: Case) -> str | None:
-    return next((text.removeprefix(_FILLED) for text in case.context if text.startswith(_FILLED)), None)
+def _weak_scripts(case: Case, rule: str) -> Decision[Impact]:
+    """The check does not tell ``*`` from http:, https: and data:, so a broad source falls under both rules."""
+    sources = case.message.params["sources"]
+    for_broad = {"T-IMP-17": "T-IMP-35", "T-IMP-18": "T-IMP-36"}[rule]
+    return _impact(rule, for_broad) if BROAD in sources else _impact(rule)  # type: ignore[operator]
+
+
+def _filled_fields(case: Case) -> list[str] | None:
+    return next((list(note.params["fields"]) for note in case.notes if note.key == _FILLED), None)  # type: ignore[arg-type]
 
 
 def _sensitive_fields(case: Case) -> Decision[Impact]:
     filled = _filled_fields(case)
     if filled is None:
-        if any(text.startswith("filled or empty is not known") for text in case.context):
-            raise RuleMissingError("no impact rule")  # only in evidence that did not record emptiness
+        if any(note.key == "note.fields_unknown" for note in case.notes):
+            raise RuleMissingError  # only in evidence that did not record emptiness
         return _impact("T-IMP-2")
-    issues = {check_id: summary for check_id, outcome, summary in case.others if outcome == "issue"}
-    extra = f" without a session; filled fields: {filled} ({VALUE_NOTE})"
-    any_origin = "any origin may read" in issues.get("cors.allow_origin", "")
-    if any_origin and "disclosure.cache_control" in issues:
-        combination = IMPACT_RULES["T-IMP-12"][1].rstrip(".")
-        return _impact("T-IMP-1", "T-IMP-12", extra=f"{extra}. Increased by CORS * and no no-store: {combination}")
-    return _impact("T-IMP-1", extra=extra)
+    exposed = _say("rationale.sensitive_exposed", fields=filled)
+    issues = {key for _, outcome, key in case.others if outcome == "issue"}
+    if {"check.cors.any_origin", "check.disclosure.cache_unprotected"} <= issues:
+        combination = [exposed, _say("rationale.combination"), _reason("T-IMP-12")]
+        return _impact("T-IMP-1", "T-IMP-12", also=combination)
+    return _impact("T-IMP-1", also=[exposed])
 
 
 # --- 3. status -------------------------------------------------------------------------------------------
@@ -304,13 +348,13 @@ def _sensitive_fields(case: Case) -> Decision[Impact]:
 def final_status(case: Case, confidence: ObservationConfidence) -> Decision[FindingStatus]:
     if case.outcome == "issue":
         if confidence == "high":
-            return Decision("finding", ("T-STAT-1",), "the evidence shows the problem directly, with high confidence")
-        return Decision("potential", ("T-STAT-2",), f"the confidence is only {confidence}")
+            return _decide("finding", ("T-STAT-1",), "status.shown_directly")
+        return _decide("potential", ("T-STAT-2",), f"status.only_{confidence}")
     if _is_disproved(case):
-        return Decision("false_alarm", ("T-STAT-3",), "status 200 looked like a hit, but it is the server's default response")
+        return _decide("false_alarm", ("T-STAT-3",), "status.disproved")
     if case.outcome in ("pass", "inconclusive"):
-        return Decision(case.outcome, ("T-STAT-4",), "taken from the check")
-    raise RuleMissingError("not_applicable does not become a finding")  # T-STAT-5, see evaluate()
+        return _decide(case.outcome, ("T-STAT-4",), "status.from_check")
+    raise ValueError("not_applicable does not become a finding")  # T-STAT-5, see evaluate()
 
 
 def _is_disproved(case: Case) -> bool:
@@ -324,29 +368,38 @@ def _is_disproved(case: Case) -> bool:
 
 
 def assess(case: Case) -> PathAssessment:
-    """Apply the rules in a fixed order. The rationale contains the reason of every rule."""
+    """Apply the rules in a fixed order. The rationale contains the reasons of every step."""
     confidence = observation_confidence(case)
     impact = contextual_impact(case)
     status = final_status(case, confidence.answer)
-    steps = {"Confidence": confidence, "Impact": impact, "Status": status}
-    if ("disclosure.sensitive_fields", "pass") in {(c, o) for c, o, _ in case.others} and "T-IMP-10" in impact.rules:
-        impact = replace(impact, reason=f"{impact.reason}; the response has no field with a sensitive name")
-        steps["Impact"] = impact
     return PathAssessment(
         check_id=case.check_id,
         target_path=case.target_path,
         source=list(case.path.sources) if case.path else [],
-        evidence_summary="; ".join([case.summary, *case.context]),
+        evidence_summary=[case.message, *case.notes],
         evidence_id=sorted({*case.evidence_ids, *(case.path.identical if case.path else ())}),
         observation_confidence=confidence.answer,
         impact=impact.answer,
         status=status.answer,
-        rule_ids=[rule for step in steps.values() for rule in step.rules],
-        rationale=" ".join(f"{name} {step.answer}: {step.reason}." for name, step in steps.items()),
+        rule_ids=[*confidence.rules, *impact.rules, *status.rules],
+        rationale=Rationale(
+            confidence=list(confidence.reasons), impact=list(impact.reasons), status=list(status.reasons)
+        ),
     )
 
 
 # --- cases ------------------------------------------------------------------------------------------------
+
+
+def _seen(result: CheckResult) -> Seen:
+    message = _message(result)
+    return result.check_id, result.outcome, f"{message.key} {json.dumps(message.params, sort_keys=True)}"
+
+
+def _message(result: CheckResult) -> Message:
+    if result.message is None:
+        raise ValueError(f"{result.check_id}: the check result has no message key")
+    return result.message
 
 
 def build_cases(
@@ -359,20 +412,20 @@ def build_cases(
 
     ``evidence`` has the evidence IDs of every path, including "/" and canaries. A path without
     evidence of its own is an error: a case must never show the evidence of another path, or none.
-    Results that differ only in their context are the same result of the check.
+    Results that differ only in their notes are the same result of the check.
     """
     results = list(results)
-    seen: dict[tuple[str, CheckOutcome, str], set[str]] = {}
-    on_path: dict[str, set[tuple[str, CheckOutcome, str]]] = {}
+    seen: dict[Seen, set[str]] = {}
+    on_path: dict[str, dict[Seen, str]] = {}
     for result in results:
-        key = (result.check_id, result.outcome, result.summary)
+        key = _seen(result)
         seen.setdefault(key, set()).update(result.evidence_ids)
         for target in result.affected:
-            on_path.setdefault(target, set()).add(key)
+            on_path.setdefault(target, {})[key] = _message(result).key
 
-    cases: dict[tuple[tuple[str, CheckOutcome, str], str | None], Case] = {}
+    cases: dict[tuple[Seen, str | None], Case] = {}
     for result in results:
-        key = (result.check_id, result.outcome, result.summary)
+        key = _seen(result)
         targets: list[str | None] = [*result.affected] or [None]
         for target in targets:
             own = evidence.get(target, ()) if target is not None else ()
@@ -380,19 +433,29 @@ def build_cases(
             if target is not None and (not evidence_ids or target not in facts):
                 raise ValueError(f"{result.check_id}: no evidence for {target}")
             # A note about one response names its path; it says nothing about the other paths.
-            context = [c for c in result.context if not c.endswith(INFERRED_INDEX_HEADERS) or c.startswith(f"{target}: ")]
+            notes = [note for note in result.notes if note.params.get("path", target) == target]
             before = cases.get((key, target))
             cases[key, target] = Case(
-                *key,
-                context=tuple(dict.fromkeys([*(before.context if before else ()), *context])),
+                check_id=result.check_id,
+                outcome=result.outcome,
+                message=_message(result),
+                notes=_without_repetition([*(before.notes if before else ()), *notes]),
                 target_path=target,
                 evidence_ids=tuple(dict.fromkeys([*(before.evidence_ids if before else ()), *evidence_ids])),
                 path=facts[target] if target is not None else None,
                 seen_in=frozenset(seen[key]),
-                others=frozenset(on_path.get(target or "", set()) - {key}),
+                others=frozenset((k[0], k[1], name) for k, name in on_path.get(target or "", {}).items() if k != key),
                 baseline=baseline,
             )
     return list(cases.values())
+
+
+def _without_repetition(notes: Iterable[Message]) -> tuple[Message, ...]:
+    found: list[Message] = []
+    for note in notes:
+        if note not in found:
+            found.append(note)
+    return tuple(found)
 
 
 def default_response_cases(
@@ -401,7 +464,7 @@ def default_response_cases(
     """Approved paths that returned 200 but only the default response (T-STAT-3). No check judges them."""
     return [
         Case(
-            DEFAULT_RESPONSE_CHECK, "pass", DEFAULT_RESPONSE_NOTE, (), target, tuple(sorted(evidence[target])), path,
+            DEFAULT_RESPONSE_CHECK, "pass", _say("check.probe.default_response"), (), target, tuple(sorted(evidence[target])), path,
             seen_in=path.repeats, baseline=baseline,
         )
         for target, path in facts.items()
@@ -418,8 +481,8 @@ class NoRule:
 
     check_id: str
     target_path: str | None
-    summary: str
-    reason: str
+    message: Message
+    reason: Message
 
 
 @dataclass(frozen=True)
@@ -431,7 +494,8 @@ class Assessment:
 
 @dataclass
 class _Group:
-    title: str
+    title: Message
+    description: Message | None = None
     rules: list[str] = field(default_factory=list)
     remediation: list[str] = field(default_factory=list)
     paths: list[PathAssessment] = field(default_factory=list)
@@ -461,17 +525,29 @@ def evaluate(
             assessed = assess(case)
             _add(groups, case, assessed, issues)
         except RuleMissingError as error:
-            without_rule.append(NoRule(case.check_id, case.target_path, case.summary, str(error)))
+            without_rule.append(NoRule(case.check_id, case.target_path, case.message, _say(error.reason)))
     _add_denied(groups, denied_with_500 or {}, without_rule)
     not_applicable = [result for result in results if result.outcome == "not_applicable"]
     return Assessment([_finding(group, now) for group in groups.values()], not_applicable, without_rule)
 
 
+def _identity(case: Case) -> tuple[str, str]:
+    return case.check_id, case.message.model_dump_json()
+
+
+def _new_group(problem: Problem, **params: list[str]) -> _Group:
+    return _Group(
+        title=_say(f"finding.{problem.name}.title"),
+        description=_say(f"finding.{problem.name}.description", **params),
+        rules=[problem.grouping],
+    )
+
+
 def _add(groups: dict[object, _Group], case: Case, assessed: PathAssessment, issues: set[tuple[str, str | None]]) -> None:
     if case.outcome != "issue":
         # Not a problem: keep the check's own grouping, but never mix different confidence.
-        key = (case.check_id, case.summary, assessed.status, assessed.observation_confidence)
-        groups.setdefault(key, _Group(case.summary)).paths.append(assessed)
+        key = (*_identity(case), assessed.status, assessed.observation_confidence)
+        groups.setdefault(key, _Group(case.message)).paths.append(assessed)
         return
 
     problem, _ = _problem(case)
@@ -485,37 +561,48 @@ def _add(groups: dict[object, _Group], case: Case, assessed: PathAssessment, iss
             return  # the cache rule exists only because of the sensitive fields; CORS also has its own finding
     if problem is _SENSITIVE:
         group = _sensitive_group(groups, case.target_path)
+        _describe_sensitive(group, case)
     else:
         remediation = problem.remediation
         if problem is _VERSION and ("disclosure.stack_trace", case.target_path) in issues:
             problem = _STACK_TRACE  # the same error page
-        group = groups.setdefault(problem, _Group(problem.title, [problem.grouping]))
+        group = groups.setdefault(problem, _new_group(problem))
         group.remediation += remediation
     group.paths.append(assessed)
 
 
 def _sensitive_group(groups: dict[object, _Group], target: str | None) -> _Group:
-    known = {
-        MEMORIES_PATH: _Group("Unauthenticated exposure of user data", ["T-GRP-1"], ["T-REM-1"]),
-        CONFIGURATION_PATH: _Group("Exposure of security question answers", ["T-GRP-2"], ["T-REM-2"]),
-    }
-    other = _Group(f"{_SENSITIVE.title}: {target}", [_SENSITIVE.grouping], [*_SENSITIVE.remediation])
-    return groups.setdefault((_SENSITIVE, target), known.get(target or "", other))
+    """The texts follow in :func:`_describe_sensitive`, because a contribution may come first."""
+    key = (_SENSITIVE, target)
+    if key not in groups:
+        problem = _SENSITIVE_BY_PATH.get(target or "", _SENSITIVE)
+        groups[key] = replace(_new_group(problem), remediation=[*problem.remediation])
+    return groups[key]
+
+
+def _describe_sensitive(group: _Group, case: Case) -> None:
+    filled = _filled_fields(case)
+    if filled is None:
+        described = _new_group(_EMPTY_SENSITIVE)
+    else:
+        names = sorted({last_part(name) for name in filled})
+        described = _new_group(_SENSITIVE_BY_PATH.get(case.target_path or "", _SENSITIVE), fields=names)
+    group.title, group.description = described.title, described.description
 
 
 def _contribution(case: Case) -> Contribution:
-    return Contribution(target_path=str(case.target_path), summary=case.summary, evidence_id=list(case.evidence_ids))
+    return Contribution(target_path=str(case.target_path), message=case.message, evidence_id=list(case.evidence_ids))
 
 
 def _add_denied(groups: dict[object, _Group], denied: Mapping[str, Collection[str]], without_rule: list[NoRule]) -> None:
     """T-GRP-6: access is denied with 500 instead of 403. This is not a server failure."""
-    summary = "access is denied with status 500 ('Blocked illegal activity')"
+    message = _say("contribution.denied_with_500")
     group = groups.get(_STACK_TRACE)
     for target, evidence_ids in denied.items():
         if group is None:
-            without_rule.append(NoRule("T-GRP-6", target, summary, "there is no finding it could contribute to"))
+            without_rule.append(NoRule("T-GRP-6", target, message, _say("norule.no_finding")))
             continue
-        group.contributing.append(Contribution(target_path=target, summary=summary, evidence_id=sorted(evidence_ids)))
+        group.contributing.append(Contribution(target_path=target, message=message, evidence_id=sorted(evidence_ids)))
         group.rules.append("T-GRP-6")
 
 
@@ -538,8 +625,9 @@ def _finding(group: _Group, now: datetime) -> Finding:
     return Finding(
         **values,
         title=group.title,
+        description=group.description,
         timestamp=now,
         paths=group.paths,
         contributing=group.contributing,
-        remediation="\n\n".join(REMEDIATIONS[rule] for rule in dict.fromkeys(group.remediation)),
+        remediation=list(dict.fromkeys(group.remediation)),
     )

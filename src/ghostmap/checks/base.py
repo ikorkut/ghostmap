@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from html.parser import HTMLParser
 from typing import Any, Literal
 
 from ghostmap.fingerprint import media_type
-from ghostmap.models import MATCHING_LEVELS, CheckOutcome, CheckResult
+from ghostmap.models import MATCHING_LEVELS, CheckOutcome, CheckResult, Message
 
 Role = Literal["page", "canary", "source_map"]
 
@@ -26,7 +26,7 @@ class Response:
     role: Role = "page"
     json_fields: dict[str, bool | None] | None = None  # field name -> empty; None if it was not recorded
     fields_complete: bool = True
-    note: str | None = None  # a limitation of this response, shown in every result that uses it
+    note: Note | None = None  # a limitation of this response, shown in every result that uses it
 
     def values(self, name: str) -> list[str]:
         return [value for key, value in self.headers if key.lower() == name]
@@ -76,17 +76,39 @@ def attempt_response(evidence_id: str, payload: dict[str, Any], body: bytes | No
     )
 
 
+# Parameters of a message: hashable, so that equal facts can be joined.
+Params = tuple[tuple[str, int | str | tuple[str, ...]], ...]
+
+
+@dataclass(frozen=True)
+class Note:
+    """A fact that helps to judge the result: message key, English text for the evidence, parameters."""
+
+    key: str
+    text: str
+    params: Params = ()
+
+
 @dataclass(frozen=True)
 class Fact:
-    """What one check saw in one response. ``summary`` must not contain values from the response."""
+    """What one check saw in one response. ``summary`` must not contain values from the response.
+
+    ``key`` names the result for the trust engine and for the translations; ``summary`` is only for people.
+    """
 
     check_id: str
     outcome: CheckOutcome
+    key: str
     summary: str
-    context: tuple[str, ...] = ()
+    context: tuple[Note, ...] = ()
+    params: Params = ()
 
 
-def group(check_ids: tuple[str, ...], facts: Iterable[tuple[Response, Fact]], nothing: str) -> list[CheckResult]:
+def _message(key: str, params: Params) -> Message:
+    return Message(key=key, params={name: list(v) if isinstance(v, tuple) else v for name, v in params})
+
+
+def group(check_ids: tuple[str, ...], facts: Iterable[tuple[Response, Fact]], nothing: Note) -> list[CheckResult]:
     """Join equal facts to one result. A check without any fact is ``inconclusive``, never silent."""
     found: dict[Fact, list[Response]] = {}
     for response, fact in facts:
@@ -95,14 +117,19 @@ def group(check_ids: tuple[str, ...], facts: Iterable[tuple[Response, Fact]], no
     for check_id in check_ids:
         own = [(fact, responses) for fact, responses in found.items() if fact.check_id == check_id]
         if not own:
-            results.append(CheckResult(check_id=check_id, outcome="inconclusive", summary=nothing))
+            results.append(
+                CheckResult(check_id=check_id, outcome="inconclusive", summary=nothing.text, message=_message(nothing.key, ()))
+            )
         for fact, responses in own:
+            notes = [*fact.context, *_notes(responses)]
             results.append(
                 CheckResult(
                     check_id=check_id,
                     outcome=fact.outcome,
                     summary=fact.summary,
-                    context=[*fact.context, *_notes(responses)],
+                    context=[note.text for note in notes],
+                    message=_message(fact.key, fact.params),
+                    notes=[_message(note.key, note.params) for note in notes],
                     affected=list(dict.fromkeys(response.request_target for response in responses)),
                     evidence_ids=list(dict.fromkeys(response.evidence_id for response in responses)),
                 )
@@ -110,8 +137,14 @@ def group(check_ids: tuple[str, ...], facts: Iterable[tuple[Response, Fact]], no
     return results
 
 
-def _notes(responses: list[Response]) -> list[str]:
-    return list(dict.fromkeys(f"{r.request_target}: {r.note}" for r in responses if r.note))
+def _notes(responses: list[Response]) -> list[Note]:
+    """Notes about one response name its path."""
+    found = [
+        replace(r.note, text=f"{r.request_target}: {r.note.text}", params=(("path", r.request_target),))
+        for r in responses
+        if r.note
+    ]
+    return list(dict.fromkeys(found))
 
 
 class _MetaParser(HTMLParser):

@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from ghostmap.checks.legacy import with_message
 from ghostmap.evidence import CHAIN_FILE, verify
 from ghostmap.models import MATCHING_LEVELS, CheckResult, SourceLocation
 from ghostmap.prober import area_of
@@ -33,7 +34,7 @@ def assess_evidence(folder: Path, expected_head: str | None = None) -> Assessmen
     if verify(folder, expected_head).status != "valid":
         raise ValueError("the evidence is not valid")
     records = [json.loads(line) for line in (folder / CHAIN_FILE).read_bytes().splitlines()]
-    results = [CheckResult(**record["payload"]) for record in records if record["type"] == "check"]
+    results = [with_message(CheckResult(**record["payload"])) for record in records if record["type"] == "check"]
     if not results:
         raise ValueError("the evidence has no check results")
     collection = json.loads((folder / "collection.json").read_bytes())

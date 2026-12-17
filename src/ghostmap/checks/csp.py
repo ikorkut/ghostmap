@@ -5,11 +5,11 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
-from ghostmap.checks.base import Fact, Response, meta_contents, relevant
+from ghostmap.checks.base import Fact, Note, Response, meta_contents, relevant
 from ghostmap.redaction import MASK
 
 CHECK_IDS = ("csp.present", "csp.script_src", "csp.object_src", "csp.base_uri")
-NOTHING_TO_CHECK = "no HTML page was received"
+NOTHING_TO_CHECK = Note("check.csp.no_html", "no HTML page was received")
 
 Policy = dict[str, list[str]]
 
@@ -46,24 +46,31 @@ def check(responses: list[Response]) -> Iterator[tuple[Response, Fact]]:
         policies = enforced_policies(response)
         if not policies:
             report_only = bool(response.values("content-security-policy-report-only"))
-            text = "only a Report-Only policy is sent; it blocks nothing" if report_only else "no Content-Security-Policy"
-            yield response, Fact("csp.present", "issue", text)
+            if report_only:
+                text = "only a Report-Only policy is sent; it blocks nothing"
+                yield response, Fact("csp.present", "issue", "check.csp.report_only", text)
+            else:
+                yield response, Fact("csp.present", "issue", "check.csp.missing", "no Content-Security-Policy")
             for check_id in CHECK_IDS[1:]:
-                yield response, Fact(check_id, "not_applicable", "there is no policy to examine")
+                yield response, Fact(check_id, "not_applicable", "check.csp.no_policy", "there is no policy to examine")
             continue
-        yield response, Fact("csp.present", "pass", "a Content-Security-Policy is enforced")
-        for check_id, weaknesses, unrestricted in (
-            ("csp.script_src", _script_weaknesses, "scripts are not restricted"),
-            ("csp.object_src", _object_weaknesses, "plugins are not restricted (no object-src or default-src)"),
-            ("csp.base_uri", _base_weaknesses, "the base address of the page is not restricted (no base-uri)"),
+        yield response, Fact("csp.present", "pass", "check.csp.enforced", "a Content-Security-Policy is enforced")
+        for check_id, name, weaknesses, unrestricted in (
+            ("csp.script_src", "script", _script_weaknesses, "scripts are not restricted"),
+            ("csp.object_src", "object", _object_weaknesses, "plugins are not restricted (no object-src or default-src)"),
+            ("csp.base_uri", "base", _base_weaknesses, "the base address of the page is not restricted (no base-uri)"),
         ):
             # The browser enforces all policies, so a weakness remains only if every policy that has the directive has it.
             found = [weak for policy in policies if (weak := weaknesses(policy)) is not None]
-            common = set.intersection(*found) if found else {unrestricted}
-            if common:
-                yield response, Fact(check_id, "issue", "; ".join(sorted(common)))
+            common = set.intersection(*found) if found else set()
+            if not found:
+                yield response, Fact(check_id, "issue", f"check.csp.{name}_unrestricted", unrestricted)
+            elif common:
+                texts = sorted(_WEAKNESS_TEXTS.get((name, weakness), _WEAKNESS_TEXTS["", weakness]) for weakness in common)
+                params = (("sources", tuple(sorted(common))),)
+                yield response, Fact(check_id, "issue", f"check.csp.{name}_weak", "; ".join(texts), params=params)
             else:
-                yield response, Fact(check_id, "pass", "no known weakness in this directive")
+                yield response, Fact(check_id, "pass", "check.csp.no_weakness", "no known weakness in this directive")
 
 
 def is_broad(sources: list[str]) -> bool:
@@ -75,7 +82,16 @@ def _is_nonce_or_hash(source: str) -> bool:
     return bool(_NONCE_OR_HASH.fullmatch(source)) or (source.startswith("'") and MASK in source)
 
 
-# Each function returns None if the policy does not restrict this at all.
+UNSAFE_INLINE, UNSAFE_EVAL, BROAD = "'unsafe-inline'", "'unsafe-eval'", "*"
+_WEAKNESS_TEXTS = {
+    ("", UNSAFE_INLINE): "inline scripts are allowed ('unsafe-inline')",
+    ("", UNSAFE_EVAL): "eval is allowed ('unsafe-eval')",
+    ("", BROAD): "scripts from any host or from data: are allowed",
+    ("object", BROAD): "plugins from any host or from data: are allowed",
+    ("base", BROAD): "any base address is allowed",
+}
+
+# Each function returns None if the policy does not restrict this at all. BROAD also stands for http:, https: and data:.
 
 
 def _script_weaknesses(policy: Policy) -> set[str] | None:
@@ -87,11 +103,11 @@ def _script_weaknesses(policy: Policy) -> set[str] | None:
     strict = "'strict-dynamic'" in keywords
     found = set()
     if "'unsafe-inline'" in keywords and not trusted and not strict:
-        found.add("inline scripts are allowed ('unsafe-inline')")
+        found.add(UNSAFE_INLINE)
     if "'unsafe-eval'" in keywords:
-        found.add("eval is allowed ('unsafe-eval')")
+        found.add(UNSAFE_EVAL)
     if is_broad(sources) and not strict:  # 'strict-dynamic' makes browsers ignore host and scheme sources
-        found.add("scripts from any host or from data: are allowed")
+        found.add(BROAD)
     return found
 
 
@@ -99,11 +115,11 @@ def _object_weaknesses(policy: Policy) -> set[str] | None:
     sources = policy.get("object-src", policy.get("default-src"))
     if sources is None:
         return None
-    return {"plugins from any host or from data: are allowed"} if is_broad(sources) else set()
+    return {BROAD} if is_broad(sources) else set()
 
 
 def _base_weaknesses(policy: Policy) -> set[str] | None:
     sources = policy.get("base-uri")  # no fallback to default-src
     if sources is None:
         return None
-    return {"any base address is allowed"} if is_broad(sources) else set()
+    return {BROAD} if is_broad(sources) else set()

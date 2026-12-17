@@ -277,14 +277,14 @@ def test_wildcard_without_credentials_has_the_context_for_the_trust_engine() -> 
     assert result.outcome == "issue"
     assert result.context == [
         "Access-Control-Allow-Origin: * without credentials – browsers do not send cookies to such endpoints cross-origin",
-        LIMITATION,
+        LIMITATION.text,
     ]
 
 
 def test_wildcard_with_credentials_is_described_differently() -> None:
     result = cors("*", credentials="TRUE")
     assert result.outcome == "issue" and "credentials" in result.summary
-    assert WILDCARD_CONTEXT not in result.context
+    assert WILDCARD_CONTEXT.text not in result.context
 
 
 @pytest.mark.parametrize(
@@ -299,4 +299,4 @@ def test_wildcard_with_credentials_is_described_differently() -> None:
 def test_other_cors_answers_always_name_the_limitation(values: list[str], outcome: str, text: str) -> None:
     result = cors(*values)
     assert result.outcome == outcome and text in result.summary
-    assert LIMITATION in result.context
+    assert LIMITATION.text in result.context
