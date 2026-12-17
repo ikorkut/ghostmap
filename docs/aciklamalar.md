@@ -740,3 +740,16 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 **Kontroller:** 1172 test geçti; 15 bozmanın 15'i yakalanıyor.
 
 **RoE (2026-12-17):** İdil `/ftp/legal.md`'yi onaylı yoklama listesine ekledi (35. istek): arayüzde herkese açık bağlantısı olan kullanım koşulları belgesi ve üst klasör kuralının çıkış noktası. `blankBoxes.png` onaylanmadı (statik görsel, bilgi değeri düşük); raporda `not_approved` görünecek. JS dosyalarının listesi değişmedi.
+
+---
+
+## Üst klasör: `D_parent_folder` (2026-12-17, D30)
+
+**Ne yapıldı?** Onaylı bir dosya yolundan bir üst klasör türetiliyor: `/ftp/legal.md` → `/ftp/`. Yeni aday düşük güvenle (`low`) kaydediliyor; kaynağı, türetildiği dosyanın koddaki yeri.
+
+**Anlatırken işe yarayacak noktalar**
+- **Yalnızca onaylı dosyalardan:** İdil iki görseli bilerek onaylamadı; onlardan yol türetmek bu kararı dolanmak olurdu. Bu yüzden trial-2 dosyalarında yalnızca `/ftp/` türetiliyor.
+- **Tek seviye, tahmin yok:** sorgulu, parametreli, dış ya da istemci yollarından ve kök dizinden türetme yok.
+- **Türetmek istemek demek değil:** türetilen klasör de ancak kendi RoE onayından sonra istenir. Bir tarama testi bunu doğruluyor.
+
+**Kontroller:** 1184 test geçti; 11 bozmanın 11'i yakalanıyor.

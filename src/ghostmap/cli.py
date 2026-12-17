@@ -27,7 +27,7 @@ from ghostmap.checks.base import Response, attempt_response
 from ghostmap.collector import DEFAULT_BASE_URL, CollectorError, collect
 from ghostmap.evidence import EvidenceWriter, canonical_json, late_redaction_warning
 from ghostmap.evidence import verify as verify_folder
-from ghostmap.extractor import extract
+from ghostmap.extractor import extract, with_parent_folders
 from ghostmap.http import GhostMapClient
 from ghostmap.i18n import LANGUAGES, Language
 from ghostmap.models import ProbeAttempt, ProbeRun, RunMetadata
@@ -186,7 +186,7 @@ def _check_official(git_clean: bool | None, default_route: bool | None) -> None:
 def _pipeline(client: GhostMapClient, approved: ApprovedProbes, evidence: EvidenceWriter) -> ProbeRun:
     collection = collect(client, DEFAULT_BASE_URL)
     collection_id = evidence.add_artifact("collection.json", collection.model_dump(mode="json")).evidence_id
-    extraction = extract(collection)
+    extraction = with_parent_folders(extract(collection), approved.allows)  # D30: only from approved files
     evidence.add_artifact("extraction.json", extraction.model_dump(mode="json"))
     differences = approved.manifest_differences((file.url, file.sha256) for file in collection.files)
     evidence.append("manifest_check", {"matches": not differences, "differences": differences})

@@ -243,3 +243,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** `policy/approved_probes.json`, `docs/rules-of-engagement.md`, `docs/aciklamalar.md`
 - **AI generated:** The entries in the policy file and the RoE in the existing format; the test that keeps both in agreement passes.
 - **İdil changed/decided:** Approved `/ftp/legal.md` with its reason; did not approve `blankBoxes.png` (static image, as `hackingInstructor.png`); asked for a separate commit.
+
+## 2026-12-17 — fix step 4(b): parent folder of an approved file (D30)
+
+- **Module/files:** `src/ghostmap/extractor.py`, `src/ghostmap/cli.py`, `tests/test_extractor.py`, `tests/test_cli.py`, `docs/{decisions,aciklamalar}.md`
+- **AI generated:** `parent_folder` and `with_parent_folders`; the call in the scan with the approved list; tests; 11 mutation checks (two missing cases found: the scan did not test that the approved list is used; a scan test was added).
+- **İdil changed/decided:** Folder form with a trailing slash; a folder only from a file in the approved probe list, because deriving from the two images she did not approve would go around her decision.

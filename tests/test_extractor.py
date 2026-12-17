@@ -732,3 +732,74 @@ def test_result_serialisation_has_no_file_content() -> None:
     as_json = run(file("a.js", src)).model_dump_json()
     assert "/rest/x" in as_json
     assert "CONTENT_FAR_AWAY" not in as_json
+
+
+# --- parent folders (D30)
+
+
+def _extraction(*sources: str):
+    from ghostmap.collector import CollectedFile, CollectionResult
+
+    files = [
+        CollectedFile(
+            url=f"{BASE}f{n}.js", depth=0, referrer=BASE, discovered_by="script_src", status_code=200,
+            content_type="text/javascript", size=1, sha256=str(n), content=src.encode(),
+        )  # fmt: skip
+        for n, src in enumerate(sources)
+    ]
+    collection = CollectionResult(
+        base_url=BASE, index_status=200, index_size=0, index_sha256="i", index_html=b"", files=files, skipped=[],
+        requests_used=1,
+    )  # fmt: skip
+    return extract(collection)
+
+
+def _derived(extraction, approved=lambda target: True) -> dict:
+    from ghostmap.extractor import with_parent_folders
+
+    return {
+        c.path: c for c in with_parent_folders(extraction, approved).candidates
+        if any(s.pattern == "D_parent_folder" for s in c.sources)
+    }  # fmt: skip
+
+
+def test_the_parent_folder_of_an_approved_file() -> None:
+    derived = _derived(_extraction("[`href`,`ftp/legal.md`]"), lambda target: target == "/ftp/legal.md")
+    folder = derived["/ftp/"]
+    assert (folder.category, folder.extraction_confidence, folder.parametric, folder.probe_eligible) == (
+        "server_page", "low", False, True
+    )  # fmt: skip
+    assert folder.sources[0].file_url.endswith("f0.js") and folder.sources[0].offset > 0
+
+
+def test_no_folder_from_a_file_that_is_not_approved() -> None:
+    extraction = _extraction("[`href`,`ftp/legal.md`]", "[`href`,`assets/images/a.png`]")
+    assert set(_derived(extraction, lambda target: target == "/ftp/legal.md")) == {"/ftp/"}
+    assert _derived(extraction, lambda target: False) == {}
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "[`href`,`legal.md`]",  # a file in the root: its folder is "/"
+        "[`href`,`ftp/readme`]",  # no extension: not a file
+        "[`href`,`ftp/.hidden`]",  # only a dot name
+        "this.http.get(`/rest/x/${id}.json`)",  # parametric
+        "this.http.get(`/rest/data.json?a=1`)",  # with a query
+        "location.href=`https://other.example/a/b.md`",  # external
+        "RouterModule.forChild([{path:`docs/a.md`,component:A}])",  # client route
+    ],
+)
+def test_no_parent_folder(src: str) -> None:
+    assert _derived(_extraction(src)) == {}
+
+
+def test_one_level_only_and_not_twice() -> None:
+    extraction = _extraction("[`href`,`a/b/c.md`]", "[`href`,`a/b/d.md`]")
+    assert set(_derived(extraction)) == {"/a/b/"}  # never /a/
+    assert len(_derived(extraction)["/a/b/"].sources) == 1
+
+
+def test_a_known_folder_is_not_added_again() -> None:
+    extraction = _extraction("[`href`,`ftp/legal.md`]", "[`href`,`/ftp/`]")
+    assert _derived(extraction) == {}

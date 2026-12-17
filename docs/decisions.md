@@ -758,3 +758,11 @@ The cache rule is limited to sensitive responses so that it does not warn about 
   offset 1150151, an SVG `<image href>`). trial-2's index page is not kept, so its `<base href>` is not known; the files were
   read with the index URL as base.
 - Plan approved by İdil, 2026-12-17; pattern name and confidence decided by İdil.
+- **Parent folder (step 4(b)), `D_parent_folder`:** the folder one level above a file path, written with a trailing slash
+  (`/ftp/legal.md` → `/ftp/`), category `server_page`, confidence `low`, source = the file's place in the code. Never more
+  than one level, never from a derived path, a path with a query, a parametric, unresolved, external or client path, and
+  never the root.
+- **Only from an approved file (İdil, 2026-12-17):** a folder is derived only from a file whose request is in the approved
+  probe list. Reason: `blankBoxes.png` and `hackingInstructor.png` were deliberately not approved; deriving a new path from
+  them would go around that decision. On trial-2's files only `/ftp/` is derived. A derived folder is probed only after its
+  own approval.

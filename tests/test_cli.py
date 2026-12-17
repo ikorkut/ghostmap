@@ -332,3 +332,21 @@ def test_verify_command(project: Path, server) -> None:
     (result.folder / "collection.json").write_text("{}")
     broken = CliRunner().invoke(cli.app, arguments)
     assert (broken.exit_code, "PROBLEM: collection.json was changed" in broken.output) == (1, True)
+
+
+def test_parent_folders_come_only_from_approved_files(tmp_path: Path) -> None:
+    script = b"[`href`,`ftp/legal.md`],[`href`,`img/a.png`]"
+    write_policy(tmp_path, script)
+    policy = tmp_path / "policy" / "approved_probes.json"
+    content = json.loads(policy.read_text())
+    content["requests"] = [{"request": "/ftp/legal.md", "reason": "test"}]
+    policy.write_text(json.dumps(content))
+    with respx.mock(assert_all_called=False) as router:
+        router.get(BASE + "/").respond(200, headers={"Content-Type": "text/html"}, content=INDEX)
+        router.get(BASE + "/main.js").respond(200, headers={"Content-Type": "text/javascript"}, content=script)
+        router.route(host="127.0.0.1", port=3000).respond(404, text="nothing here")
+        folder = run_scan("trial", root=tmp_path, client=make_client()).folder
+        sent = [call.request.url.path for call in router.calls]
+    paths = [c["path"] for c in json.loads((folder / "extraction.json").read_text())["candidates"]]
+    assert "/ftp/" in paths and "/img/" not in paths
+    assert "/ftp/" not in sent  # derived, but not approved: never requested

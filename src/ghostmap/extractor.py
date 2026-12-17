@@ -20,6 +20,7 @@ the variable is missing or ambiguous, the candidate is recorded as ``unresolved`
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from urllib.parse import urljoin, urlsplit
 
@@ -1106,3 +1107,43 @@ def _redirect_variants(merged: dict[tuple, dict], order: dict[tuple, tuple[int, 
     ]
     redirects.sort(key=lambda key: order[key])
     return set(redirects[1:])
+
+
+# --- parent folders (step 4(b), D30) ---------------------------------------------------------------
+
+PARENT_PATTERN = "D_parent_folder"
+_FILE_NAME = re.compile(r"[^/.][^/]*\.[A-Za-z0-9]+")  # a last segment with an extension, e.g. legal.md
+
+
+def parent_folder(candidate: Candidate) -> str | None:
+    """The folder one level above a plain file path: ``/ftp/legal.md`` -> ``/ftp/``. None if there is none."""
+    if candidate.category not in ("server_page", "server_api") or candidate.parametric or candidate.unresolved:
+        return None
+    if candidate.query or any(source.pattern == PARENT_PATTERN for source in candidate.sources):
+        return None
+    folder, _, name = candidate.path.rpartition("/")
+    if not _FILE_NAME.fullmatch(name) or not folder:
+        return None  # not a file, or a file in the root: its folder is "/"
+    return folder + "/"
+
+
+def with_parent_folders(extraction: ExtractionResult, approved: Callable[[str], bool]) -> ExtractionResult:
+    """Add the parent folder of every file path that is approved as a probe, one level, nothing else.
+
+    Only approved files count: a folder must not be derived from a path İdil decided not to request (D30).
+    """
+    known = {c.path for c in extraction.candidates}
+    added: dict[str, Candidate] = {}
+    for candidate in extraction.candidates:
+        folder = parent_folder(candidate)
+        if folder is None or folder in known or folder in added or not approved(candidate.request_target):
+            continue
+        source = candidate.sources[0].model_copy(update={"pattern": PARENT_PATTERN, "http_method": None})
+        added[folder] = Candidate(
+            path=folder, category="server_page", parametric=False, extraction_confidence="low", sources=[source]
+        )
+    if not added:
+        return extraction
+    candidates = [*extraction.candidates, *added.values()]
+    candidates.sort(key=lambda c: (CATEGORY_ORDER[c.category], c.path, c.request_target))
+    return extraction.model_copy(update={"candidates": candidates})
