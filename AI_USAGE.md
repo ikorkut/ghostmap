@@ -315,3 +315,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** `docs/rules-of-engagement.md`, `docs/decisions.md` (D38), `docs/story-notes.md`, `src/ghostmap/accuracy/measure.py`, `src/ghostmap/i18n/{en,tr}.json`, `docs/accuracy/verdicts-2026-12-18-official.json`, `docs/turkce-metinler.md`
 - **AI generated:** Found in the evidence that a container restart kept the score board (continue-code hashes, `docker inspect`); the D38 correction, the story note, the run condition and the Turkish translation.
 - **İdil changed/decided:** Wrote the corrected RoE sentence and named the old one her own wrong assumption; chose not to claim "recreated"; changed "score board" to "skor tablosu" in the Turkish text.
+
+## 2026-12-18 — README, Turkish README and CONTRIBUTORS
+
+- **Module/files:** `README.md`, `README.tr.md`, `CONTRIBUTORS.md`, `docs/assets/` (banner, pipeline and comparison cards, `make_comparison.py`)
+- **AI generated:** The tested quick start commands (fresh clone: install, tests, `verify` and `report` on the official evidence); official numbers and the regenerated comparison card; corrections of three claims (the `/ftp/` listing answers a challenge, "unsalted" cannot be seen, the accuracy notes are only in measured reports); link checks; a manual check of the Blockchain Hype route in a `main.js` copy with the official run's hash.
+- **İdil changed/decided:** Wrote the README drafts, the visual design and the comparison script; the D20 limitation sentence; the CONTRIBUTORS content; checked the card in Chrome.
