@@ -182,7 +182,10 @@ GhostMap was built by İdil Korkut with the help of AI assistants. The design de
 
 Use GhostMap only on systems you own or are explicitly allowed to test. It was built for a local training target, and its scope guard exists to keep it there.
 
-<!-- TODO(İdil): license choice before the repo goes public. -->
+## 📄 License
+
+GhostMap is released under the [MIT License](LICENSE). The short excerpts from OWASP Juice Shop in
+[`research/js-analysis.md`](research/js-analysis.md) keep their own MIT attribution.
 
 <p align="center">
   <sub>Made with care. Boo says hi. 👻</sub>

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]  # 77: SPDX license expression (PEP 639)
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,8 @@ name = "ghostmap"
 version = "0.1.0"
 description = "JS-driven attack surface mapping for a local OWASP Juice Shop instance (training challenge)."
 requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = ["httpx==0.28.1", "jinja2==3.1.6", "pydantic==2.13.5", "typer==0.29.3"]
 
 [project.optional-dependencies]

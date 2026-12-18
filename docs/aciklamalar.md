@@ -282,8 +282,8 @@ Claude Code'un her görevden sonra yaptığı Türkçe açıklamaların kaydı. 
 Not: `967917c` (Co-Authored-By satırı kaldırılmadan önceki ilk commit) zaten daha önce `d91e033` ile değiştirilmişti; artık karşılığı `e36debd`.
 
 **⏰ HATIRLATMA — 2026-12-22:**
-Yedek dosyasını sil: `/home/kali/projects/ghostmap-backup-2026-12-15.bundle`
-(Eski geçmişi ve eski e-posta adresini içeriyor. Geçmiş değişikliği 2026-12-15'te doğrulandı; bir hafta içinde sorun çıkmazsa `rm /home/kali/projects/ghostmap-backup-2026-12-15.bundle`.)
+Yedek dosyasını sil: `~/projects/ghostmap-backup-2026-12-15.bundle`
+(Eski geçmişi ve eski e-posta adresini içeriyor. Geçmiş değişikliği 2026-12-15'te doğrulandı; bir hafta içinde sorun çıkmazsa `rm ~/projects/ghostmap-backup-2026-12-15.bundle`.)
 
 ---
 
@@ -801,3 +801,5 @@ Hedefi, bütçeyi veya onayı değiştiren seçenek yok. `--official`, internet 
 **Skor tablosu düzeltmesi (2026-12-18, D38):** Container'ı yeniden başlatmak Juice Shop'un skor tablosunu sıfırlamıyor; kanıt bunu gösterdi. RoE'deki yanlış cümle düzeltildi, aynı bilgi resmi raporun çalışma koşullarına eklendi. Bulgular ve doğruluk sonuçları bundan etkilenmiyor. Sonraki taramalarda container yeniden oluşturulacak.
 
 **README (2026-12-18):** İdil'in taslağındaki komutlar temiz bir klonda denendi, sayılar resmi taramadan alındı, karşılaştırma kartı resmi sayılarla yeniden üretildi. Üç iddia düzeltildi: /ftp/ listesi bir göreve eşleşiyor (listede olmayan bir bulgu değil), "tuzsuz" bilgisi biçimden çıkarılamaz, doğruluk notları yalnızca ölçüm yapılmış raporlarda var. Blockchain Hype rotasının aritmetikle kurulduğu, resmi taramadaki hash'le aynı olan main.js kopyasında elle doğrulandı. CONTRIBUTORS.md eklendi.
+
+**Yayın öncesi (2026-12-18):** Geçmişin tamamı ve çalışma ağacı tarandı: gerçek bir sır ya da kişisel veri bulunmadı, bulunan her şey testlerdeki sahte veriydi. Lisans MIT olarak eklendi. `research/` altındaki her şey artık varsayılan olarak dışarıda kalıyor; yalnızca `research/js-analysis.md` takip ediliyor. Belgelerdeki ev dizini yolları `~/` biçimine çevrildi.

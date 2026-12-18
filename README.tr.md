@@ -182,7 +182,10 @@ GhostMap'i İdil Korkut, yapay zekâ asistanlarının yardımıyla geliştirdi. 
 
 GhostMap'i yalnızca sahibi olduğun ya da test etmen için açıkça izin verilen sistemlerde kullan. Yerel bir eğitim hedefi için yapıldı; kapsam koruması onu orada tutmak için var.
 
-<!-- TODO(İdil): repo herkese açılmadan önce lisans seçimi. -->
+## 📄 Lisans
+
+GhostMap [MIT Lisansı](LICENSE) ile yayımlanıyor. [`research/js-analysis.md`](research/js-analysis.md) içindeki kısa
+OWASP Juice Shop alıntıları kendi MIT atıflarını koruyor.
 
 <p align="center">
   <sub>Özenle yapıldı. Boo selam söylüyor. 👻</sub>

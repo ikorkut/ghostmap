@@ -321,3 +321,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** `README.md`, `README.tr.md`, `CONTRIBUTORS.md`, `docs/assets/` (banner, pipeline and comparison cards, `make_comparison.py`)
 - **AI generated:** The tested quick start commands (fresh clone: install, tests, `verify` and `report` on the official evidence); official numbers and the regenerated comparison card; corrections of three claims (the `/ftp/` listing answers a challenge, "unsalted" cannot be seen, the accuracy notes are only in measured reports); link checks; a manual check of the Blockchain Hype route in a `main.js` copy with the official run's hash.
 - **İdil changed/decided:** Wrote the README drafts, the visual design and the comparison script; the D20 limitation sentence; the CONTRIBUTORS content; checked the card in Chrome.
+
+## 2026-12-18 — pre-publication check, MIT license, gitignore
+
+- **Module/files:** `LICENSE`, `.gitignore`, `README.md`, `README.tr.md`, `docs/backlog.md`, `docs/aciklamalar.md`
+- **AI generated:** A read-only check of the whole history (identities, secrets and personal data, binary files, ignore rules) and of the working tree before publication; the MIT license text, the License sections, the gitignore change and the backlog note.
+- **İdil changed/decided:** Chose MIT; decided to publish the repository as it is, keeping the old commits and the hash mapping table; asked for the gitignore and path changes.

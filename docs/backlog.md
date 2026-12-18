@@ -11,6 +11,7 @@ Status: **planned** = part of the challenge work; **after challenge** = not star
 | 5 | Regression module | medium | after challenge |
 | 6 | Broader accuracy measurement | medium | after challenge |
 | 7 | Authenticated mode and two-account access check | high | planned (after the official passive run) |
+| 8 | Static deobfuscation of constant char-code patterns | low | deferred (D37) |
 
 ## 1. Passive JS security observations
 
@@ -57,6 +58,9 @@ Scope stays locked to the local target until the challenge is submitted.
 - SARIF output
 - Benchmark against LinkFinder and jsluice on Juice Shop
 - MIT or Apache-2.0 license, `CONTRIBUTING.md`, responsible use policy, GitHub Actions CI
+
+**Note (2026-12-18):** Repo was made public on 2026-12-18, before the challenge evaluation; commit history shows the dates.
+Delete the backup bundle after 2026-12-22.
 
 ## 5. Regression module
 

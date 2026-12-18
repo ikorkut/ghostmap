@@ -3,11 +3,10 @@ __pycache__/
 *.pyc
 .pytest_cache/
 evidence/raw/
-research/js/
-# Files copied from the local Juice Shop container: only their hashes and the version go into the repo
-research/juice-shop/
-# The local script that drafted the reference list (kept as a record, not committed)
-research/accuracy/
+research/*
+!research/js-analysis.md
+# research/ holds downloaded JavaScript, files copied from the local Juice Shop container and the local script that
+# drafted the reference list: none of it is committed. Only the written analysis is.
 .env
 *.egg-info/
 
