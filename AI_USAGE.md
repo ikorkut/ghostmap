@@ -303,3 +303,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** `src/ghostmap/report/{build.py,accuracy_section.py,template.html.j2}`, `src/ghostmap/accuracy/measure.py`, `src/ghostmap/i18n/{en,tr}.json`, `tests/{test_report,test_accuracy_measure}.py`, `docs/{backlog,decisions,aciklamalar,turkce-metinler}.md`
 - **AI generated:** The deobfuscation plan with its honest expectation (Token Sale likely unresolved); the backlog item; D37; the limitation in the report and the named note in the accuracy section; tests.
 - **İdil changed/decided:** Deferred deobfuscation (an arithmetic interpreter would be a JS engine; tuning rules to one challenge breaks D27); wrote the limitation sentence; stopped new features before the official run.
+
+## 2026-12-18 — official run: comparison, verdicts and run conditions
+
+- **Module/files:** `src/ghostmap/accuracy/measure.py`, `src/ghostmap/report/{accuracy_section.py,template.html.j2}`, `src/ghostmap/i18n/{en,tr}.json`, `tests/test_accuracy_measure.py`, `evidence/heads/2026-12-18-official.json`, `docs/accuracy/*-2026-12-18-official.*`, `docs/{decisions,story-notes,aciklamalar,turkce-metinler}.md`
+- **AI generated:** The comparison with trial-4 (from the evidence and reports, no request sent); verdict and naive review proposals carried over from trial-4; run conditions as fixed texts in the verdict file; D38; tests.
+- **İdil changed/decided:** Ran the official scan offline and recorded the network facts, including the unchecked IPv6 table after the scan; asked for them to be written honestly into the report.

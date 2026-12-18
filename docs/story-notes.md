@@ -73,3 +73,10 @@ Material for the narrative README that will be written before the submission. Ev
 - **Saying no to a feature:** the plan for deobfuscation showed that it would not find the one route it was meant for unless
   GhostMap ran the target's arithmetic, which would be a JavaScript engine under another name. İdil deferred it and wrote the
   limitation into the report instead: an honest miss is better than a tool that runs the code it inspects.
+- **The official run, offline:** İdil removed the IPv4 and IPv6 default routes by hand (`ip route del default`, not switching
+  networking off), restarted Juice Shop and ran `--official`. GhostMap checked both tables at the start; after the scan İdil
+  checked the IPv4 table, but not the IPv6 table. That gap is written into the report rather than smoothed over. DHCP brought
+  the routes back after the scan. A second start with the same name was refused before anything was sent: evidence is never
+  overwritten.
+- **Same results as trial-4:** the official run gave the same findings, inventory, accuracy counts and naive candidates as the
+  development run. The only differences are the random canary path and two fewer third attempts.

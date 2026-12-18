@@ -907,3 +907,16 @@ ancestor of `74c93f7`, the commit that added `measure`, so no measurement could 
   [backlog.md](backlog.md) item 8 for constant char-code patterns only.
 - **Why the challenge is named only in the accuracy section:** `ghostmap report` must not know the reference list (D27), so its
   limitation is general; the name comes from `measure`.
+
+## D38. The official run and its run conditions
+
+- **Run:** `2026-12-18-official`, from commit `b11c749`, 126 requests, `verify` valid with 485 records. The head hash is in
+  `evidence/heads/2026-12-18-official.json` and kept outside the repository by İdil.
+- **Network, as İdil recorded it:** before the scan there was no default route and `1.1.1.1` was unreachable; `--official`
+  checked IPv4 and IPv6 at the start. After the scan the IPv4 table still had no default route. **The IPv6 table was not checked
+  again after the scan.** The default routes came back through DHCP after the scan had ended. A second start with the same name
+  was refused with "Not started, nothing was sent". `verify` and `measure` ran after the network was back; both read only local
+  files.
+- **Where this is shown:** these facts are not in the sealed evidence; GhostMap checks the routes only at the start. A person
+  records them in the verdict file as fixed texts (`conditions`, keys from `RunCondition`), and the measured report shows them
+  under "Run conditions (recorded by a person; not part of the sealed evidence)". Free text is refused.
