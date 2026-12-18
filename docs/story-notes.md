@@ -54,3 +54,7 @@ Material for the narrative README that will be written before the submission. Ev
 - **A limit kept on purpose:** in trial-3 the listing of `/ftp/` showed `acquisitions.md`, and GhostMap did not mark it as
   "looks sensitive". Adding that word would have made the result better, but only for Juice Shop: it would be working
   towards the test. The list of sensitive-looking names stays general, and the miss stays visible.
+- **A human check outside the tool:** GhostMap reported "weak password hashing" only as potential, because a 32-hex shape
+  alone cannot prove MD5. İdil copied the Juice Shop source out of her own local container (`docker cp`) and found the
+  unsalted MD5 in `lib/insecurity.js` and its use on the password field in `models/user.js`. Her verdict is "real"; the tool
+  output stays potential, the detection code still never reads the source (D27), and the reference list did not change.

@@ -279,3 +279,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** `src/ghostmap/{trust,extractor,assessment,models}.py`, `src/ghostmap/report/{build,render}.py`, `src/ghostmap/report/{template.html.j2,style.css}`, `src/ghostmap/i18n/{en,tr}.json`, `tests/{test_trust,test_report,test_directory_listing}.py`, `docs/{decisions,story-notes,aciklamalar,turkce-metinler}.md`
 - **AI generated:** Area wording for canary main paths, real paths first and a canary tag; the single "Example:" heading for general examples with a test that fails on the old template; the password-only hash sentence; `derived_from` read back from the stored extraction; tests; a mutation check (16/16 after four added tests); trial-3 report regenerated from unchanged evidence (checksums compared).
 - **İdil changed/decided:** All four fixes and their wording; keeping `acquisitions.md` unmarked as a deliberate limit.
+
+## 2026-12-17 — User data description; trial-3 verdicts
+
+- **Module/files:** `src/ghostmap/trust.py`, `src/ghostmap/i18n/{en,tr}.json`, `tests/{test_trust,test_i18n}.py`, `docs/accuracy/{verdicts,naive-review}-2026-12-17-trial-3.json`, `docs/{story-notes,aciklamalar,turkce-metinler}.md`
+- **AI generated:** The two forms of the user data description (with and without recorded shapes) and tests; a mutation check (7/7 after one added case); both decision files from İdil's decisions (90 naive decisions copied from the trial-2 categories); the Turkish wording (pending İdil's approval).
+- **İdil changed/decided:** The English sentence; every verdict, including "real" for weak password hashing after reading the Juice Shop source herself (D27 unchanged).

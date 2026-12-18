@@ -1,0 +1,637 @@
+{
+ "run": "2026-12-17-trial-3",
+ "decided_by": "İdil",
+ "date": "2026-12-17",
+ "decisions": [
+  {
+   "kind": "exists",
+   "check_id": null,
+   "target_path": "/main.js.map",
+   "decision": "false_alarm",
+   "note": "The answer has the same bytes as the home page."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/api/Challenges/",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/api/Challenges/?key=nftMintChallenge",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/dataerasure",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/profile",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/rest/2fa/status",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/rest/admin/application-configuration",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/rest/continue-code",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/rest/continue-code-findIt",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/rest/continue-code-fixIt",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/rest/country-mapping",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/rest/deluxe-membership",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/rest/image-captcha/",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/rest/languages",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/rest/tags",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/rest/user/authentication-details/",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/api/Addresss",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/api/Cards",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/api/Deliverys",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/api/Feedbacks/",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/api/Hints/",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/api/Products/",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/api/Quantitys/",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/api/Recycles/",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/api/SecurityQuestions/",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/ftp/legal.md",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/redirect?to=https://github.com/juice-shop/juice-shop",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/rest/admin/application-version",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/rest/captcha/",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/rest/memories/",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/rest/order-history",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/rest/order-history/orders",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/rest/passkey/credentials",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/rest/passkey/register-options",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/rest/wallet/balance",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/rest/web3/nftUnlocked",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "headers.hsts",
+   "target_path": "/ftp/",
+   "decision": "false_alarm",
+   "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.script_src",
+   "target_path": "/",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.script_src",
+   "target_path": "/dataerasure",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.script_src",
+   "target_path": "/profile",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.script_src",
+   "target_path": "/rest/2fa/status",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.script_src",
+   "target_path": "/rest/image-captcha/",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.script_src",
+   "target_path": "/rest/user/authentication-details/",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.script_src",
+   "target_path": "/rest/order-history",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.script_src",
+   "target_path": "/rest/passkey/credentials",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.script_src",
+   "target_path": "/rest/passkey/register-options",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.script_src",
+   "target_path": "/ftp/",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.object_src",
+   "target_path": "/",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.object_src",
+   "target_path": "/dataerasure",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.object_src",
+   "target_path": "/profile",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.object_src",
+   "target_path": "/rest/2fa/status",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.object_src",
+   "target_path": "/rest/image-captcha/",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.object_src",
+   "target_path": "/rest/user/authentication-details/",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.object_src",
+   "target_path": "/rest/order-history",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.object_src",
+   "target_path": "/rest/passkey/credentials",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.object_src",
+   "target_path": "/rest/passkey/register-options",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.object_src",
+   "target_path": "/ftp/",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.base_uri",
+   "target_path": "/",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.base_uri",
+   "target_path": "/dataerasure",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.base_uri",
+   "target_path": "/profile",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.base_uri",
+   "target_path": "/rest/2fa/status",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.base_uri",
+   "target_path": "/rest/image-captcha/",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.base_uri",
+   "target_path": "/rest/user/authentication-details/",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.base_uri",
+   "target_path": "/rest/order-history",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.base_uri",
+   "target_path": "/rest/passkey/credentials",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.base_uri",
+   "target_path": "/rest/passkey/register-options",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "csp.base_uri",
+   "target_path": "/ftp/",
+   "decision": "duplicate",
+   "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/api/Challenges/",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/api/Challenges/?key=nftMintChallenge",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/rest/continue-code",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/rest/continue-code-findIt",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/rest/continue-code-fixIt",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/rest/deluxe-membership",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/rest/languages",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/rest/tags",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/api/Addresss",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/api/Cards",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/api/Deliverys",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/api/Feedbacks/",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/api/Hints/",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/api/Products/",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/api/Quantitys/",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/api/Recycles/",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/api/SecurityQuestions/",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/rest/admin/application-version",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/rest/captcha/",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/rest/order-history/orders",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/rest/wallet/balance",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  },
+  {
+   "kind": "not_applicable",
+   "check_id": "disclosure.cache_control",
+   "target_path": "/rest/web3/nftUnlocked",
+   "decision": "false_alarm",
+   "note": "Caching a public answer without sensitive fields is not a weakness."
+  }
+ ]
+}

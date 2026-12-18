@@ -1,0 +1,55 @@
+{
+ "run": "2026-12-17-trial-3",
+ "decided_by": "İdil",
+ "date": "2026-12-17",
+ "verdicts": [
+  {
+   "title": "finding.security_answers.title",
+   "target_path": "/rest/admin/application-configuration",
+   "verdict": "real",
+   "note": "reveals the answer to the Geo Stalking challenge through a different weakness."
+  },
+  {
+   "title": "finding.user_data.title",
+   "target_path": "/rest/memories/",
+   "verdict": "real",
+   "note": "filled personal data fields shown with evidence."
+  },
+  {
+   "title": "finding.no_csp.title",
+   "target_path": "/",
+   "verdict": "real",
+   "note": "hardening gap, not a challenge."
+  },
+  {
+   "title": "finding.any_origin.title",
+   "target_path": "/",
+   "verdict": "real",
+   "note": "no credentials, limited impact."
+  },
+  {
+   "title": "finding.no_referrer_policy.title",
+   "target_path": "/",
+   "verdict": "real",
+   "note": "low-impact hardening gap."
+  },
+  {
+   "title": "finding.framework_version.title",
+   "target_path": "/profile",
+   "verdict": "real",
+   "note": "low-impact information disclosure."
+  },
+  {
+   "title": "finding.app_version.title",
+   "target_path": "/rest/admin/application-version",
+   "verdict": "real",
+   "note": "low-impact information disclosure."
+  },
+  {
+   "title": "finding.weak_password_hashing.title",
+   "target_path": "/rest/memories/",
+   "verdict": "real",
+   "note": "Human verdict: İdil read the Juice Shop source, copied with docker cp from her own local container; the detection code never reads it (D27). Tool kept it as potential because a 32-hex shape alone cannot prove MD5. I confirmed it in the Juice Shop build: lib/insecurity.js line 56 hashes with createHash('md5') and no salt, and models/user.js line 91 applies it to the password field. Juice Shop tags that line for its Password Strength challenge, which stays out_of_scope (it needs login attempts); the reference list was not changed. Status stays potential in the tool output."
+  }
+ ]
+}
