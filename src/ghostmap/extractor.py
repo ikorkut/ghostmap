@@ -20,8 +20,9 @@ the variable is missing or ambiguous, the candidate is recorded as ``unresolved`
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
+from typing import Any
 from urllib.parse import urljoin, urlsplit
 
 from ghostmap.collector import CollectionResult
@@ -1125,6 +1126,20 @@ def parent_folder(candidate: Candidate) -> str | None:
     if not _FILE_NAME.fullmatch(name) or not folder:
         return None  # not a file, or a file in the root: its folder is "/"
     return folder + "/"
+
+
+def derived_from(folder: str, source: Mapping[str, Any], candidates: Iterable[Mapping[str, Any]]) -> str | None:
+    """The file a derived folder comes from, read back from a stored extraction: the candidate in that folder with the
+    same place in the JavaScript. None for every source that was not derived."""
+    if source.get("pattern") != PARENT_PATTERN:
+        return None
+    for candidate in candidates:
+        path = str(candidate["request_target"])
+        if path.rpartition("/")[0] + "/" != folder or path == folder:
+            continue
+        if any((s["file_url"], s["offset"]) == (source["file_url"], source["offset"]) for s in candidate["sources"]):
+            return path
+    return None
 
 
 def with_parent_folders(extraction: ExtractionResult, approved: Callable[[str], bool]) -> ExtractionResult:

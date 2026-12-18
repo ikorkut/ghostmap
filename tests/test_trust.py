@@ -433,8 +433,9 @@ def test_exposed_user_data_is_one_finding_with_contributions() -> None:
     assert exposure.description.params == {"fields": ["deluxeToken", "email", "password"]}
     assert (exposure.observation_confidence, exposure.impact, exposure.status) == ("high", "high", "finding")
     why = english(exposure.rationale.impact)
-    for text in ("without a session", "data[].User.email", "deluxeToken", "CORS `*`", "no-store", "value type (real or hashed)"):
+    for text in ("without a session", "data[].User.email", "deluxeToken", "CORS `*`", "no-store"):
         assert text in why
+    assert "hash" not in why  # no shape was recorded for the password field
     assert {"T-CONF-1", "T-IMP-1", "T-IMP-12", "T-IMP-11", "T-STAT-1", "T-GRP-1"} == set(exposure.rule_ids)
     assert [c.evidence_id for c in exposure.contributing] == [["E-0101", "E-0102"]] * 2
     assert exposure.remediation == ["T-REM-1", "T-REM-3"]
@@ -746,6 +747,24 @@ def test_weak_password_hashing_is_its_own_finding_linked_to_the_exposure() -> No
     assert [(r.title.key, r.target_path) for r in weak.related] == [(exposed.title.key, MEMORIES_PATH)]
     assert [(r.title.key, r.target_path) for r in exposed.related] == [(weak.title.key, MEMORIES_PATH)]
     assert exposed.impact == "high" and "T-REM-16" not in exposed.remediation
+
+
+@pytest.mark.parametrize(
+    ("rows", "sentences"),
+    [
+        ([_row("data[].password", "hex_hash_md5_like")], ["rationale.password_looks_hashed.md5"]),
+        ([_row("data[].pwd", "hex_hash_sha1_like")], ["rationale.password_looks_hashed.sha1"]),
+        ([_row("data[].password", "hex_hash_md5_like", "hex_hash_sha1_like")],
+         ["rationale.password_looks_hashed.md5", "rationale.password_looks_hashed.sha1"]),
+        ([_row("data[].password", "bcrypt_like")], []),
+        ([_row("data[].securityAnswer", "hex_hash_md5_like")], []),  # not a password field: never the note
+        ([], []),
+    ],
+)  # fmt: skip
+def test_the_hash_note_is_only_for_password_fields(rows: list[Message], sentences: list[str]) -> None:
+    decided = contextual_impact(case(SENSITIVE, FIELDS, notes=(filled("data[].password"), *rows)))
+    assert [m.key for m in decided.reasons if m.key.startswith("rationale.password_looks_hashed")] == sentences
+    assert "not verified" not in english(m for m in decided.reasons if not m.key.startswith("rationale.password_looks"))
 
 
 def test_weak_password_hashing_is_one_finding_per_path() -> None:

@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict
 
 from ghostmap.assessment import assess_evidence
 from ghostmap.evidence import CHAIN_FILE, verify
+from ghostmap.extractor import derived_from
 from ghostmap.models import Category, CheckResult, Confidence, Finding, Message, SourceLocation
 from ghostmap.trust import Assessment
 
@@ -265,7 +266,7 @@ def _surface(extraction: dict[str, Any], records: list[dict[str, Any]]) -> Attac
                     reason.replace("-", "_").replace(" ", "_") for reason in observation.get("not_probed_reasons", [])
                 ],
                 runtime_params_omitted=bool(candidate["probe_notes"]),
-                source=[_location(source) for source in candidate["sources"]],
+                source=[_location(source, candidate["request_target"], extraction["candidates"]) for source in candidate["sources"]],
             )
         )
     return AttackSurface(
@@ -276,8 +277,9 @@ def _surface(extraction: dict[str, Any], records: list[dict[str, Any]]) -> Attac
     )
 
 
-def _location(source: dict[str, Any]) -> SourceLocation:
-    return SourceLocation(file_url=source["file_url"], offset=source["offset"])
+def _location(source: dict[str, Any], target: str | None = None, candidates: list[dict[str, Any]] | None = None) -> SourceLocation:
+    origin = derived_from(target, source, candidates) if target is not None and candidates else None
+    return SourceLocation(file_url=source["file_url"], offset=source["offset"], derived_from=origin)
 
 
 def _limitations(surface: AttackSurface, scripts_skipped: int, evidence: EvidenceInfo) -> list[Message]:

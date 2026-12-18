@@ -17,6 +17,7 @@ from markupsafe import Markup, escape
 
 from ghostmap.i18n import Catalogue, Language, load
 from ghostmap.models import Message, PathAssessment, SourceLocation
+from ghostmap.prober import CANARY_PREFIX, area_of
 from ghostmap.report.accuracy_section import AccuracySection
 from ghostmap.report.build import Report
 from ghostmap.scope import DEFAULT_DELAY_SECONDS
@@ -58,6 +59,9 @@ def render_html(
         counted=COUNTED_CATEGORIES,
         delay=str(DEFAULT_DELAY_SECONDS),
         short=_short,
+        canary=is_canary,
+        unknown_path=_unknown_path,
+        real_first=real_first,
         place=_place,
         day=lambda moment: moment.strftime("%Y-%m-%d"),
         minute=lambda moment: moment.strftime("%Y-%m-%d %H:%M UTC"),
@@ -96,6 +100,25 @@ def _markup(text: str) -> Markup:
 def _short(path: str | None) -> str:
     """The random part of a canary address says nothing. The complete address is in the JSON."""
     return _CANARY.sub(r"\1…", path or "")
+
+
+def is_canary(path: str | None) -> bool:
+    return CANARY_PREFIX in (path or "")
+
+
+def real_first(paths: Sequence[PathAssessment]) -> list[PathAssessment]:
+    """Paths of the application first, canaries after them; otherwise the order stays."""
+    return sorted(paths, key=lambda path: is_canary(path.target_path))
+
+
+def _unknown_path(paths: Sequence[PathAssessment]) -> Message:
+    """A problem seen on canaries is seen on any unknown path of their areas: that is what a reader needs to know."""
+    areas = list(dict.fromkeys(area_of(p.target_path) for p in paths if p.target_path and is_canary(p.target_path)))
+    if len(areas) == 1 and areas != ["/"]:
+        return Message(key="ui.unknown_path.single", params={"area": areas[0]})
+    if len(areas) == 2 and "/" not in areas:
+        return Message(key="ui.unknown_path.pair", params={"first": areas[0], "second": areas[1]})
+    return Message(key="ui.unknown_path.many", params={"areas": areas})
 
 
 def _place(source: SourceLocation) -> str:

@@ -23,6 +23,9 @@
    "note.listing_entry.sensitive_looking",
    "note.listing_more.one",
    "note.listing_more.other",
+   "rationale.password_looks_hashed.md5",
+   "rationale.password_looks_hashed.sha1",
+   "rationale.sensitive_exposed",
    "remediation.T-REM-15.example_general",
    "remediation.T-REM-15.principle",
    "remediation.T-REM-16.example_general",
@@ -92,6 +95,8 @@
    "ui.accuracy.verdict.pending",
    "ui.accuracy.verdict.real",
    "ui.accuracy.why",
+   "ui.canary_tag",
+   "ui.derived_from",
    "ui.field.blacked_out",
    "ui.field.empty",
    "ui.field.filled",
@@ -123,7 +128,10 @@
    "ui.shape.number.text",
    "ui.shape.other.text",
    "ui.shape.url.text",
-   "ui.shape.uuid.text"
+   "ui.shape.uuid.text",
+   "ui.unknown_path.many",
+   "ui.unknown_path.pair",
+   "ui.unknown_path.single"
   ]
  },
  "messages": {
@@ -174,7 +182,7 @@
   "impact.T-IMP-38": "As T-IMP-24, with less detail.",
   "impact.T-IMP-39": "Not the main application page (T-IMP-5).",
   "impact.T-IMP-41": "A report-only policy is present but not enforced.",
-  "rationale.sensitive_exposed": "Readable without a session. Filled fields: {fields}. Note: value type (real or hashed) not verified.",
+  "rationale.sensitive_exposed": "Readable without a session. Filled fields: {fields}.",
   "rationale.combination": "Two factors increase the impact: CORS `*` and no `no-store`.",
   "rationale.no_sensitive_fields": "The response has no field with a sensitive name.",
   "status.shown_directly": "The evidence shows the problem directly, with high confidence.",
@@ -612,6 +620,13 @@
   "status.contents_not_requested": "File contents were deliberately not requested (D29).",
   "status.assumed_password_hash": "That the values are password hashes is an assumption.",
   "ui.fix.example_general": "Example:",
-  "ui.related": "Related finding:"
+  "ui.related": "Related finding:",
+  "rationale.password_looks_hashed.md5": "The password field looks like an MD5-like hash; that it really is a hash was not verified (see: Weak password hashing).",
+  "rationale.password_looks_hashed.sha1": "The password field looks like a SHA-1-like hash; that it really is a hash was not verified (see: Weak password hashing).",
+  "ui.derived_from": "derived from {path} ({place})",
+  "ui.unknown_path.single": "any unknown {area} path",
+  "ui.unknown_path.pair": "any unknown {first} or {second} path",
+  "ui.unknown_path.many": "any unknown path below {areas}",
+  "ui.canary_tag": "canary"
  }
 }

@@ -7,8 +7,9 @@
 {% macro ids(values, between=" ") %}
 {% for value in values %}<span class="id">{{ value }}</span>{% if not loop.last %}{{ between }}{% endif %}{% endfor %}
 {%- endmacro %}
+{% macro where(f) %}{% if canary(f.target_path) %}{{ m(unknown_path(f.paths)) }}{% else %}{{ short(f.target_path) }}{% endif %}{% endmacro %}
 {% macro facts(f) %}
-{% if f.target_path %}{{ short(f.target_path) }} · {% endif %}{% if f.paths|length > 1 %}{{ t("ui.paths", count=f.paths|length) }} · {% endif %}{{ t("ui.confidence." ~ f.observation_confidence) }} · {{ ids(f.rule_ids) }}
+{% if f.target_path %}{{ where(f) }} · {% endif %}{% if f.paths|length > 1 %}{{ t("ui.paths", count=f.paths|length) }} · {% endif %}{{ t("ui.confidence." ~ f.observation_confidence) }} · {{ ids(f.rule_ids) }}
 {%- endmacro %}
 {% macro anchor(title, path) %}f-{{ title.key|replace(".", "-") }}{{ (path or "")|replace("/", "-")|replace(" ", "_") }}{% endmacro %}
 {% macro related(f) %}
@@ -29,7 +30,7 @@
 {% if part == "code" %}
 <pre>{{ remedy_code[rule] }}</pre>
 {% else %}
-<p>{% if part != "example" %}<strong>{{ t("ui.fix." ~ part) }}</strong> {% endif %}{{ t("remediation." ~ rule ~ "." ~ part) }}</p>
+<p>{% if part not in ("example", "example_general") %}<strong>{{ t("ui.fix." ~ part) }}</strong> {% endif %}{{ t("remediation." ~ rule ~ "." ~ part) }}</p>
 {% endif %}
 {% endfor %}
 {% endfor %}
@@ -89,7 +90,7 @@
 <dd class="mono">{{ ids((f.paths|selectattr("target_path", "equalto", f.target_path)|map(attribute="evidence_id")|sum(start=[]))|unique|list, ", ") }}</dd>
 {% if f.source %}
 <dt>{{ t("ui.found_in") }}</dt>
-<dd class="mono">{% for source in f.source %}{{ place(source) }}{% if not loop.last %}, {% endif %}{% endfor %}</dd>
+<dd class="mono">{% for source in f.source %}{% if source.derived_from %}{{ t("ui.derived_from", path=source.derived_from, place=place(source)) }}{% else %}{{ place(source) }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</dd>
 {% endif %}
 </dl>
 </details>
@@ -99,8 +100,8 @@
 <div class="scroll"><table>
 <thead><tr><th>{{ t("ui.path") }}</th><th>{{ t("ui.result") }}</th><th>{{ t("ui.why.impact") }}</th><th>{{ t("ui.why.confidence") }}</th><th>{{ t("ui.evidence") }}</th></tr></thead>
 <tbody>
-{% for p in f.paths %}
-<tr><td><code>{{ short(p.target_path) }}</code></td><td>{{ m(p.evidence_summary[0]) }}</td><td class="{{ p.impact }}">{{ t("ui.impact." ~ p.impact) }}</td><td>{{ t("ui.confidence." ~ p.observation_confidence) }}</td><td class="mono">{{ ids(p.evidence_id, ", ") }}</td></tr>
+{% for p in real_first(f.paths) %}
+<tr><td><code>{{ short(p.target_path) }}</code>{% if canary(p.target_path) %} <span class="tag">{{ t("ui.canary_tag") }}</span>{% endif %}</td><td>{{ m(p.evidence_summary[0]) }}</td><td class="{{ p.impact }}">{{ t("ui.impact." ~ p.impact) }}</td><td>{{ t("ui.confidence." ~ p.observation_confidence) }}</td><td class="mono">{{ ids(p.evidence_id, ", ") }}</td></tr>
 {% endfor %}
 </tbody>
 </table></div>
@@ -129,7 +130,7 @@
 <div class="low-list">
 {% for f in lows %}
 <article class="finding" id="{{ anchor(f.title, f.target_path) }}"><details>
-<summary class="line"><span class="index">{{ before + loop.index }}</span> {{ m(f.title) }} <span class="facts">{% if f.paths|length > 1 %}{{ t("ui.paths", count=f.paths|length) }}{% else %}{{ short(f.target_path) }}{% endif %}</span></summary>
+<summary class="line"><span class="index">{{ before + loop.index }}</span> {{ m(f.title) }} <span class="facts">{% if f.paths|length > 1 %}{{ t("ui.paths", count=f.paths|length) }}{% else %}{{ where(f) }}{% endif %}</span></summary>
 {{ body(f) }}
 <p class="facts">{{ facts(f) }}</p>
 {{ remedy(f) }}

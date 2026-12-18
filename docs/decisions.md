@@ -825,3 +825,16 @@ The cache rule is limited to sensitive responses so that it does not warn about 
   path has no query; file paths are compared exactly. Detection does not change (D27): GhostMap still requests exactly the
   paths of the approved list.
 - Decided by İdil, 2026-12-17.
+
+## D35. Display fixes after reading the trial-3 report
+
+- **Canaries are not shown as the main path:** when the deciding path of a finding (T-GRP-9, T-GRP-12) is a canary, the
+  report shows "any unknown /rest or /api path", with the areas of its canaries. In the list of paths the paths of the
+  application come first; canaries follow, tagged "canary". The trust decision itself does not change.
+- **The hash note is only for password fields:** "value type (real or hashed) not verified" was removed from the sensitive
+  fields rationale. A password field with an MD5- or SHA-1-like shape gets its own sentence that points to the weak
+  hashing finding; other fields, for example security answers, get none.
+- **A derived folder names its file:** the place of a derived folder (D30) is shown as "derived from /ftp/legal.md
+  (file:offset)". It is read back from the stored extraction (same place, file in that folder), so older runs show it too.
+- **Not changed:** `acquisitions.md` is not marked as sensitive-looking; no word for one application is added.
+- Decided by İdil, 2026-12-17.

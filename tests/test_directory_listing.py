@@ -159,6 +159,9 @@ def test_listed_files_are_never_requested_and_are_reported(tmp_path: Path) -> No
     report = build_report(folder)
     assert not [n for n in report.without_rule if n.check_id == "disclosure.directory_listing"]
     (listed,) = [f for f in [*report.findings, *report.potential] if f.check_id == "disclosure.directory_listing"]
+    assert [s.derived_from for s in listed.source] == ["/ftp/legal.md"]  # D30, shown as "derived from"
+    (folder,) = [i for i in report.attack_surface.items if i.request_target == "/ftp/"]
+    assert [s.derived_from for s in folder.source] == ["/ftp/legal.md"]
     assert listed.target_path == "/ftp/" and any(m.params.get("name") == "acquisitions.md" for m in listed.evidence_summary)
     # T-IMP-43: .bak and .kdbx look sensitive. One attempt only, so potential (T-STAT-2) with the D29 note.
     assert listed.impact == "high" and "T-IMP-43" in listed.rule_ids and listed.remediation == ["T-REM-15"]

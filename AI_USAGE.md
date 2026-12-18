@@ -273,3 +273,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** `docs/trust-rules.md`, `src/ghostmap/{trust,trust_texts,models}.py`, `src/ghostmap/i18n/{en,tr}.json`, `src/ghostmap/report/template.html.j2`, `tests/{test_trust,test_report,test_directory_listing,test_i18n}.py`, `docs/turkce-metinler.md`
 - **AI generated:** The rule table rows and their wording from İdil's notes; T-GRP-14 and the separate rule ID T-CONF-12 (proposals); the engine code (a derived case for weak hashing, one finding per path, `Finding.related` and anchors/links in the HTML report, the D29 note in the status reason); the Turkish texts (pending review); tests; a mutation check (15/15 caught after one added test for anchors in the low list).
 - **İdil changed/decided:** Every level, status and remediation text; weak hashing as a separate finding linked to the exposure; approved the two proposals and the "one attempt gives potential" consequence.
+
+## 2026-12-17 — Display fixes after the trial-3 report (D35)
+
+- **Module/files:** `src/ghostmap/{trust,extractor,assessment,models}.py`, `src/ghostmap/report/{build,render}.py`, `src/ghostmap/report/{template.html.j2,style.css}`, `src/ghostmap/i18n/{en,tr}.json`, `tests/{test_trust,test_report,test_directory_listing}.py`, `docs/{decisions,story-notes,aciklamalar,turkce-metinler}.md`
+- **AI generated:** Area wording for canary main paths, real paths first and a canary tag; the single "Example:" heading for general examples with a test that fails on the old template; the password-only hash sentence; `derived_from` read back from the stored extraction; tests; a mutation check (16/16 after four added tests); trial-3 report regenerated from unchanged evidence (checksums compared).
+- **İdil changed/decided:** All four fixes and their wording; keeping `acquisitions.md` unmarked as a deliberate limit.

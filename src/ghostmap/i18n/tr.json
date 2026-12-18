@@ -23,6 +23,9 @@
    "note.listing_entry.sensitive_looking",
    "note.listing_more.one",
    "note.listing_more.other",
+   "rationale.password_looks_hashed.md5",
+   "rationale.password_looks_hashed.sha1",
+   "rationale.sensitive_exposed",
    "remediation.T-REM-15.example_general",
    "remediation.T-REM-15.principle",
    "remediation.T-REM-16.example_general",
@@ -92,6 +95,8 @@
    "ui.accuracy.verdict.pending",
    "ui.accuracy.verdict.real",
    "ui.accuracy.why",
+   "ui.canary_tag",
+   "ui.derived_from",
    "ui.field.blacked_out",
    "ui.field.empty",
    "ui.field.filled",
@@ -123,7 +128,10 @@
    "ui.shape.number.text",
    "ui.shape.other.text",
    "ui.shape.url.text",
-   "ui.shape.uuid.text"
+   "ui.shape.uuid.text",
+   "ui.unknown_path.many",
+   "ui.unknown_path.pair",
+   "ui.unknown_path.single"
   ]
  },
  "messages": {
@@ -174,7 +182,7 @@
   "impact.T-IMP-38": "T-IMP-24 gibi, ama daha az ayrıntı verir.",
   "impact.T-IMP-39": "Ana uygulama sayfası değil (T-IMP-5).",
   "impact.T-IMP-41": "Report-only bir politika var ama uygulanmıyor.",
-  "rationale.sensitive_exposed": "Oturum açmadan okunabiliyor. Dolu alanlar: {fields}. Not: değerin türü (gerçek ya da hash) doğrulanmadı.",
+  "rationale.sensitive_exposed": "Oturum açmadan okunabiliyor. Dolu alanlar: {fields}.",
   "rationale.combination": "Etkiyi artıran iki etken var: CORS `*` ve `no-store` eksikliği.",
   "rationale.no_sensitive_fields": "Yanıtta hassas adlı bir alan yok.",
   "status.shown_directly": "Kanıt sorunu doğrudan gösteriyor ve güven yüksek.",
@@ -612,6 +620,13 @@
   "status.contents_not_requested": "Dosya içerikleri bilerek istenmedi (D29).",
   "status.assumed_password_hash": "Değerlerin parola özeti olması bir varsayım.",
   "ui.fix.example_general": "Örnek:",
-  "ui.related": "İlgili bulgu:"
+  "ui.related": "İlgili bulgu:",
+  "rationale.password_looks_hashed.md5": "Parola alanı MD5 benzeri bir özete benziyor; gerçekten bir özet olduğu doğrulanmadı (bkz. Zayıf parola özeti).",
+  "rationale.password_looks_hashed.sha1": "Parola alanı SHA-1 benzeri bir özete benziyor; gerçekten bir özet olduğu doğrulanmadı (bkz. Zayıf parola özeti).",
+  "ui.derived_from": "türetildiği dosya: {path} ({place})",
+  "ui.unknown_path.single": "bilinmeyen herhangi bir {area} yolu",
+  "ui.unknown_path.pair": "bilinmeyen herhangi bir {first} ya da {second} yolu",
+  "ui.unknown_path.many": "şu alanlarda bilinmeyen herhangi bir yol: {areas}",
+  "ui.canary_tag": "kanarya"
  }
 }

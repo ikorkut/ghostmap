@@ -490,3 +490,89 @@ def test_every_finding_has_its_own_anchor(written: dict) -> None:
     assert articles and all(a.get("id", "").startswith("f-") for a in articles)
     assert len({a["id"] for a in articles}) == len(articles)
     assert 'class="finding" id="f-' in lows
+
+
+
+@pytest.mark.parametrize("language", ["en", "tr"])
+def test_a_general_example_has_its_heading_once(tmp_path: Path, language: str) -> None:
+    """T-REM-15 and T-REM-16: "Example:" heads the details; the text below must not repeat it."""
+    password = field("data[].password") | {"shapes": ["hex_hash_md5_like"]}
+    memories = [attempt("/rest/memories/", headers=JSON, shape=shape(password), title="titlemarker")] * 2
+    html = write_report(write(tmp_path, [*canaries(), *memories]), tmp_path / "reports", [language])[1].read_text()
+    article = html.split('id="f-finding-weak_password_hashing-title-rest-memories-"', 1)[1].split("</article>", 1)[0]
+    fix = article.split('<div class="fix">', 1)[1].split("</div>", 1)[0]
+    heading = load(language).messages["ui.fix.example_general"]
+    assert Page(fix).text.count(heading) == 1
+    assert load(language).messages["ui.fix.example"] not in Page(fix).text  # not an Express example
+
+
+# --- canaries and derived folders in a finding
+
+
+REST_CANARY, API_CANARY = "/rest/ghostmap-canary-" + "a" * 16, "/api/ghostmap-canary-" + "b" * 16
+
+
+def with_paths(tmp_path: Path, deciding: str, targets: list[str], language: str = "en", impact: str = "medium") -> str:
+    from ghostmap.report.render import render_html  # noqa: PLC0415
+
+    report = build_report(write(tmp_path))
+    finding = report.findings[0]
+    paths = [finding.paths[0].model_copy(update={"target_path": target}) for target in targets]
+    changed = finding.model_copy(update={"target_path": deciding, "paths": paths, "impact": impact})
+    return render_html(report.model_copy(update={"findings": [changed], "potential": []}), language, [language])
+
+
+@pytest.mark.parametrize(
+    ("targets", "en", "tr"),
+    [
+        ([REST_CANARY, "/dataerasure", API_CANARY], "any unknown /rest or /api path", "bilinmeyen herhangi bir /rest ya da /api yolu"),
+        ([REST_CANARY, "/dataerasure"], "any unknown /rest path", "bilinmeyen herhangi bir /rest yolu"),
+    ],
+)  # fmt: skip
+def test_a_canary_is_not_shown_as_the_main_path(tmp_path: Path, targets: list[str], en: str, tr: str) -> None:
+    html = with_paths(tmp_path, REST_CANARY, targets)
+    core = Page(html.split('<div class="core">', 1)[1].split("</div>", 1)[0]).text
+    assert en in core and "ghostmap-canary" not in core
+    assert tr in Page(with_paths(tmp_path / "tr", REST_CANARY, targets, "tr").split('<div class="core">', 1)[1]).text
+
+
+def test_real_paths_come_first_and_canaries_are_tagged(tmp_path: Path) -> None:
+    html = with_paths(tmp_path, REST_CANARY, [REST_CANARY, API_CANARY, "/dataerasure", "/rest/order-history"])
+    rows = Page(html.split("<tbody>", 1)[1].split("</tbody>", 1)[0]).text
+    assert rows.index("/dataerasure") < rows.index("/rest/order-history") < rows.index("/rest/ghostmap-canary")
+    assert rows.count("canary ") >= 2 and rows.index("/rest/ghostmap-canary") < rows.index("/api/ghostmap-canary")
+
+
+def test_a_low_finding_on_canaries_names_the_unknown_path_in_its_line(tmp_path: Path) -> None:
+    html = with_paths(tmp_path, REST_CANARY, [REST_CANARY], impact="low")
+    line = Page(html.split('<summary class="line">', 1)[1].split("</summary>", 1)[0]).text
+    assert "any unknown /rest path" in line and "ghostmap-canary" not in line
+
+
+def test_a_real_main_path_is_shown_as_it_is(tmp_path: Path) -> None:
+    html = with_paths(tmp_path, "/dataerasure", ["/dataerasure", REST_CANARY])
+    assert "any unknown" not in Page(html.split('<div class="core">', 1)[1].split("</div>", 1)[0]).text
+
+
+def test_a_derived_folder_names_the_file_it_comes_from(tmp_path: Path) -> None:
+    from ghostmap.extractor import PARENT_PATTERN, derived_from  # noqa: PLC0415
+
+    place = {"file_url": MAIN, "offset": 85644}
+    candidates = [
+        {"request_target": "/ftp/", "sources": [place | {"pattern": PARENT_PATTERN}]},  # not its own origin
+        {"request_target": "/ftp/legal.md", "sources": [place | {"pattern": "H_href_relative"}]},
+        {"request_target": "/other/legal.md", "sources": [place]},
+    ]
+    assert derived_from("/ftp/", candidates[0]["sources"][0], candidates) == "/ftp/legal.md"
+    assert derived_from("/ftp/legal.md", candidates[1]["sources"][0], candidates) is None  # not derived
+    assert derived_from("/ftp/", place | {"pattern": "H_href"}, candidates) is None  # found in the code itself
+    assert derived_from("/ftp/", place | {"pattern": PARENT_PATTERN, "offset": 1}, candidates) is None  # another place
+    from ghostmap.report.render import render_html  # noqa: PLC0415
+
+    report = build_report(write(tmp_path))
+    source = report.findings[0].source[0].model_copy(update={"derived_from": "/ftp/legal.md"})
+    finding = report.findings[0].model_copy(update={"source": [source]})
+    page = report.model_copy(update={"findings": [finding]})
+    assert "derived from <code>/ftp/legal.md</code> (<code>main.js:7</code>)" in render_html(page, "en", ["en"])
+    assert "türetildiği dosya: <code>/ftp/legal.md</code> (<code>main.js:7</code>)" in render_html(page, "tr", ["tr"])
+    assert "derived_from" not in source.model_copy(update={"derived_from": None}).model_dump_json()

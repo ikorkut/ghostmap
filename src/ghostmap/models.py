@@ -351,6 +351,8 @@ class SourceLocation(BaseModel):
 
     file_url: str
     offset: int
+    # A derived parent folder (D30): the approved file it comes from. The place above is that file's place.
+    derived_from: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class Rationale(BaseModel):

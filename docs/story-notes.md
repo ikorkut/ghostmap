@@ -51,3 +51,6 @@ Material for the narrative README that will be written before the submission. Ev
   entries used a different YAML indentation and the regex missed them. The script now uses a real YAML parser.
 - The before/after comparison caught a false path: the first version of the relative-link rule read the Angular attribute
   name matTooltip as a link. Comparing old and new extractor output on real files found it before any request was sent.
+- **A limit kept on purpose:** in trial-3 the listing of `/ftp/` showed `acquisitions.md`, and GhostMap did not mark it as
+  "looks sensitive". Adding that word would have made the result better, but only for Juice Shop: it would be working
+  towards the test. The list of sensitive-looking names stays general, and the miss stays visible.

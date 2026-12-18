@@ -351,14 +351,30 @@ def weak_password_hashing(case: Case) -> list[str]:
 
     It becomes a finding of its own (T-GRP-13), see :func:`weak_hashing_cases`.
     """
+    return [str(note.params["field"]) for note in _weak_password_rows(case)]
+
+
+def _weak_password_rows(case: Case) -> list[Message]:
     found = []
     for note in case.notes:
         if note.key != "note.field_row.filled":
             continue
         if PASSWORD_WORDS.intersection(words_of(last_part(str(note.params["field"])))):
             if WEAK_HASH_SHAPES.intersection(note.params["shapes"]):  # type: ignore[arg-type]
-                found.append(str(note.params["field"]))
+                found.append(note)
     return found
+
+
+# One sentence per weak shape; only for password fields (İdil, 2026-12-17).
+_LOOKS_HASHED = {
+    "hex_hash_md5_like": "rationale.password_looks_hashed.md5",
+    "hex_hash_sha1_like": "rationale.password_looks_hashed.sha1",
+}
+
+
+def _looks_hashed(case: Case) -> list[Message]:
+    shapes = {shape for row in _weak_password_rows(case) for shape in row.params["shapes"]}  # type: ignore[union-attr]
+    return [_say(key) for shape, key in _LOOKS_HASHED.items() if shape in shapes]
 
 
 def _sensitive_fields(case: Case) -> Decision[Impact]:
@@ -367,12 +383,12 @@ def _sensitive_fields(case: Case) -> Decision[Impact]:
         if any(note.key == "note.fields_unknown" for note in case.notes):
             raise RuleMissingError  # only in evidence that did not record emptiness
         return _impact("T-IMP-2")
-    exposed = _say("rationale.sensitive_exposed", fields=filled)
+    exposed = [_say("rationale.sensitive_exposed", fields=filled), *_looks_hashed(case)]
     issues = {key for _, outcome, key in case.others if outcome == "issue"}
     if {"check.cors.any_origin", "check.disclosure.cache_unprotected"} <= issues:
-        combination = [exposed, _say("rationale.combination"), _reason("T-IMP-12")]
+        combination = [*exposed, _say("rationale.combination"), _reason("T-IMP-12")]
         return _impact("T-IMP-1", "T-IMP-12", also=combination)
-    return _impact("T-IMP-1", also=[exposed])
+    return _impact("T-IMP-1", also=exposed)
 
 
 def _directory_listing(case: Case) -> Decision[Impact]:

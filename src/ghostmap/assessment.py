@@ -12,6 +12,7 @@ from typing import Any
 
 from ghostmap.checks.legacy import with_message
 from ghostmap.evidence import CHAIN_FILE, verify
+from ghostmap.extractor import derived_from
 from ghostmap.models import MATCHING_LEVELS, CheckResult, SourceLocation
 from ghostmap.prober import area_of
 from ghostmap.trust import Assessment, PathFacts, evaluate
@@ -74,7 +75,13 @@ def assess_evidence(folder: Path, expected_head: str | None = None) -> Assessmen
 def _sources(extraction: dict[str, Any]) -> dict[str, tuple[SourceLocation, ...]]:
     found: dict[str, tuple[SourceLocation, ...]] = {}
     for candidate in extraction["candidates"]:
-        places = tuple(SourceLocation(file_url=s["file_url"], offset=s["offset"]) for s in candidate["sources"])
+        target = candidate["request_target"]
+        places = tuple(
+            SourceLocation(
+                file_url=s["file_url"], offset=s["offset"], derived_from=derived_from(target, s, extraction["candidates"])
+            )
+            for s in candidate["sources"]
+        )
         found[candidate["request_target"]] = found.get(candidate["request_target"], ()) + places
     return found
 

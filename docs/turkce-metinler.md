@@ -1,7 +1,7 @@
 # Türkçe metinler: inceleme listesi
 
 Durum: drafted by AI, reviewed by İdil.
-İncelenmesi bekleyen yeni metinler: 121 (⏳ ile işaretli).
+İncelenmesi bekleyen yeni metinler: 129 (⏳ ile işaretli).
 
 Bu dosya `tr.json` ve `en.json` dosyalarından üretilir; elle değiştirilmez. Düzeltmeler
 `src/ghostmap/i18n/tr.json` dosyasına yazılır. `{fields}` gibi parçaların yerine raporda değer gelir;
@@ -186,7 +186,7 @@ bunlara ek eklenmez.
 
 | Anahtar | English | Türkçe |
 |---|---|---|
-| `rationale.sensitive_exposed` | Readable without a session. Filled fields: {fields}. Note: value type (real or hashed) not verified. | Oturum açmadan okunabiliyor. Dolu alanlar: {fields}. Not: değerin türü (gerçek ya da hash) doğrulanmadı. |
+| `rationale.sensitive_exposed` ⏳ | Readable without a session. Filled fields: {fields}. | Oturum açmadan okunabiliyor. Dolu alanlar: {fields}. |
 | `rationale.combination` | Two factors increase the impact: CORS `*` and no `no-store`. | Etkiyi artıran iki etken var: CORS `*` ve `no-store` eksikliği. |
 | `rationale.no_sensitive_fields` | The response has no field with a sensitive name. | Yanıtta hassas adlı bir alan yok. |
 | `status.shown_directly` | The evidence shows the problem directly, with high confidence. | Kanıt sorunu doğrudan gösteriyor ve güven yüksek. |
@@ -200,6 +200,8 @@ bunlara ek eklenmez.
 | `contribution.denied_with_500` | Access is denied with status 500 ("Blocked illegal activity"). | Erişim, durum kodu 500 ile reddediliyor ("Blocked illegal activity"). |
 | `status.contents_not_requested` ⏳ | File contents were deliberately not requested (D29). | Dosya içerikleri bilerek istenmedi (D29). |
 | `status.assumed_password_hash` ⏳ | That the values are password hashes is an assumption. | Değerlerin parola özeti olması bir varsayım. |
+| `rationale.password_looks_hashed.md5` ⏳ | The password field looks like an MD5-like hash; that it really is a hash was not verified (see: Weak password hashing). | Parola alanı MD5 benzeri bir özete benziyor; gerçekten bir özet olduğu doğrulanmadı (bkz. Zayıf parola özeti). |
+| `rationale.password_looks_hashed.sha1` ⏳ | The password field looks like a SHA-1-like hash; that it really is a hash was not verified (see: Weak password hashing). | Parola alanı SHA-1 benzeri bir özete benziyor; gerçekten bir özet olduğu doğrulanmadı (bkz. Zayıf parola özeti). |
 
 ## Doğruluk ölçümü
 
@@ -430,6 +432,11 @@ bunlara ek eklenmez.
 | `ui.listing.never_requested` ⏳ | name only; the file is never requested | yalnızca ad; dosya hiçbir zaman istenmez |
 | `ui.fix.example_general` ⏳ | Example: | Örnek: |
 | `ui.related` ⏳ | Related finding: | İlgili bulgu: |
+| `ui.derived_from` ⏳ | derived from {path} ({place}) | türetildiği dosya: {path} ({place}) |
+| `ui.unknown_path.single` ⏳ | any unknown {area} path | bilinmeyen herhangi bir {area} yolu |
+| `ui.unknown_path.pair` ⏳ | any unknown {first} or {second} path | bilinmeyen herhangi bir {first} ya da {second} yolu |
+| `ui.unknown_path.many` ⏳ | any unknown path below {areas} | şu alanlarda bilinmeyen herhangi bir yol: {areas} |
+| `ui.canary_tag` ⏳ | canary | kanarya |
 
 ## Kontrol sonuçları
 
