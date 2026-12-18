@@ -104,8 +104,10 @@ def test_why_a_challenge_was_missed_comes_from_the_evidence(run, expect: dict, r
         surface = report.attack_surface
         hidden = surface.model_copy(update={"not_extractable": [surface.items[0].source[0]]})
         run = (report.model_copy(update={"attack_surface": hidden}), folder)
-    _, found = results(run, challenge("x", expect))
+    section, found = results(run, challenge("x", expect))
     assert found["x"].result == "missed" and reasons_of(found["x"]) == reasons
+    named = [m.params for m in section.runtime_routes]  # D37
+    assert named == ([{"count": 1, "names": found["x"].name}] if "unextractable" in reasons else [])
 
 
 def test_a_request_needs_a_success_that_is_not_the_default_answer(run) -> None:
@@ -363,3 +365,13 @@ def test_a_verdict_file_can_add_a_fixed_note_but_no_free_text(tmp_path: Path, ru
     assert "dondurulmuş referans bu görevi bir isteğe bağlıyor" in html["report.tr.html"]
     with pytest.raises(ValueError):
         Verdicts(run=RUN, decided_by="İdil", date="2026-01-02", verdicts=[], notes=["Any text I like."])
+
+
+def test_a_runtime_route_miss_out_of_scope_is_not_named(run) -> None:
+    report, folder = run
+    surface = report.attack_surface
+    hidden = (report.model_copy(update={"attack_surface": surface.model_copy(update={"not_extractable": [surface.items[0].source[0]]})}), folder)
+    section, _ = results(hidden, challenge("x", {"kind": "inventory", "paths": ["/nowhere"]}), challenge("y", {"kind": "inventory", "paths": ["/elsewhere"]}))
+    assert section.runtime_routes[0].params["count"] == 2
+    section, found = results(hidden, challenge("z", None, {"kind": "inventory", "paths": ["/nowhere"]}))
+    assert section.runtime_routes == []  # out of scope: only a first step

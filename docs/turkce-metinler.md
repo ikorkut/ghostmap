@@ -1,7 +1,7 @@
 # Türkçe metinler: inceleme listesi
 
 Durum: drafted by AI, reviewed by İdil.
-İncelenmesi bekleyen yeni metinler: 155 (⏳ ile işaretli).
+İncelenmesi bekleyen yeni metinler: 158 (⏳ ile işaretli).
 
 Bu dosya `tr.json` ve `en.json` dosyalarından üretilir; elle değiştirilmez. Düzeltmeler
 `src/ghostmap/i18n/tr.json` dosyasına yazılır. `{fields}` gibi parçaların yerine raporda değer gelir;
@@ -286,6 +286,8 @@ bunlara ek eklenmez.
 | `ui.accuracy.result.found_potential_confirmed` ⏳ | found (as potential; confirmed by a human verdict) | bulundu (potential olarak; bir insan hükmüyle doğrulandı) |
 | `ui.accuracy.result.found_potential_unconfirmed` ⏳ | found (as potential; no human verdict yet) | bulundu (potential olarak; henüz insan hükmü yok) |
 | `ui.accuracy.note.outdated_allowlist_potential` ⏳ | Outdated Allowlist is counted as found in the inventory, because the frozen reference ties it to a request. GhostMap also raised a potential finding for the redirect allowlist, confirmed by a human verdict; it is not counted as found, so the numbers stay tied to the frozen reference. | Outdated Allowlist envanterde bulundu olarak sayılıyor, çünkü dondurulmuş referans bu görevi bir isteğe bağlıyor. GhostMap redirect allowlist için bir potential bulgu da çıkardı ve bu bulgu bir insan hükmüyle doğrulandı; yine de bulundu sayılmıyor, böylece sayılar dondurulmuş referansa bağlı kalıyor. |
+| `ui.accuracy.runtime_routes.one` ⏳ | Routes that the application builds at runtime with arithmetic are not resolved, because GhostMap never runs the target's code. {count} in-scope challenge ({names}) is missed for this reason. | Uygulamanın çalışma anında aritmetikle kurduğu route'lar çözülmez, çünkü GhostMap hedefin kodunu hiç çalıştırmaz. Kapsamdaki {count} görev ({names}) bu yüzden kaçırıldı. |
+| `ui.accuracy.runtime_routes.other` ⏳ | Routes that the application builds at runtime with arithmetic are not resolved, because GhostMap never runs the target's code. {count} in-scope challenges ({names}) are missed for this reason. | Uygulamanın çalışma anında aritmetikle kurduğu route'lar çözülmez, çünkü GhostMap hedefin kodunu hiç çalıştırmaz. Kapsamdaki {count} görev ({names}) bu yüzden kaçırıldı. |
 
 ## Arayüz
 
@@ -457,6 +459,7 @@ bunlara ek eklenmez.
 | `ui.source.standard` ⏳ | standard path: {document} | standart yol: {document} |
 | `ui.source.robots` ⏳ | robots.txt line {line} | robots.txt, satır {line} |
 | `ui.reason.robots_txt_inventory_only` ⏳ | named in robots.txt; recorded only, never requested | robots.txt'te geçiyor; yalnızca kaydedildi, hiç istenmedi |
+| `ui.limit.runtime_routes` ⏳ | Routes that the application builds at runtime with arithmetic are not resolved, because GhostMap never runs the target's code. | Uygulamanın çalışma anında aritmetikle kurduğu route'lar çözülmez, çünkü GhostMap hedefin kodunu hiç çalıştırmaz. |
 
 ## Kontrol sonuçları
 

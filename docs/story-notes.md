@@ -70,3 +70,6 @@ Material for the narrative README that will be written before the submission. Ev
 - **A measurement that was too kind:** İdil asked which record made Security Policy and Exposed Metrics "found". The answer was
   an answered request, but GhostMap had no finding that says "security.txt exists" or "metrics are public". By the method's own
   definition that is `found_in_inventory`. The count was corrected (found 4 → 1); the reference list stayed frozen.
+- **Saying no to a feature:** the plan for deobfuscation showed that it would not find the one route it was meant for unless
+  GhostMap ran the target's arithmetic, which would be a JavaScript engine under another name. İdil deferred it and wrote the
+  limitation into the report instead: an honest miss is better than a tool that runs the code it inspects.

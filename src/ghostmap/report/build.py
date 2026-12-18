@@ -306,6 +306,8 @@ def _limitations(surface: AttackSurface, scripts_skipped: int, evidence: Evidenc
         "scripts_skipped": scripts_skipped,
     }
     found += [say(key, count=count) for key, count in counted.items() if count]
+    if surface.not_extractable:  # D37: GhostMap never runs the target's code
+        found.append(say("runtime_routes"))
     if not evidence.compared_with_external_head:
         found.append(say("no_external_head"))
     return found

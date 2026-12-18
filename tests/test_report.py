@@ -595,3 +595,14 @@ def test_a_source_outside_the_javascript_is_named(tmp_path: Path, update: dict, 
     page = report.model_copy(update={"findings": [report.findings[0].model_copy(update={"source": [source]})]})
     english, turkish = render_html(page, "en", ["en"]), render_html(page, "tr", ["tr"])
     assert en in english and tr in turkish and "main.js:7" not in english.split("Found in the JavaScript at", 1)[1][:300]
+
+
+def test_routes_built_at_runtime_are_named_as_a_limitation(tmp_path: Path) -> None:
+    """D37: shown only when the code has a route whose path could not be read."""
+    from ghostmap.report.build import _limitations
+
+    report = build_report(write(tmp_path))
+    keys = [m.key for m in report.limitations]
+    assert "ui.limit.runtime_routes" in keys and keys.index("ui.limit.runtime_routes") > keys.index("ui.limit.not_extractable")
+    surface = report.attack_surface.model_copy(update={"not_extractable": []})
+    assert "ui.limit.runtime_routes" not in [m.key for m in _limitations(surface, 0, report.evidence)]

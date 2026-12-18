@@ -297,3 +297,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** `src/ghostmap/accuracy/{measure,naive}.py`, `src/ghostmap/report/{accuracy_section.py,template.html.j2}`, `src/ghostmap/i18n/{en,tr}.json`, `tests/{test_accuracy_measure,test_accuracy_naive}.py`, `docs/accuracy/verdicts-2026-12-18-trial-4.json`, `docs/{decisions,story-notes,aciklamalar,turkce-metinler}.md`
 - **AI generated:** The comparison of each found challenge with the frozen criteria; the correction (an answered request is `found_in_inventory`); `found_as` and `human_verdict` with their texts; potential findings counted as reported in the naive simulation; the verdict file from İdil's decisions; tests.
 - **İdil changed/decided:** Asked to check "found" against the frozen definition and to correct the count without touching the reference; the "found (as potential; confirmed by a human verdict)" mark; the D28 change and its sentence; every verdict, including the human verdict on the redirect allowlist; refused linking the redirect finding to Outdated Allowlist by hand and wrote the accuracy note instead; the 12 new naive candidates are false alarms.
+
+## 2026-12-18 — static deobfuscation deferred
+
+- **Module/files:** `src/ghostmap/report/{build.py,accuracy_section.py,template.html.j2}`, `src/ghostmap/accuracy/measure.py`, `src/ghostmap/i18n/{en,tr}.json`, `tests/{test_report,test_accuracy_measure}.py`, `docs/{backlog,decisions,aciklamalar,turkce-metinler}.md`
+- **AI generated:** The deobfuscation plan with its honest expectation (Token Sale likely unresolved); the backlog item; D37; the limitation in the report and the named note in the accuracy section; tests.
+- **İdil changed/decided:** Deferred deobfuscation (an arithmetic interpreter would be a JS engine; tuning rules to one challenge breaks D27); wrote the limitation sentence; stopped new features before the official run.

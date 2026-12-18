@@ -326,6 +326,8 @@
 </table></div>
 {% for item in a.shared_first_steps %}<p class="note">{{ m(item) }}</p>
 {% endfor %}
+{% for item in a.runtime_routes %}<p class="note">{{ m(item) }}</p>
+{% endfor %}
 {% for item in a.notes %}<p class="note">{{ m(item) }}</p>
 {% endfor %}
 {% if a.rule_changes %}

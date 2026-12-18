@@ -110,6 +110,8 @@
    "ui.accuracy.result.out_of_scope",
    "ui.accuracy.rule_change.d11",
    "ui.accuracy.rule_changes_heading",
+   "ui.accuracy.runtime_routes.one",
+   "ui.accuracy.runtime_routes.other",
    "ui.accuracy.shared_first_step.directory_listing",
    "ui.accuracy.shared_first_step.generic",
    "ui.accuracy.verdict",
@@ -135,6 +137,7 @@
    "ui.limit.not_tested.needs_payload",
    "ui.limit.not_tested.needs_session",
    "ui.limit.not_tested.needs_write_method",
+   "ui.limit.runtime_routes",
    "ui.listing.heading",
    "ui.listing.never_requested",
    "ui.listing.plain",
@@ -678,6 +681,9 @@
   "ui.reason.robots_txt_inventory_only": "robots.txt'te geçiyor; yalnızca kaydedildi, hiç istenmedi",
   "ui.accuracy.result.found_potential_confirmed": "bulundu (potential olarak; bir insan hükmüyle doğrulandı)",
   "ui.accuracy.result.found_potential_unconfirmed": "bulundu (potential olarak; henüz insan hükmü yok)",
-  "ui.accuracy.note.outdated_allowlist_potential": "Outdated Allowlist envanterde bulundu olarak sayılıyor, çünkü dondurulmuş referans bu görevi bir isteğe bağlıyor. GhostMap redirect allowlist için bir potential bulgu da çıkardı ve bu bulgu bir insan hükmüyle doğrulandı; yine de bulundu sayılmıyor, böylece sayılar dondurulmuş referansa bağlı kalıyor."
+  "ui.accuracy.note.outdated_allowlist_potential": "Outdated Allowlist envanterde bulundu olarak sayılıyor, çünkü dondurulmuş referans bu görevi bir isteğe bağlıyor. GhostMap redirect allowlist için bir potential bulgu da çıkardı ve bu bulgu bir insan hükmüyle doğrulandı; yine de bulundu sayılmıyor, böylece sayılar dondurulmuş referansa bağlı kalıyor.",
+  "ui.limit.runtime_routes": "Uygulamanın çalışma anında aritmetikle kurduğu route'lar çözülmez, çünkü GhostMap hedefin kodunu hiç çalıştırmaz.",
+  "ui.accuracy.runtime_routes.one": "Uygulamanın çalışma anında aritmetikle kurduğu route'lar çözülmez, çünkü GhostMap hedefin kodunu hiç çalıştırmaz. Kapsamdaki {count} görev ({names}) bu yüzden kaçırıldı.",
+  "ui.accuracy.runtime_routes.other": "Uygulamanın çalışma anında aritmetikle kurduğu route'lar çözülmez, çünkü GhostMap hedefin kodunu hiç çalıştırmaz. Kapsamdaki {count} görev ({names}) bu yüzden kaçırıldı."
  }
 }

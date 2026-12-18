@@ -139,9 +139,17 @@ def measure(
         not_on_list=_not_on_list(facts, reference, verdicts),
         ghostmap_reported=len(report.findings) + len(report.potential),
         shared_first_steps=_shared_first_steps(reference, results, facts),
+        runtime_routes=_runtime_routes(results),
         rule_changes=[_say(key) for key in RULE_CHANGES],
         notes=[_say(key) for key in (verdicts.notes if verdicts else [])],
     )
+
+
+def _runtime_routes(results: list[ChallengeResult]) -> list[Message]:
+    """D37: in-scope challenges missed because their route is built at runtime (no deobfuscation)."""
+    names = [r.name for r in results if r.in_scope and r.result == "missed" and any(
+        w.key == "ui.accuracy.miss.unextractable" for w in r.why_missed)]  # fmt: skip
+    return [_say("ui.accuracy.runtime_routes", count=len(names), names=", ".join(names))] if names else []
 
 
 def _shared_first_steps(reference: Reference, results: list[ChallengeResult], facts: _Facts) -> list[Message]:

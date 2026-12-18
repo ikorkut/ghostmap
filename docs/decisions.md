@@ -896,3 +896,14 @@ ancestor of `74c93f7`, the commit that added `measure`, so no measurement could 
   from a fixed standard-paths list. Solving means sending a hash through a form."
 
 `/robots.txt` is not in the reference list; it only adds paths to the inventory.
+
+## D37. Static deobfuscation is deferred
+
+- **Decision (İdil, 2026-12-18):** no deobfuscation module now. Resolving the token sale route would need either an arithmetic
+  interpreter, which is a JavaScript engine under another name, or rules tuned to this one challenge. Both break GhostMap's
+  principles: the target's code is never run, and no rule comes from the answer key (D27).
+- **Consequence:** routes built at runtime stay in the list of unextractable routes. The report's Limitations say so, and the
+  accuracy section names the in-scope challenges missed for this reason (Blockchain Hype, the token sale). The plan is kept in
+  [backlog.md](backlog.md) item 8 for constant char-code patterns only.
+- **Why the challenge is named only in the accuracy section:** `ghostmap report` must not know the reference list (D27), so its
+  limitation is general; the name comes from `measure`.

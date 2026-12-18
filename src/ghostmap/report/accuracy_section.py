@@ -60,6 +60,7 @@ class AccuracySection(_Model):
     not_on_list: list[NotOnList]
     ghostmap_reported: int  # findings and potential findings
     naive: list[NaiveSummary] = []
+    runtime_routes: list[Message] = []  # D37: missed because the route is built at runtime
     shared_first_steps: list[Message] = []  # several first steps that come from one observation
     rule_changes: list[Message] = []
     notes: list[Message] = []  # from the verdict file  # rules changed after a development measurement, said openly

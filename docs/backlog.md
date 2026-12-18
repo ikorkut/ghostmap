@@ -79,3 +79,16 @@ RoE. In authenticated mode GhostMap uses sessions of two test accounts created b
 check: with account A's session, request resources known to belong to account B (IDs come from B's own session, never guessed) to
 detect broken access control (IDOR). No payloads, no password attempts. Measured with a separate reference profile; the frozen
 passive reference list does not change. Ask the organiser whether authenticated scanning is in scope.
+
+## 8. Static deobfuscation of constant char-code patterns
+
+**Priority:** low · **Status:** deferred (D37)
+
+Resolve, without running any code, expressions built only from constant pieces: `String.fromCharCode` with integer literals,
+`\x`/`\u` escapes, `(N).toString(radix)` with literal number and radix, `.toLowerCase()`/`.toUpperCase()`, joined with `+`.
+Everything else (variables, other function calls, arithmetic, `map`/`reverse`) stays `unresolved` with a reason code. Used for
+Angular `matcher` routes (find the matcher function in the same file and read its comparisons) and for any constant
+`String.fromCharCode` that yields a path. Decoded client routes are inventory only (D12); a decoded server path needs RoE
+approval before it is requested. Tests use synthetic JS only; D27 stays in force.
+
+**Note:** Token Sale would likely stay unresolved; an arithmetic interpreter is rejected because it would be a JS engine.
