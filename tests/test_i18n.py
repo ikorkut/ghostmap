@@ -64,7 +64,7 @@ def test_no_suffix_is_attached_to_a_parameter_in_turkish() -> None:
 
 def used_keys() -> set[str]:
     """Keys written in the code, and keys that are built from a table."""
-    keys = set(re.findall(r'"((?:check|note|confidence|rationale|status|norule|contribution|ui)\.[a-z0-9_.]+)"', CODE))
+    keys = set(re.findall(r'"((?:check|note|confidence|rationale|status|norule|contribution|ui|finding)\.[a-z0-9_.]+)"', CODE))
     keys = {key for key in keys if not key.endswith(".")}  # prefixes, for example the groups of the review list
     keys |= {f"check.csp.{name}_{state}" for name in ("script", "object", "base") for state in ("unrestricted", "weak")}
     keys |= {f"check.cors.{key}" for key in re.findall(r'fact\("(?:issue|inconclusive)", "([a-z_]+)"', CODE)}

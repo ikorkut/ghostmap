@@ -1,7 +1,7 @@
 # Türkçe metinler: inceleme listesi
 
 Durum: drafted by AI, reviewed by İdil.
-İncelenmesi bekleyen yeni metinler: 129 (⏳ ile işaretli).
+İncelenmesi bekleyen yeni metinler: 131 (⏳ ile işaretli).
 
 Bu dosya `tr.json` ve `en.json` dosyalarından üretilir; elle değiştirilmez. Düzeltmeler
 `src/ghostmap/i18n/tr.json` dosyasına yazılır. `{fields}` gibi parçaların yerine raporda değer gelir;
@@ -12,7 +12,7 @@ bunlara ek eklenmez.
 | Anahtar | English | Türkçe |
 |---|---|---|
 | `finding.user_data.title` | User data can be read without logging in | Kullanıcı verileri oturum açmadan okunabiliyor |
-| `finding.user_data.description` | The server sends user records to anyone who asks. These fields with sensitive names are filled: {fields}. GhostMap does not store the values, so it does not know whether they are real or hashed. | Sunucu, kullanıcı kayıtlarını isteyen herkese gönderiyor. Hassas adlı şu alanlar dolu: {fields}. GhostMap değerleri saklamaz, bu yüzden gerçek mi hash mi olduklarını bilmez. |
+| `finding.user_data.description` ⏳ | The server sends user records to anyone who asks. These fields with sensitive names are filled: {fields}. GhostMap does not store the values; it records only their shape (for example, an MD5-like hash), so it cannot confirm what they contain. | Sunucu, kullanıcı kayıtlarını isteyen herkese gönderiyor. Hassas adlı şu alanlar dolu: {fields}. GhostMap değerleri saklamaz; yalnızca biçimlerini kaydeder (örneğin MD5'e benzeyen bir hash), bu yüzden içeriklerini doğrulayamaz. |
 | `finding.security_answers.title` | Answers to security questions are public | Güvenlik sorularının cevapları herkese açık |
 | `finding.security_answers.description` | The public configuration of the application contains these filled fields: {fields}. Answers to security questions are often used to reset a password, so they belong on the server only. | Uygulamanın herkese açık yapılandırmasında şu dolu alanlar var: {fields}. Güvenlik sorularının cevapları çoğu zaman parola sıfırlamada kullanılır, bu yüzden yalnızca sunucuda durmalıdır. |
 | `finding.sensitive_fields.title` | Fields with sensitive names can be read without logging in | Hassas adlı alanlar oturum açmadan okunabiliyor |
@@ -85,6 +85,7 @@ bunlara ek eklenmez.
 | `finding.directory_listing.description` ⏳ | The server lists the files of a folder to anyone. GhostMap recorded only their names and never requested the files. | Sunucu bir klasördeki dosyaları herkese listeliyor. GhostMap yalnızca adlarını kaydetti, dosyaları hiç istemedi. |
 | `finding.weak_password_hashing.title` ⏳ | Weak password hashing | Zayıf parola özeti |
 | `finding.weak_password_hashing.description` ⏳ | Password fields hold values that look like MD5 or SHA-1 hashes: {fields}. Such hashes are fast to crack. | Parola alanlarında MD5 ya da SHA-1 özetine benzeyen değerler var: {fields}. Bu tür özetler hızla kırılabilir. |
+| `finding.user_data.description_without_shapes` ⏳ | The server sends user records to anyone who asks. These fields with sensitive names are filled: {fields}. GhostMap does not store the values. | Sunucu, kullanıcı kayıtlarını isteyen herkese gönderiyor. Hassas adlı şu alanlar dolu: {fields}. GhostMap değerleri saklamaz. |
 
 ## Çözüm önerileri (T-REM)
 

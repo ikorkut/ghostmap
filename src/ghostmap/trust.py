@@ -669,7 +669,19 @@ def _describe_sensitive(group: _Group, case: Case) -> None:
     else:
         names = sorted({last_part(name) for name in filled})
         described = _new_group(_SENSITIVE_BY_PATH.get(case.target_path or "", _SENSITIVE), fields=names)
+        if described.description and described.description.key == "finding.user_data.description" and not _has_shapes(case):
+            described.description = _say("finding.user_data.description_without_shapes", fields=names)
     group.title, group.description = described.title, described.description
+
+
+# Labels that say no shape is known (D32): evidence from before D32, or no text value.
+_NO_SHAPE = frozenset({"not_recorded", "no_text_value"})
+
+
+def _has_shapes(case: Case) -> bool:
+    """At least one filled field has a real shape label, so the report may say that shapes were recorded."""
+    rows = [note for note in case.notes if note.key == "note.field_row.filled"]
+    return any(set(row.params["shapes"]) - _NO_SHAPE for row in rows)  # type: ignore[arg-type]
 
 
 def _link_weak_hashing(groups: dict[object, _Group]) -> None:

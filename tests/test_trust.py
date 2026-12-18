@@ -822,3 +822,30 @@ def test_directory_listing_is_one_finding_per_folder() -> None:
     assert not found.without_rule
 
 
+
+
+@pytest.mark.parametrize(
+    ("rows", "key"),
+    [
+        ([_row("data[].password", "hex_hash_md5_like")], "finding.user_data.description"),
+        ([_row("data[].email", "email"), _row("data[].password", "not_recorded")], "finding.user_data.description"),
+        ([_row("data[].password", "not_recorded")], "finding.user_data.description_without_shapes"),
+        ([_row("data[].password", "no_text_value")], "finding.user_data.description_without_shapes"),
+        ([], "finding.user_data.description_without_shapes"),  # evidence from before D32
+        ([Message(key="note.field_row.empty", params={"field": "data[].totpSecret"}), _row("data[].password", "not_recorded")],
+         "finding.user_data.description_without_shapes"),  # an empty row has no shape
+    ],
+)  # fmt: skip
+def test_the_user_data_description_mentions_shapes_only_when_they_were_recorded(rows: list[Message], key: str) -> None:
+    found = judge(result(SENSITIVE, "issue", FIELDS, [MEMORIES_PATH], [], [filled("data[].password"), *rows]))
+    (exposed,) = [f for f in found.findings if f.check_id == SENSITIVE]
+    assert exposed.description.key == key and exposed.description.params == {"fields": ["password"]}
+    text = EN.text(exposed.description)
+    assert "real or hashed" not in text and text.endswith("GhostMap does not store the values" + ("." if "without" in key else
+        "; it records only their shape (for example, an MD5-like hash), so it cannot confirm what they contain."))
+
+
+def test_other_sensitive_findings_keep_their_description() -> None:
+    found = judge(result(SENSITIVE, "issue", FIELDS, ["/rest/a"], [], [filled("data[].password"), _row("data[].password", "not_recorded")]))
+    (exposed,) = [f for f in found.findings if f.check_id == SENSITIVE]
+    assert exposed.description.key == "finding.sensitive_fields.description"

@@ -9,6 +9,8 @@
    "confidence.shape_only",
    "finding.directory_listing.description",
    "finding.directory_listing.title",
+   "finding.user_data.description",
+   "finding.user_data.description_without_shapes",
    "finding.weak_password_hashing.description",
    "finding.weak_password_hashing.title",
    "impact.T-IMP-42",
@@ -195,7 +197,7 @@
   "norule.no_finding": "There is no finding it could contribute to.",
   "contribution.denied_with_500": "Access is denied with status 500 (\"Blocked illegal activity\").",
   "finding.user_data.title": "User data can be read without logging in",
-  "finding.user_data.description": "The server sends user records to anyone who asks. These fields with sensitive names are filled: {fields}. GhostMap does not store the values, so it does not know whether they are real or hashed.",
+  "finding.user_data.description": "The server sends user records to anyone who asks. These fields with sensitive names are filled: {fields}. GhostMap does not store the values; it records only their shape (for example, an MD5-like hash), so it cannot confirm what they contain.",
   "finding.security_answers.title": "Answers to security questions are public",
   "finding.security_answers.description": "The public configuration of the application contains these filled fields: {fields}. Answers to security questions are often used to reset a password, so they belong on the server only.",
   "finding.sensitive_fields.title": "Fields with sensitive names can be read without logging in",
@@ -627,6 +629,7 @@
   "ui.unknown_path.single": "any unknown {area} path",
   "ui.unknown_path.pair": "any unknown {first} or {second} path",
   "ui.unknown_path.many": "any unknown path below {areas}",
-  "ui.canary_tag": "canary"
+  "ui.canary_tag": "canary",
+  "finding.user_data.description_without_shapes": "The server sends user records to anyone who asks. These fields with sensitive names are filled: {fields}. GhostMap does not store the values."
  }
 }

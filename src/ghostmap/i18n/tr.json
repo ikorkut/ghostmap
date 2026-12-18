@@ -9,6 +9,8 @@
    "confidence.shape_only",
    "finding.directory_listing.description",
    "finding.directory_listing.title",
+   "finding.user_data.description",
+   "finding.user_data.description_without_shapes",
    "finding.weak_password_hashing.description",
    "finding.weak_password_hashing.title",
    "impact.T-IMP-42",
@@ -195,7 +197,7 @@
   "norule.no_finding": "Katkıda bulunabileceği bir bulgu yok.",
   "contribution.denied_with_500": "Erişim, durum kodu 500 ile reddediliyor (\"Blocked illegal activity\").",
   "finding.user_data.title": "Kullanıcı verileri oturum açmadan okunabiliyor",
-  "finding.user_data.description": "Sunucu, kullanıcı kayıtlarını isteyen herkese gönderiyor. Hassas adlı şu alanlar dolu: {fields}. GhostMap değerleri saklamaz, bu yüzden gerçek mi hash mi olduklarını bilmez.",
+  "finding.user_data.description": "Sunucu, kullanıcı kayıtlarını isteyen herkese gönderiyor. Hassas adlı şu alanlar dolu: {fields}. GhostMap değerleri saklamaz; yalnızca biçimlerini kaydeder (örneğin MD5'e benzeyen bir hash), bu yüzden içeriklerini doğrulayamaz.",
   "finding.security_answers.title": "Güvenlik sorularının cevapları herkese açık",
   "finding.security_answers.description": "Uygulamanın herkese açık yapılandırmasında şu dolu alanlar var: {fields}. Güvenlik sorularının cevapları çoğu zaman parola sıfırlamada kullanılır, bu yüzden yalnızca sunucuda durmalıdır.",
   "finding.sensitive_fields.title": "Hassas adlı alanlar oturum açmadan okunabiliyor",
@@ -627,6 +629,7 @@
   "ui.unknown_path.single": "bilinmeyen herhangi bir {area} yolu",
   "ui.unknown_path.pair": "bilinmeyen herhangi bir {first} ya da {second} yolu",
   "ui.unknown_path.many": "şu alanlarda bilinmeyen herhangi bir yol: {areas}",
-  "ui.canary_tag": "kanarya"
+  "ui.canary_tag": "kanarya",
+  "finding.user_data.description_without_shapes": "Sunucu, kullanıcı kayıtlarını isteyen herkese gönderiyor. Hassas adlı şu alanlar dolu: {fields}. GhostMap değerleri saklamaz."
  }
 }
