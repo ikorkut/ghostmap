@@ -87,6 +87,7 @@
    "ui.accuracy.none",
    "ui.accuracy.not_on_list_heading",
    "ui.accuracy.not_on_list_intro",
+   "ui.accuracy.note.outdated_allowlist_potential",
    "ui.accuracy.out_heading",
    "ui.accuracy.out_intro",
    "ui.accuracy.reason.disabled_here",
@@ -102,6 +103,8 @@
    "ui.accuracy.result.found",
    "ui.accuracy.result.found_first_step",
    "ui.accuracy.result.found_in_inventory",
+   "ui.accuracy.result.found_potential_confirmed",
+   "ui.accuracy.result.found_potential_unconfirmed",
    "ui.accuracy.result.missed",
    "ui.accuracy.result.not_counted",
    "ui.accuracy.result.out_of_scope",
@@ -672,6 +675,9 @@
   "ui.accuracy.rule_change.d11": "D11, redirect variants: This rule was changed after the development measurement showed Outdated Allowlist as missed (own_policy); the reference list was not changed.",
   "ui.source.standard": "standard path: {document}",
   "ui.source.robots": "robots.txt line {line}",
-  "ui.reason.robots_txt_inventory_only": "named in robots.txt; recorded only, never requested"
+  "ui.reason.robots_txt_inventory_only": "named in robots.txt; recorded only, never requested",
+  "ui.accuracy.result.found_potential_confirmed": "found (as potential; confirmed by a human verdict)",
+  "ui.accuracy.result.found_potential_unconfirmed": "found (as potential; no human verdict yet)",
+  "ui.accuracy.note.outdated_allowlist_potential": "Outdated Allowlist is counted as found in the inventory, because the frozen reference ties it to a request. GhostMap also raised a potential finding for the redirect allowlist, confirmed by a human verdict; it is not counted as found, so the numbers stay tied to the frozen reference."
  }
 }

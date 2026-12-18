@@ -109,8 +109,12 @@ def test_why_a_challenge_was_missed_comes_from_the_evidence(run, expect: dict, r
 
 
 def test_a_request_needs_a_success_that_is_not_the_default_answer(run) -> None:
+    """docs/accuracy.md: "found" needs a finding that shows the weakness; an answered request alone is the attack
+    surface (corrected 2026-12-18, the reference list unchanged)."""
     _, found = results(run, challenge("x", {"kind": "request", "paths": ["/rest/memories/", "/main.js.map"]}))
-    assert found["x"].result == "found"
+    assert found["x"].result == "found_in_inventory" and found["x"].found_as is None
+    _, found = results(run, challenge("y", {"kind": "request", "paths": ["/main.js.map"]}))
+    assert found["y"].result == "missed"  # only the default answer
 
 
 def test_an_inconclusive_judgement_is_named(run) -> None:
@@ -306,3 +310,56 @@ def test_the_notes_are_shown_in_both_languages(tmp_path: Path, run) -> None:
     assert "Bu ilk adımlardan 2 tanesi tek bir gözlemden geliyor" in html["report.tr.html"]
     assert "Rule changes after a development measurement" in html["report.en.html"]
     assert "Outdated Allowlist" in html["report.en.html"] and "Outdated Allowlist" in html["report.tr.html"]
+
+
+def as_potential(run):
+    """The same run, with the CORS finding only potential."""
+    report, folder = run
+    cors = [f for f in report.findings if f.check_id == "cors.allow_origin"]
+    moved = [f.model_copy(update={"status": "potential"}) for f in cors]
+    rest = [f for f in report.findings if f.check_id != "cors.allow_origin"]
+    return report.model_copy(update={"findings": rest, "potential": [*report.potential, *moved]}), folder, moved[0]
+
+
+def test_a_challenge_found_by_a_finding_says_so(run) -> None:
+    _, found = results(run, challenge("x", CORS))
+    assert (found["x"].result, found["x"].found_as, found["x"].human_verdict) == ("found", "finding", False)
+
+
+def test_a_challenge_found_only_by_a_potential_finding_says_so(run) -> None:
+    report, folder, cors = as_potential(run)
+    section, found = results((report, folder), challenge("x", CORS))
+    assert (found["x"].result, found["x"].found_as, found["x"].human_verdict) == ("found", "potential", False)
+    verdict = Verdict(title=cors.title.key, target_path=cors.target_path, verdict="real", note="Checked by hand.")
+    decided = Verdicts(run=RUN, decided_by="İdil", date="2026-01-02", verdicts=[verdict])
+    section, found = results((report, folder), challenge("x", CORS), verdicts=decided)  # the verdict is used, no error
+    assert found["x"].human_verdict is True
+    false = Verdicts(run=RUN, decided_by="İdil", date="2026-01-02", verdicts=[verdict.model_copy(update={"verdict": "false_alarm"})])
+    assert results((report, folder), challenge("x", CORS), verdicts=false)[1]["x"].human_verdict is False
+
+
+def test_the_potential_marks_are_shown_in_both_languages(tmp_path: Path, run) -> None:
+    report, folder, cors = as_potential(run)
+    verdict = Verdict(title=cors.title.key, target_path=cors.target_path, verdict="real", note="Checked by hand.")
+    for verdicts, en, tr in (
+        (None, "found (as potential; no human verdict yet)", "bulundu (potential olarak; henüz insan hükmü yok)"),
+        (Verdicts(run=RUN, decided_by="İdil", date="2026-01-02", verdicts=[verdict]),
+         "found (as potential; confirmed by a human verdict)", "bulundu (potential olarak; bir insan hükmüyle doğrulandı)"),
+    ):  # fmt: skip
+        section, _ = results((report, folder), challenge("x", CORS), verdicts=verdicts)
+        files = write_built(report, tmp_path / str(verdicts is None), LANGUAGES, section)
+        html = {p.name: p.read_text() for p in files if p.suffix == ".html"}
+        assert en in html["report.en.html"] and tr in html["report.tr.html"]
+
+
+def test_a_verdict_file_can_add_a_fixed_note_but_no_free_text(tmp_path: Path, run) -> None:
+    report, folder = run
+    note = "ui.accuracy.note.outdated_allowlist_potential"
+    section, _ = results(run, verdicts=Verdicts(run=RUN, decided_by="İdil", date="2026-01-02", verdicts=[], notes=[note]))
+    assert section.notes == [Message(key=note, params={})] and results(run)[0].notes == []
+    files = write_built(report, tmp_path, LANGUAGES, section)
+    html = {p.name: p.read_text() for p in files if p.suffix == ".html"}
+    assert "the frozen reference ties it to a request" in html["report.en.html"]
+    assert "dondurulmuş referans bu görevi bir isteğe bağlıyor" in html["report.tr.html"]
+    with pytest.raises(ValueError):
+        Verdicts(run=RUN, decided_by="İdil", date="2026-01-02", verdicts=[], notes=["Any text I like."])

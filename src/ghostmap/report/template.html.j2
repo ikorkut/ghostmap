@@ -326,6 +326,8 @@
 </table></div>
 {% for item in a.shared_first_steps %}<p class="note">{{ m(item) }}</p>
 {% endfor %}
+{% for item in a.notes %}<p class="note">{{ m(item) }}</p>
+{% endfor %}
 {% if a.rule_changes %}
 <h4>{{ t("ui.accuracy.rule_changes_heading") }}</h4>
 <ul>
@@ -339,7 +341,7 @@
 <thead><tr><th>{{ t("ui.accuracy.challenge") }}</th><th>{{ t("ui.result") }}</th><th>{{ t("ui.accuracy.why") }}</th></tr></thead>
 <tbody>
 {% for c in rows %}
-<tr><td>{{ c.name }} <span class="mono">{{ c.key }}</span></td><td>{{ t("ui.accuracy.result." ~ c.result) }}{% if c.first_step and c.result != "found_first_step" %}<br>{{ t("ui.accuracy.first_step." ~ c.first_step) }}{% endif %}</td><td>{% for item in c.why_missed %}{{ m(item) }} {% endfor %}{% if not c.why_missed %}–{% endif %}</td></tr>
+<tr><td>{{ c.name }} <span class="mono">{{ c.key }}</span></td><td>{% if c.found_as == "potential" and c.human_verdict %}{{ t("ui.accuracy.result.found_potential_confirmed") }}{% elif c.found_as == "potential" %}{{ t("ui.accuracy.result.found_potential_unconfirmed") }}{% else %}{{ t("ui.accuracy.result." ~ c.result) }}{% endif %}{% if c.first_step and c.result != "found_first_step" %}<br>{{ t("ui.accuracy.first_step." ~ c.first_step) }}{% endif %}</td><td>{% for item in c.why_missed %}{{ m(item) }} {% endfor %}{% if not c.why_missed %}–{% endif %}</td></tr>
 {% endfor %}
 </tbody>
 </table></div>

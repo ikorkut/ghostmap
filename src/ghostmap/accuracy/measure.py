@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
@@ -44,6 +44,10 @@ class Verdict(BaseModel):
     note: str
 
 
+# A fixed text a verdict file may add to the accuracy section (İdil, 2026-12-18).
+RunNote = Literal["ui.accuracy.note.outdated_allowlist_potential"]
+
+
 class Verdicts(BaseModel):
     """A person's judgement of every finding that answers no challenge (docs/accuracy/verdicts-<run>.json)."""
 
@@ -53,6 +57,8 @@ class Verdicts(BaseModel):
     decided_by: str
     date: str
     verdicts: list[Verdict]
+    # Notes the person adds to the accuracy section; fixed texts only, they never change a count.
+    notes: list[RunNote] = []
 
 
 _FILE_NAME = re.compile(r"[^/.][^/]*\.[A-Za-z0-9]+")
@@ -117,7 +123,8 @@ def measure(
     if verdicts is not None and verdicts.run != report.run.name:
         raise MeasureError(f"the verdicts are for {verdicts.run}, not for {report.run.name}")
     facts = _read_facts(report, evidence_folder)
-    results = [_judge(challenge, facts) for challenge in reference.challenges]
+    real = {(v.title, v.target_path) for v in (verdicts.verdicts if verdicts else []) if v.verdict == "real"}
+    results = [_judge(challenge, facts, real) for challenge in reference.challenges]
     counted = [c for c in reference.challenges if c.counted]
     return AccuracySection(
         label=label,
@@ -133,6 +140,7 @@ def measure(
         ghostmap_reported=len(report.findings) + len(report.potential),
         shared_first_steps=_shared_first_steps(reference, results, facts),
         rule_changes=[_say(key) for key in RULE_CHANGES],
+        notes=[_say(key) for key in (verdicts.notes if verdicts else [])],
     )
 
 
@@ -177,12 +185,12 @@ def _read_facts(report: Report, folder: Path) -> _Facts:
 # --- judging one challenge
 
 
-def _judge(challenge: Challenge, facts: _Facts) -> ChallengeResult:
-    def result(kind: str, why: Iterable[Message] = (), first: str | None = None) -> ChallengeResult:
+def _judge(challenge: Challenge, facts: _Facts, real: Collection[tuple[str, str | None]] = ()) -> ChallengeResult:
+    def result(kind: str, why: Iterable[Message] = (), first: str | None = None, **found: Any) -> ChallengeResult:
         return ChallengeResult(
             key=challenge.key, name=challenge.name, difficulty=challenge.difficulty,
             in_scope=challenge.decision == "in_scope", result=kind, reason_codes=list(challenge.reasons),
-            why_missed=_unique(why), first_step=first,
+            why_missed=_unique(why), first_step=first, **found,
         )  # fmt: skip
 
     if not challenge.counted:
@@ -192,7 +200,11 @@ def _judge(challenge: Challenge, facts: _Facts) -> ChallengeResult:
         first = "shown" if _seen(challenge.first_step, facts) else "not_shown"
     if challenge.full is not None:
         if _seen(challenge.full, facts):
-            return result("found_in_inventory" if challenge.full.kind == "inventory" else "found", first=first)
+            if challenge.full.kind != "finding":
+                # docs/accuracy.md: "found" needs a finding or a potential finding that shows the weakness. An answered
+                # request or a listed route without one is shown by the attack surface only (corrected 2026-12-18).
+                return result("found_in_inventory", first=first)
+            return result("found", first=first, **_found_by(challenge.full, facts, real))
         why = _why_not(challenge.full, facts)
         if first == "not_shown":
             why += _why_not(challenge.first_step, facts)  # type: ignore[arg-type]
@@ -208,6 +220,14 @@ def _unique(messages: Iterable[Message]) -> list[Message]:
         if message not in found:
             found.append(message)
     return found
+
+
+def _found_by(expect: Expectation, facts: _Facts, real: Collection[tuple[str, str | None]]) -> dict[str, Any]:
+    """A finding shows it, or only potential findings; for these, whether a person's verdict confirmed one of them."""
+    matching = [f for f, c, p in facts.shown if c == expect.check_id and (not expect.paths or _same_place(p, expect.paths))]
+    if any(f.status == "finding" for f in matching):
+        return {"found_as": "finding"}
+    return {"found_as": "potential", "human_verdict": any((f.title.key, f.target_path) in real for f in matching)}
 
 
 def _seen(expect: Expectation, facts: _Facts) -> bool:
@@ -286,9 +306,9 @@ def _not_on_list(facts: _Facts, reference: Reference, verdicts: Verdicts | None)
     decided = {(v.title, v.target_path): v for v in (verdicts.verdicts if verdicts else [])}
     found = []
     for finding in [*facts.report.findings, *facts.report.potential]:
+        verdict = decided.pop((finding.title.key, finding.target_path), None)  # also used by a challenge (_found_by)
         if answers(finding):
             continue
-        verdict = decided.pop((finding.title.key, finding.target_path), None)
         found.append(
             NotOnList(
                 title=finding.title, check_id=finding.check_id, target_path=finding.target_path,

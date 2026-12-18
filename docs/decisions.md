@@ -724,6 +724,15 @@ The cache rule is limited to sensitive responses so that it does not warn about 
 - **What "answered" means for a `request`:** a status from 200 to 399 that is not the default answer. Reason: a 404 on
   `/metrics` must not count as found; a redirect is an answer. The AI made the definition stricter than the approved wording
   ("answered") before asking; İdil approved it afterwards on 2026-12-17.
+- **Correction 2026-12-18 (asked by İdil):** `measure` counted an answered `request` as `found`. The method says `found` needs a
+  finding or a potential finding that shows the weakness, and `found_in_inventory` means the attack surface shows it without
+  one. An answered request is now `found_in_inventory`; `found` comes only from a `finding` expectation. Found while checking
+  trial-4 (Security Policy, Exposed Metrics, Outdated Allowlist); trial-2 and trial-3 do not change. The reference list was not
+  changed.
+- **Found as potential (İdil, 2026-12-18):** a challenge shown only by potential findings is marked "found (as potential; confirmed
+  by a human verdict)" when a verdict says one of them is real, otherwise "no human verdict yet".
+- **No link by hand (İdil, 2026-12-18):** a finding is never tied to a challenge after the result is known; that would raise the
+  count. A verdict file may only add fixed notes (`notes`, keys from `RunNote`) that explain a result; they change no count.
 - Method: [accuracy.md](accuracy.md).
 
 ## D28. Comparison with two simulated naive scanners
@@ -743,6 +752,7 @@ The cache rule is limited to sensitive responses so that it does not warn about 
   context". Every candidate goes to İdil with its evidence ID and reason; only her approved list counts.
 - **Where:** `reports/<run>/naive.json` and `naive.md`, a document in `docs/accuracy/`, and a short paragraph in the HTML accuracy
   section (only through `measure`), next to GhostMap's numbers. Decided by İdil.
+
 
 ## D29. Files named in a directory listing are never requested
 

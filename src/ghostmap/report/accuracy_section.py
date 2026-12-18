@@ -25,6 +25,9 @@ class ChallengeResult(_Model):
     reason_codes: list[str]  # of the reference list (out of scope)
     why_missed: list[Message]  # read from the evidence; for a first step that was not shown too
     first_step: Literal["shown", "not_shown"] | None
+    # "found" only: shown by a finding, or only by a potential finding; then whether a person confirmed it.
+    found_as: Literal["finding", "potential"] | None = None
+    human_verdict: bool = False
 
 
 class NotOnList(_Model):
@@ -58,7 +61,8 @@ class AccuracySection(_Model):
     ghostmap_reported: int  # findings and potential findings
     naive: list[NaiveSummary] = []
     shared_first_steps: list[Message] = []  # several first steps that come from one observation
-    rule_changes: list[Message] = []  # rules changed after a development measurement, said openly
+    rule_changes: list[Message] = []
+    notes: list[Message] = []  # from the verdict file  # rules changed after a development measurement, said openly
 
     def ghostmap_verdict(self) -> Message:
         """How many of GhostMap's findings are real: matched challenges plus findings off the list judged real."""

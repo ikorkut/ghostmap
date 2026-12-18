@@ -87,6 +87,7 @@
    "ui.accuracy.none",
    "ui.accuracy.not_on_list_heading",
    "ui.accuracy.not_on_list_intro",
+   "ui.accuracy.note.outdated_allowlist_potential",
    "ui.accuracy.out_heading",
    "ui.accuracy.out_intro",
    "ui.accuracy.reason.disabled_here",
@@ -102,6 +103,8 @@
    "ui.accuracy.result.found",
    "ui.accuracy.result.found_first_step",
    "ui.accuracy.result.found_in_inventory",
+   "ui.accuracy.result.found_potential_confirmed",
+   "ui.accuracy.result.found_potential_unconfirmed",
    "ui.accuracy.result.missed",
    "ui.accuracy.result.not_counted",
    "ui.accuracy.result.out_of_scope",
@@ -672,6 +675,9 @@
   "ui.accuracy.rule_change.d11": "D11, yönlendirme biçimleri: Bu kural, geliştirme ölçümü Outdated Allowlist'i kaçırılmış (own_policy) gösterdikten sonra değiştirildi; referans listesi değiştirilmedi.",
   "ui.source.standard": "standart yol: {document}",
   "ui.source.robots": "robots.txt, satır {line}",
-  "ui.reason.robots_txt_inventory_only": "robots.txt'te geçiyor; yalnızca kaydedildi, hiç istenmedi"
+  "ui.reason.robots_txt_inventory_only": "robots.txt'te geçiyor; yalnızca kaydedildi, hiç istenmedi",
+  "ui.accuracy.result.found_potential_confirmed": "bulundu (potential olarak; bir insan hükmüyle doğrulandı)",
+  "ui.accuracy.result.found_potential_unconfirmed": "bulundu (potential olarak; henüz insan hükmü yok)",
+  "ui.accuracy.note.outdated_allowlist_potential": "Outdated Allowlist envanterde bulundu olarak sayılıyor, çünkü dondurulmuş referans bu görevi bir isteğe bağlıyor. GhostMap redirect allowlist için bir potential bulgu da çıkardı ve bu bulgu bir insan hükmüyle doğrulandı; yine de bulundu sayılmıyor, böylece sayılar dondurulmuş referansa bağlı kalıyor."
  }
 }

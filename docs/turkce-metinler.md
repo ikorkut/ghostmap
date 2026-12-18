@@ -1,7 +1,7 @@
 # Türkçe metinler: inceleme listesi
 
 Durum: drafted by AI, reviewed by İdil.
-İncelenmesi bekleyen yeni metinler: 152 (⏳ ile işaretli).
+İncelenmesi bekleyen yeni metinler: 155 (⏳ ile işaretli).
 
 Bu dosya `tr.json` ve `en.json` dosyalarından üretilir; elle değiştirilmez. Düzeltmeler
 `src/ghostmap/i18n/tr.json` dosyasına yazılır. `{fields}` gibi parçaların yerine raporda değer gelir;
@@ -283,6 +283,9 @@ bunlara ek eklenmez.
 | `ui.accuracy.shared_first_step.generic` ⏳ | {count} of these first steps come from one observation: {check} on {path}. | Bu ilk adımlardan {count} tanesi tek bir gözlemden geliyor: {path} üzerindeki {check} sonucu. |
 | `ui.accuracy.rule_changes_heading` ⏳ | Rule changes after a development measurement | Bir geliştirme ölçümünden sonra değişen kurallar |
 | `ui.accuracy.rule_change.d11` ⏳ | D11, redirect variants: This rule was changed after the development measurement showed Outdated Allowlist as missed (own_policy); the reference list was not changed. | D11, yönlendirme biçimleri: Bu kural, geliştirme ölçümü Outdated Allowlist'i kaçırılmış (own_policy) gösterdikten sonra değiştirildi; referans listesi değiştirilmedi. |
+| `ui.accuracy.result.found_potential_confirmed` ⏳ | found (as potential; confirmed by a human verdict) | bulundu (potential olarak; bir insan hükmüyle doğrulandı) |
+| `ui.accuracy.result.found_potential_unconfirmed` ⏳ | found (as potential; no human verdict yet) | bulundu (potential olarak; henüz insan hükmü yok) |
+| `ui.accuracy.note.outdated_allowlist_potential` ⏳ | Outdated Allowlist is counted as found in the inventory, because the frozen reference ties it to a request. GhostMap also raised a potential finding for the redirect allowlist, confirmed by a human verdict; it is not counted as found, so the numbers stay tied to the frozen reference. | Outdated Allowlist envanterde bulundu olarak sayılıyor, çünkü dondurulmuş referans bu görevi bir isteğe bağlıyor. GhostMap redirect allowlist için bir potential bulgu da çıkardı ve bu bulgu bir insan hükmüyle doğrulandı; yine de bulundu sayılmıyor, böylece sayılar dondurulmuş referansa bağlı kalıyor. |
 
 ## Arayüz
 
