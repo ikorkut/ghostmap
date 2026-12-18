@@ -215,21 +215,24 @@ tool must also check its own measuring conditions.
 ## D8. Budget allocation
 
 **Decision**
-Upper limits within the run budget of 150 requests (updated 2026-12-16):
+Upper limits within the run budget of 150 requests (updated 2026-12-18, for 47 approved requests: 43 from the code
+and 4 standard paths):
 
 | Item | Requests at most |
 |---|---|
 | Collector (index page included) | 25 |
 | Opening canaries | 6 |
 | Source map | 1 |
-| Pass 1 and pass 2 (34 approved requests) | 68 |
-| Third attempts | 34 |
+| Pass 1 and pass 2 (47 approved requests) | 94 |
 | Closing canaries | 3 |
-| **Total** | **137 / 150** |
+| **Total for both passes** | **129 / 150** |
+| Third attempts: what is left | at most 21 of 47 |
 
 **Rationale**
 Fixed shares for discovery stop one phase from using up the whole budget and leaving nothing for
-validation. Every approved request can be observed three times without reaching the limit.
+validation. Both passes always fit. Since 2026-12-18 not every request can also get a third attempt: third attempts
+come after both passes, and if more than 21 were needed, the run would stop as incomplete. trial-3 needed about one.
+Until 2026-12-17 (34 requests) the total with every third attempt was 137 / 150.
 
 **Consequences**
 - Each phase needs its own limit, checked in addition to the global budget in `scope.py`.
