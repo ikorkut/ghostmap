@@ -1,0 +1,268 @@
+{
+  "base_href": null,
+  "base_url": "http://127.0.0.1:3000/",
+  "files": [
+    {
+      "content_type": "application/javascript; charset=UTF-8",
+      "depth": 0,
+      "discovered_by": "modulepreload",
+      "referrer": "http://127.0.0.1:3000/",
+      "sha256": "68e9792c539bcfd8cb3a9516d0b216cfa70fcbd0fc02738f58ee7196f91e29fb",
+      "size": 250,
+      "status_code": 200,
+      "url": "http://127.0.0.1:3000/rolldown-runtime-BoHGiXSq.js"
+    },
+    {
+      "content_type": "application/javascript; charset=UTF-8",
+      "depth": 0,
+      "discovered_by": "modulepreload",
+      "referrer": "http://127.0.0.1:3000/",
+      "sha256": "97f1c69840855dfd1497f72d325d97f1c93caf45ed10ee0599c2967757a8b8aa",
+      "size": 2458,
+      "status_code": 200,
+      "url": "http://127.0.0.1:3000/chunk-DBPdFzgj.js"
+    },
+    {
+      "content_type": "application/javascript; charset=UTF-8",
+      "depth": 0,
+      "discovered_by": "modulepreload",
+      "referrer": "http://127.0.0.1:3000/",
+      "sha256": "4d4949fe2a7984a0644c5005c0ff66f017dbcc10c2c7354c22edeba70b281c88",
+      "size": 367617,
+      "status_code": 200,
+      "url": "http://127.0.0.1:3000/chunk-ChpS9ZCw.js"
+    },
+    {
+      "content_type": "application/javascript; charset=UTF-8",
+      "depth": 0,
+      "discovered_by": "modulepreload",
+      "referrer": "http://127.0.0.1:3000/",
+      "sha256": "4546571781a8d7bd092564e662b344ba04bd1cd441066d43c56b45dcf9876b11",
+      "size": 148947,
+      "status_code": 200,
+      "url": "http://127.0.0.1:3000/chunk-DUxhVIAN.js"
+    },
+    {
+      "content_type": "application/javascript; charset=UTF-8",
+      "depth": 0,
+      "discovered_by": "script_src",
+      "referrer": "http://127.0.0.1:3000/",
+      "sha256": "15c6f58707b9b19116fde3a3f6a0ce9cf83427d64a91e95cb91fe1056c3da616",
+      "size": 34585,
+      "status_code": 200,
+      "url": "http://127.0.0.1:3000/polyfills.js"
+    },
+    {
+      "content_type": "application/javascript; charset=UTF-8",
+      "depth": 0,
+      "discovered_by": "script_src",
+      "referrer": "http://127.0.0.1:3000/",
+      "sha256": "f9a518486ced55510682d2a2b5896b6a1d2cb9566c46291994180863810d894b",
+      "size": 20700,
+      "status_code": 200,
+      "url": "http://127.0.0.1:3000/scripts.js"
+    },
+    {
+      "content_type": "application/javascript; charset=UTF-8",
+      "depth": 0,
+      "discovered_by": "script_src",
+      "referrer": "http://127.0.0.1:3000/",
+      "sha256": "fb1826ca37a7dfe5427735856de50d55a038d728f2cf2441595b2cf40aa3f36c",
+      "size": 1274343,
+      "status_code": 200,
+      "url": "http://127.0.0.1:3000/main.js"
+    },
+    {
+      "content_type": "application/javascript; charset=UTF-8",
+      "depth": 1,
+      "discovered_by": "dynamic_import",
+      "referrer": "http://127.0.0.1:3000/main.js",
+      "sha256": "30be8a68d3535fac52e44e019696108ad9304cb8584969dd7a4c4aa0b3e6b6ea",
+      "size": 36677,
+      "status_code": 200,
+      "url": "http://127.0.0.1:3000/hacking-instructor-DbmTMcjp.js"
+    },
+    {
+      "content_type": "application/javascript; charset=UTF-8",
+      "depth": 1,
+      "discovered_by": "dynamic_import",
+      "referrer": "http://127.0.0.1:3000/main.js",
+      "sha256": "b5b2c663c63a35de3bc67a2a42effb3e5b61cf79474ef9d6d5f1066ae8f9b3c3",
+      "size": 11213,
+      "status_code": 200,
+      "url": "http://127.0.0.1:3000/confetti-CBIxuiwe.js"
+    },
+    {
+      "content_type": "application/javascript; charset=UTF-8",
+      "depth": 1,
+      "discovered_by": "dynamic_import",
+      "referrer": "http://127.0.0.1:3000/main.js",
+      "sha256": "c8775c70bf0bf9d80a02fd0be92be92c8ceb82e9e2c4c27fd7e30020f85a5453",
+      "size": 12518,
+      "status_code": 200,
+      "url": "http://127.0.0.1:3000/faucet.module-CoXa6ab1.js"
+    },
+    {
+      "content_type": "application/javascript; charset=UTF-8",
+      "depth": 1,
+      "discovered_by": "dynamic_import",
+      "referrer": "http://127.0.0.1:3000/main.js",
+      "sha256": "7b256f9f0d7574af03876b40a80d3eb5a630e885d52f2963207614c6cec57b91",
+      "size": 7503,
+      "status_code": 200,
+      "url": "http://127.0.0.1:3000/wallet-web3.module-DwWXfKLX.js"
+    },
+    {
+      "content_type": "application/javascript; charset=UTF-8",
+      "depth": 1,
+      "discovered_by": "dynamic_import",
+      "referrer": "http://127.0.0.1:3000/main.js",
+      "sha256": "76b506c4b5f51cf7489f03b6b76bf65b4f099e5b12609fb21a5b0089b0d75a6b",
+      "size": 17653,
+      "status_code": 200,
+      "url": "http://127.0.0.1:3000/web3-sandbox.module-DhjOzxRO.js"
+    },
+    {
+      "content_type": "application/javascript; charset=UTF-8",
+      "depth": 1,
+      "discovered_by": "dynamic_import",
+      "referrer": "http://127.0.0.1:3000/main.js",
+      "sha256": "ab22879bcceba403f1cdbc94bad698e6d1e357dee85d9d12a3972eb60a68a57b",
+      "size": 45033,
+      "status_code": 200,
+      "url": "http://127.0.0.1:3000/coding-challenge-page.component-BOWkjkOR.js"
+    },
+    {
+      "content_type": "application/javascript; charset=UTF-8",
+      "depth": 1,
+      "discovered_by": "dynamic_import",
+      "referrer": "http://127.0.0.1:3000/main.js",
+      "sha256": "b24284cecb366d7ec1875c7b05fe9d6d8df07baa76d67b61f5859d054f5de457",
+      "size": 100223,
+      "status_code": 200,
+      "url": "http://127.0.0.1:3000/recycle.component-JGiJ1XBA.js"
+    },
+    {
+      "content_type": "application/javascript; charset=UTF-8",
+      "depth": 1,
+      "discovered_by": "dynamic_import",
+      "referrer": "http://127.0.0.1:3000/main.js",
+      "sha256": "729bcc56409945b2bfc604f03e0d16a74e637ed5a2943b193f856dcddfd60264",
+      "size": 90727,
+      "status_code": 200,
+      "url": "http://127.0.0.1:3000/about.component-IIqZi-j4.js"
+    },
+    {
+      "content_type": "application/javascript; charset=UTF-8",
+      "depth": 2,
+      "discovered_by": "static_import",
+      "referrer": "http://127.0.0.1:3000/faucet.module-CoXa6ab1.js",
+      "sha256": "141d3aef8fbb7b3bf594bea40210df8491bbdf97c399a33c7b27dcb978247cad",
+      "size": 9275,
+      "status_code": 200,
+      "url": "http://127.0.0.1:3000/chunk-LgKEbQmx.js"
+    },
+    {
+      "content_type": "application/javascript; charset=UTF-8",
+      "depth": 2,
+      "discovered_by": "static_import",
+      "referrer": "http://127.0.0.1:3000/faucet.module-CoXa6ab1.js",
+      "sha256": "ebae935f2baeb979266199427c631c063681ed14ee0f4816fd2fbd3c26740026",
+      "size": 481048,
+      "status_code": 200,
+      "url": "http://127.0.0.1:3000/chunk-efcD3uPo.js"
+    },
+    {
+      "content_type": "application/javascript; charset=UTF-8",
+      "depth": 2,
+      "discovered_by": "static_import",
+      "referrer": "http://127.0.0.1:3000/web3-sandbox.module-DhjOzxRO.js",
+      "sha256": "1ac6ae38c5973c6d41999534cc3cdf38bb227bdf06dfd0c6d6c2ca8587372b8d",
+      "size": 521819,
+      "status_code": 200,
+      "url": "http://127.0.0.1:3000/chunk-DLd71CGW.js"
+    }
+  ],
+  "index_content_type": "text/html; charset=UTF-8",
+  "index_headers": [
+    [
+      "access-control-allow-origin",
+      "*"
+    ],
+    [
+      "x-content-type-options",
+      "nosniff"
+    ],
+    [
+      "x-frame-options",
+      "SAMEORIGIN"
+    ],
+    [
+      "permissions-policy",
+      "payment=(self)"
+    ],
+    [
+      "x-recruiting",
+      "/#/jobs"
+    ],
+    [
+      "accept-ranges",
+      "bytes"
+    ],
+    [
+      "cache-control",
+      "public, max-age=0"
+    ],
+    [
+      "last-modified",
+      "Tue, 08 Dec 2026 18:34:58 GMT"
+    ],
+    [
+      "etag",
+      "W/\"2700-1a256effc50\""
+    ],
+    [
+      "content-type",
+      "text/html; charset=UTF-8"
+    ],
+    [
+      "vary",
+      "Accept-Encoding"
+    ],
+    [
+      "content-encoding",
+      "gzip"
+    ],
+    [
+      "date",
+      "Fri, 18 Dec 2026 14:02:52 GMT"
+    ],
+    [
+      "connection",
+      "keep-alive"
+    ],
+    [
+      "keep-alive",
+      "timeout=5"
+    ],
+    [
+      "transfer-encoding",
+      "chunked"
+    ]
+  ],
+  "index_sha256": "e3a20390f6322536ab263894e45906ca7e58f167220bd0db577020deaf8103b9",
+  "index_size": 9984,
+  "index_status": 200,
+  "requests_used": 19,
+  "skipped": [
+    {
+      "depth": 3,
+      "detail": null,
+      "discovered_by": "static_import",
+      "reason": "bare_specifier",
+      "reference": "zustand/vanilla",
+      "referrer": "http://127.0.0.1:3000/chunk-efcD3uPo.js",
+      "resolved_url": null
+    }
+  ]
+}

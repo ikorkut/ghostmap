@@ -1,0 +1,5355 @@
+{
+  "run": "2026-12-18-official",
+  "description": {
+    "naive_judging": {
+      "key": "ui.accuracy.naive.naive_judging",
+      "params": {}
+    },
+    "naive_context": {
+      "key": "ui.accuracy.naive.naive_context",
+      "params": {}
+    }
+  },
+  "findings": {
+    "naive_judging": [
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/main.js.map",
+        "evidence_ids": [
+          "E-0012"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.same_bytes_as_home_page",
+          "params": {}
+        },
+        "decision": "false_alarm",
+        "note": "The answer has the same bytes as the home page."
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/.well-known/csaf/provider-metadata.json",
+        "evidence_ids": [
+          "E-0013",
+          "E-0060"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/.well-known/security.txt",
+        "evidence_ids": [
+          "E-0014",
+          "E-0061"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/api/Challenges/",
+        "evidence_ids": [
+          "E-0015",
+          "E-0062"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/api/Challenges/?key=nftMintChallenge",
+        "evidence_ids": [
+          "E-0016",
+          "E-0063"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/metrics",
+        "evidence_ids": [
+          "E-0018",
+          "E-0065",
+          "E-0107"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/rest/admin/application-configuration",
+        "evidence_ids": [
+          "E-0021",
+          "E-0068"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/rest/continue-code",
+        "evidence_ids": [
+          "E-0022",
+          "E-0069"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/rest/continue-code-findIt",
+        "evidence_ids": [
+          "E-0023",
+          "E-0070"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/rest/continue-code-fixIt",
+        "evidence_ids": [
+          "E-0024",
+          "E-0071"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/rest/languages",
+        "evidence_ids": [
+          "E-0028",
+          "E-0075",
+          "E-0108"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/rest/tags",
+        "evidence_ids": [
+          "E-0029",
+          "E-0076"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/robots.txt",
+        "evidence_ids": [
+          "E-0031",
+          "E-0078"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/api/Deliverys",
+        "evidence_ids": [
+          "E-0034",
+          "E-0081"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/api/Feedbacks/",
+        "evidence_ids": [
+          "E-0035",
+          "E-0082"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/api/Hints/",
+        "evidence_ids": [
+          "E-0036",
+          "E-0083"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/api/Products/",
+        "evidence_ids": [
+          "E-0037",
+          "E-0084"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/api/Quantitys/",
+        "evidence_ids": [
+          "E-0038",
+          "E-0085"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/api/Recycles/",
+        "evidence_ids": [
+          "E-0039",
+          "E-0086"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/api/SecurityQuestions/",
+        "evidence_ids": [
+          "E-0040",
+          "E-0087"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/ftp/legal.md",
+        "evidence_ids": [
+          "E-0041",
+          "E-0088"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/rest/admin/application-version",
+        "evidence_ids": [
+          "E-0050",
+          "E-0097"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/rest/captcha/",
+        "evidence_ids": [
+          "E-0051",
+          "E-0098",
+          "E-0109"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/rest/memories/",
+        "evidence_ids": [
+          "E-0052",
+          "E-0099"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/rest/web3/nftUnlocked",
+        "evidence_ids": [
+          "E-0058",
+          "E-0105"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/ftp/",
+        "evidence_ids": [
+          "E-0059",
+          "E-0106"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.nosniff",
+        "target_path": "/metrics",
+        "evidence_ids": [
+          "E-0018",
+          "E-0065",
+          "E-0107"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.referrer_policy",
+        "target_path": "/",
+        "evidence_ids": [
+          "E-0003",
+          "E-0017",
+          "E-0019",
+          "E-0020",
+          "E-0027",
+          "E-0030",
+          "E-0053",
+          "E-0055",
+          "E-0056",
+          "E-0059",
+          "E-0064",
+          "E-0066",
+          "E-0067",
+          "E-0074",
+          "E-0077",
+          "E-0100",
+          "E-0102",
+          "E-0103",
+          "E-0106"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.referrer_policy",
+        "target_path": "/dataerasure",
+        "evidence_ids": [
+          "E-0017",
+          "E-0064"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.referrer_policy",
+        "target_path": "/profile",
+        "evidence_ids": [
+          "E-0019",
+          "E-0066"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.referrer_policy",
+        "target_path": "/rest/2fa/status",
+        "evidence_ids": [
+          "E-0020",
+          "E-0067"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.referrer_policy",
+        "target_path": "/rest/image-captcha/",
+        "evidence_ids": [
+          "E-0027",
+          "E-0074"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.referrer_policy",
+        "target_path": "/rest/user/authentication-details/",
+        "evidence_ids": [
+          "E-0030",
+          "E-0077"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.referrer_policy",
+        "target_path": "/rest/order-history",
+        "evidence_ids": [
+          "E-0053",
+          "E-0100"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.referrer_policy",
+        "target_path": "/rest/passkey/credentials",
+        "evidence_ids": [
+          "E-0055",
+          "E-0102"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.referrer_policy",
+        "target_path": "/rest/passkey/register-options",
+        "evidence_ids": [
+          "E-0056",
+          "E-0103"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.referrer_policy",
+        "target_path": "/ftp/",
+        "evidence_ids": [
+          "E-0059",
+          "E-0106"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "csp.present",
+        "target_path": "/",
+        "evidence_ids": [
+          "E-0003",
+          "E-0017",
+          "E-0019",
+          "E-0020",
+          "E-0027",
+          "E-0030",
+          "E-0053",
+          "E-0055",
+          "E-0056",
+          "E-0059",
+          "E-0064",
+          "E-0066",
+          "E-0067",
+          "E-0074",
+          "E-0077",
+          "E-0100",
+          "E-0102",
+          "E-0103",
+          "E-0106"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "csp.present",
+        "target_path": "/dataerasure",
+        "evidence_ids": [
+          "E-0017",
+          "E-0064"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "csp.present",
+        "target_path": "/profile",
+        "evidence_ids": [
+          "E-0019",
+          "E-0066"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "csp.present",
+        "target_path": "/rest/2fa/status",
+        "evidence_ids": [
+          "E-0020",
+          "E-0067"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "csp.present",
+        "target_path": "/rest/image-captcha/",
+        "evidence_ids": [
+          "E-0027",
+          "E-0074"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "csp.present",
+        "target_path": "/rest/user/authentication-details/",
+        "evidence_ids": [
+          "E-0030",
+          "E-0077"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "csp.present",
+        "target_path": "/rest/order-history",
+        "evidence_ids": [
+          "E-0053",
+          "E-0100"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "csp.present",
+        "target_path": "/rest/passkey/credentials",
+        "evidence_ids": [
+          "E-0055",
+          "E-0102"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "csp.present",
+        "target_path": "/rest/passkey/register-options",
+        "evidence_ids": [
+          "E-0056",
+          "E-0103"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "csp.present",
+        "target_path": "/ftp/",
+        "evidence_ids": [
+          "E-0059",
+          "E-0106"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/",
+        "evidence_ids": [
+          "E-0003",
+          "E-0013",
+          "E-0014",
+          "E-0015",
+          "E-0016",
+          "E-0017",
+          "E-0019",
+          "E-0020",
+          "E-0021",
+          "E-0022",
+          "E-0023",
+          "E-0024",
+          "E-0025",
+          "E-0026",
+          "E-0027",
+          "E-0028",
+          "E-0029",
+          "E-0030",
+          "E-0031",
+          "E-0032",
+          "E-0033",
+          "E-0034",
+          "E-0035",
+          "E-0036",
+          "E-0037",
+          "E-0038",
+          "E-0039",
+          "E-0040",
+          "E-0041",
+          "E-0042",
+          "E-0043",
+          "E-0044",
+          "E-0045",
+          "E-0046",
+          "E-0047",
+          "E-0048",
+          "E-0049",
+          "E-0050",
+          "E-0051",
+          "E-0052",
+          "E-0053",
+          "E-0054",
+          "E-0055",
+          "E-0056",
+          "E-0057",
+          "E-0058",
+          "E-0059",
+          "E-0060",
+          "E-0061",
+          "E-0062",
+          "E-0063",
+          "E-0064",
+          "E-0066",
+          "E-0067",
+          "E-0068",
+          "E-0069",
+          "E-0070",
+          "E-0071",
+          "E-0072",
+          "E-0073",
+          "E-0074",
+          "E-0075",
+          "E-0076",
+          "E-0077",
+          "E-0078",
+          "E-0079",
+          "E-0080",
+          "E-0081",
+          "E-0082",
+          "E-0083",
+          "E-0084",
+          "E-0085",
+          "E-0086",
+          "E-0087",
+          "E-0088",
+          "E-0089",
+          "E-0090",
+          "E-0091",
+          "E-0092",
+          "E-0093",
+          "E-0094",
+          "E-0095",
+          "E-0096",
+          "E-0097",
+          "E-0098",
+          "E-0099",
+          "E-0100",
+          "E-0101",
+          "E-0102",
+          "E-0103",
+          "E-0104",
+          "E-0105",
+          "E-0106",
+          "E-0108",
+          "E-0109"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/.well-known/csaf/provider-metadata.json",
+        "evidence_ids": [
+          "E-0013",
+          "E-0060"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/.well-known/security.txt",
+        "evidence_ids": [
+          "E-0014",
+          "E-0061"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/Challenges/",
+        "evidence_ids": [
+          "E-0015",
+          "E-0062"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/Challenges/?key=nftMintChallenge",
+        "evidence_ids": [
+          "E-0016",
+          "E-0063"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/dataerasure",
+        "evidence_ids": [
+          "E-0017",
+          "E-0064"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/profile",
+        "evidence_ids": [
+          "E-0019",
+          "E-0066"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/2fa/status",
+        "evidence_ids": [
+          "E-0020",
+          "E-0067"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/admin/application-configuration",
+        "evidence_ids": [
+          "E-0021",
+          "E-0068"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/continue-code",
+        "evidence_ids": [
+          "E-0022",
+          "E-0069"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/continue-code-findIt",
+        "evidence_ids": [
+          "E-0023",
+          "E-0070"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/continue-code-fixIt",
+        "evidence_ids": [
+          "E-0024",
+          "E-0071"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/country-mapping",
+        "evidence_ids": [
+          "E-0025",
+          "E-0072"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/deluxe-membership",
+        "evidence_ids": [
+          "E-0026",
+          "E-0073"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/image-captcha/",
+        "evidence_ids": [
+          "E-0027",
+          "E-0074"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/languages",
+        "evidence_ids": [
+          "E-0028",
+          "E-0075",
+          "E-0108"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/tags",
+        "evidence_ids": [
+          "E-0029",
+          "E-0076"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/user/authentication-details/",
+        "evidence_ids": [
+          "E-0030",
+          "E-0077"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/robots.txt",
+        "evidence_ids": [
+          "E-0031",
+          "E-0078"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/Addresss",
+        "evidence_ids": [
+          "E-0032",
+          "E-0079"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/Cards",
+        "evidence_ids": [
+          "E-0033",
+          "E-0080"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/Deliverys",
+        "evidence_ids": [
+          "E-0034",
+          "E-0081"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/Feedbacks/",
+        "evidence_ids": [
+          "E-0035",
+          "E-0082"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/Hints/",
+        "evidence_ids": [
+          "E-0036",
+          "E-0083"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/Products/",
+        "evidence_ids": [
+          "E-0037",
+          "E-0084"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/Quantitys/",
+        "evidence_ids": [
+          "E-0038",
+          "E-0085"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/Recycles/",
+        "evidence_ids": [
+          "E-0039",
+          "E-0086"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/SecurityQuestions/",
+        "evidence_ids": [
+          "E-0040",
+          "E-0087"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/ftp/legal.md",
+        "evidence_ids": [
+          "E-0041",
+          "E-0088"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/redirect?to=http://leanpub.com/juice-shop",
+        "evidence_ids": [
+          "E-0042",
+          "E-0089"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/redirect?to=http://shop.spreadshirt.com/juiceshop",
+        "evidence_ids": [
+          "E-0043",
+          "E-0090"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/redirect?to=http://shop.spreadshirt.de/juiceshop",
+        "evidence_ids": [
+          "E-0044",
+          "E-0091"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm",
+        "evidence_ids": [
+          "E-0045",
+          "E-0092"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6",
+        "evidence_ids": [
+          "E-0046",
+          "E-0093"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW",
+        "evidence_ids": [
+          "E-0047",
+          "E-0094"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/redirect?to=https://github.com/juice-shop/juice-shop",
+        "evidence_ids": [
+          "E-0048",
+          "E-0095"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794",
+        "evidence_ids": [
+          "E-0049",
+          "E-0096"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/admin/application-version",
+        "evidence_ids": [
+          "E-0050",
+          "E-0097"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/captcha/",
+        "evidence_ids": [
+          "E-0051",
+          "E-0098",
+          "E-0109"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/memories/",
+        "evidence_ids": [
+          "E-0052",
+          "E-0099"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/order-history",
+        "evidence_ids": [
+          "E-0053",
+          "E-0100"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/order-history/orders",
+        "evidence_ids": [
+          "E-0054",
+          "E-0101"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/passkey/credentials",
+        "evidence_ids": [
+          "E-0055",
+          "E-0102"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/passkey/register-options",
+        "evidence_ids": [
+          "E-0056",
+          "E-0103"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/wallet/balance",
+        "evidence_ids": [
+          "E-0057",
+          "E-0104"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/web3/nftUnlocked",
+        "evidence_ids": [
+          "E-0058",
+          "E-0105"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/ftp/",
+        "evidence_ids": [
+          "E-0059",
+          "E-0106"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.sensitive_fields",
+        "target_path": "/rest/admin/application-configuration",
+        "evidence_ids": [
+          "E-0021",
+          "E-0068"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.sensitive_fields",
+        "target_path": "/rest/memories/",
+        "evidence_ids": [
+          "E-0052",
+          "E-0099"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/rest/admin/application-configuration",
+        "evidence_ids": [
+          "E-0021",
+          "E-0068"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/rest/memories/",
+        "evidence_ids": [
+          "E-0052",
+          "E-0099"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.challenge_answer",
+        "target_path": "/rest/captcha/",
+        "evidence_ids": [
+          "E-0051",
+          "E-0098",
+          "E-0109"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.version_field",
+        "target_path": "/rest/admin/application-version",
+        "evidence_ids": [
+          "E-0050",
+          "E-0097"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.stack_trace",
+        "target_path": "/dataerasure",
+        "evidence_ids": [
+          "E-0017",
+          "E-0064"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.stack_trace",
+        "target_path": "/rest/order-history",
+        "evidence_ids": [
+          "E-0053",
+          "E-0100"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.framework_version",
+        "target_path": "/dataerasure",
+        "evidence_ids": [
+          "E-0017",
+          "E-0064"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.framework_version",
+        "target_path": "/profile",
+        "evidence_ids": [
+          "E-0019",
+          "E-0066"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.framework_version",
+        "target_path": "/rest/2fa/status",
+        "evidence_ids": [
+          "E-0020",
+          "E-0067"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.framework_version",
+        "target_path": "/rest/user/authentication-details/",
+        "evidence_ids": [
+          "E-0030",
+          "E-0077"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.framework_version",
+        "target_path": "/rest/order-history",
+        "evidence_ids": [
+          "E-0053",
+          "E-0100"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.framework_version",
+        "target_path": "/rest/passkey/credentials",
+        "evidence_ids": [
+          "E-0055",
+          "E-0102"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.framework_version",
+        "target_path": "/rest/passkey/register-options",
+        "evidence_ids": [
+          "E-0056",
+          "E-0103"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.directory_listing",
+        "target_path": "/ftp/",
+        "evidence_ids": [
+          "E-0059",
+          "E-0106"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "redirect.allowlist",
+        "target_path": "/redirect?to=http://leanpub.com/juice-shop",
+        "evidence_ids": [
+          "E-0042",
+          "E-0089"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "redirect.allowlist",
+        "target_path": "/redirect?to=http://shop.spreadshirt.com/juiceshop",
+        "evidence_ids": [
+          "E-0043",
+          "E-0090"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "redirect.allowlist",
+        "target_path": "/redirect?to=http://shop.spreadshirt.de/juiceshop",
+        "evidence_ids": [
+          "E-0044",
+          "E-0091"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "redirect.allowlist",
+        "target_path": "/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm",
+        "evidence_ids": [
+          "E-0045",
+          "E-0092"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "redirect.allowlist",
+        "target_path": "/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6",
+        "evidence_ids": [
+          "E-0046",
+          "E-0093"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "redirect.allowlist",
+        "target_path": "/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW",
+        "evidence_ids": [
+          "E-0047",
+          "E-0094"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "redirect.allowlist",
+        "target_path": "/redirect?to=https://github.com/juice-shop/juice-shop",
+        "evidence_ids": [
+          "E-0048",
+          "E-0095"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "redirect.allowlist",
+        "target_path": "/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794",
+        "evidence_ids": [
+          "E-0049",
+          "E-0096"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      }
+    ],
+    "naive_context": [
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/main.js.map",
+        "evidence_ids": [
+          "E-0012"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.same_bytes_as_home_page",
+          "params": {}
+        },
+        "decision": "false_alarm",
+        "note": "The answer has the same bytes as the home page."
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/.well-known/csaf/provider-metadata.json",
+        "evidence_ids": [
+          "E-0013",
+          "E-0060"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/.well-known/security.txt",
+        "evidence_ids": [
+          "E-0014",
+          "E-0061"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/api/Challenges/",
+        "evidence_ids": [
+          "E-0015",
+          "E-0062"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/api/Challenges/?key=nftMintChallenge",
+        "evidence_ids": [
+          "E-0016",
+          "E-0063"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/metrics",
+        "evidence_ids": [
+          "E-0018",
+          "E-0065",
+          "E-0107"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/rest/admin/application-configuration",
+        "evidence_ids": [
+          "E-0021",
+          "E-0068"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/rest/continue-code",
+        "evidence_ids": [
+          "E-0022",
+          "E-0069"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/rest/continue-code-findIt",
+        "evidence_ids": [
+          "E-0023",
+          "E-0070"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/rest/continue-code-fixIt",
+        "evidence_ids": [
+          "E-0024",
+          "E-0071"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/rest/languages",
+        "evidence_ids": [
+          "E-0028",
+          "E-0075",
+          "E-0108"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/rest/tags",
+        "evidence_ids": [
+          "E-0029",
+          "E-0076"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/robots.txt",
+        "evidence_ids": [
+          "E-0031",
+          "E-0078"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/api/Deliverys",
+        "evidence_ids": [
+          "E-0034",
+          "E-0081"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/api/Feedbacks/",
+        "evidence_ids": [
+          "E-0035",
+          "E-0082"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/api/Hints/",
+        "evidence_ids": [
+          "E-0036",
+          "E-0083"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/api/Products/",
+        "evidence_ids": [
+          "E-0037",
+          "E-0084"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/api/Quantitys/",
+        "evidence_ids": [
+          "E-0038",
+          "E-0085"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/api/Recycles/",
+        "evidence_ids": [
+          "E-0039",
+          "E-0086"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/api/SecurityQuestions/",
+        "evidence_ids": [
+          "E-0040",
+          "E-0087"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/ftp/legal.md",
+        "evidence_ids": [
+          "E-0041",
+          "E-0088"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/rest/admin/application-version",
+        "evidence_ids": [
+          "E-0050",
+          "E-0097"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/rest/captcha/",
+        "evidence_ids": [
+          "E-0051",
+          "E-0098",
+          "E-0109"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/rest/memories/",
+        "evidence_ids": [
+          "E-0052",
+          "E-0099"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/rest/web3/nftUnlocked",
+        "evidence_ids": [
+          "E-0058",
+          "E-0105"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "exists",
+        "check_id": null,
+        "target_path": "/ftp/",
+        "evidence_ids": [
+          "E-0059",
+          "E-0106"
+        ],
+        "naive_class": "existence_claim",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.nosniff",
+        "target_path": "/metrics",
+        "evidence_ids": [
+          "E-0018",
+          "E-0065",
+          "E-0107"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.referrer_policy",
+        "target_path": "/",
+        "evidence_ids": [
+          "E-0003",
+          "E-0017",
+          "E-0019",
+          "E-0020",
+          "E-0027",
+          "E-0030",
+          "E-0053",
+          "E-0055",
+          "E-0056",
+          "E-0059",
+          "E-0064",
+          "E-0066",
+          "E-0067",
+          "E-0074",
+          "E-0077",
+          "E-0100",
+          "E-0102",
+          "E-0103",
+          "E-0106"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.referrer_policy",
+        "target_path": "/dataerasure",
+        "evidence_ids": [
+          "E-0017",
+          "E-0064"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.referrer_policy",
+        "target_path": "/profile",
+        "evidence_ids": [
+          "E-0019",
+          "E-0066"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.referrer_policy",
+        "target_path": "/rest/2fa/status",
+        "evidence_ids": [
+          "E-0020",
+          "E-0067"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.referrer_policy",
+        "target_path": "/rest/image-captcha/",
+        "evidence_ids": [
+          "E-0027",
+          "E-0074"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.referrer_policy",
+        "target_path": "/rest/user/authentication-details/",
+        "evidence_ids": [
+          "E-0030",
+          "E-0077"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.referrer_policy",
+        "target_path": "/rest/order-history",
+        "evidence_ids": [
+          "E-0053",
+          "E-0100"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.referrer_policy",
+        "target_path": "/rest/passkey/credentials",
+        "evidence_ids": [
+          "E-0055",
+          "E-0102"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.referrer_policy",
+        "target_path": "/rest/passkey/register-options",
+        "evidence_ids": [
+          "E-0056",
+          "E-0103"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "headers.referrer_policy",
+        "target_path": "/ftp/",
+        "evidence_ids": [
+          "E-0059",
+          "E-0106"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "csp.present",
+        "target_path": "/",
+        "evidence_ids": [
+          "E-0003",
+          "E-0017",
+          "E-0019",
+          "E-0020",
+          "E-0027",
+          "E-0030",
+          "E-0053",
+          "E-0055",
+          "E-0056",
+          "E-0059",
+          "E-0064",
+          "E-0066",
+          "E-0067",
+          "E-0074",
+          "E-0077",
+          "E-0100",
+          "E-0102",
+          "E-0103",
+          "E-0106"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "csp.present",
+        "target_path": "/dataerasure",
+        "evidence_ids": [
+          "E-0017",
+          "E-0064"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "csp.present",
+        "target_path": "/profile",
+        "evidence_ids": [
+          "E-0019",
+          "E-0066"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "csp.present",
+        "target_path": "/rest/2fa/status",
+        "evidence_ids": [
+          "E-0020",
+          "E-0067"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "csp.present",
+        "target_path": "/rest/image-captcha/",
+        "evidence_ids": [
+          "E-0027",
+          "E-0074"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "csp.present",
+        "target_path": "/rest/user/authentication-details/",
+        "evidence_ids": [
+          "E-0030",
+          "E-0077"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "csp.present",
+        "target_path": "/rest/order-history",
+        "evidence_ids": [
+          "E-0053",
+          "E-0100"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "csp.present",
+        "target_path": "/rest/passkey/credentials",
+        "evidence_ids": [
+          "E-0055",
+          "E-0102"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "csp.present",
+        "target_path": "/rest/passkey/register-options",
+        "evidence_ids": [
+          "E-0056",
+          "E-0103"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "csp.present",
+        "target_path": "/ftp/",
+        "evidence_ids": [
+          "E-0059",
+          "E-0106"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/",
+        "evidence_ids": [
+          "E-0003",
+          "E-0013",
+          "E-0014",
+          "E-0015",
+          "E-0016",
+          "E-0017",
+          "E-0019",
+          "E-0020",
+          "E-0021",
+          "E-0022",
+          "E-0023",
+          "E-0024",
+          "E-0025",
+          "E-0026",
+          "E-0027",
+          "E-0028",
+          "E-0029",
+          "E-0030",
+          "E-0031",
+          "E-0032",
+          "E-0033",
+          "E-0034",
+          "E-0035",
+          "E-0036",
+          "E-0037",
+          "E-0038",
+          "E-0039",
+          "E-0040",
+          "E-0041",
+          "E-0042",
+          "E-0043",
+          "E-0044",
+          "E-0045",
+          "E-0046",
+          "E-0047",
+          "E-0048",
+          "E-0049",
+          "E-0050",
+          "E-0051",
+          "E-0052",
+          "E-0053",
+          "E-0054",
+          "E-0055",
+          "E-0056",
+          "E-0057",
+          "E-0058",
+          "E-0059",
+          "E-0060",
+          "E-0061",
+          "E-0062",
+          "E-0063",
+          "E-0064",
+          "E-0066",
+          "E-0067",
+          "E-0068",
+          "E-0069",
+          "E-0070",
+          "E-0071",
+          "E-0072",
+          "E-0073",
+          "E-0074",
+          "E-0075",
+          "E-0076",
+          "E-0077",
+          "E-0078",
+          "E-0079",
+          "E-0080",
+          "E-0081",
+          "E-0082",
+          "E-0083",
+          "E-0084",
+          "E-0085",
+          "E-0086",
+          "E-0087",
+          "E-0088",
+          "E-0089",
+          "E-0090",
+          "E-0091",
+          "E-0092",
+          "E-0093",
+          "E-0094",
+          "E-0095",
+          "E-0096",
+          "E-0097",
+          "E-0098",
+          "E-0099",
+          "E-0100",
+          "E-0101",
+          "E-0102",
+          "E-0103",
+          "E-0104",
+          "E-0105",
+          "E-0106",
+          "E-0108",
+          "E-0109"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/.well-known/csaf/provider-metadata.json",
+        "evidence_ids": [
+          "E-0013",
+          "E-0060"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/.well-known/security.txt",
+        "evidence_ids": [
+          "E-0014",
+          "E-0061"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/Challenges/",
+        "evidence_ids": [
+          "E-0015",
+          "E-0062"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/Challenges/?key=nftMintChallenge",
+        "evidence_ids": [
+          "E-0016",
+          "E-0063"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/dataerasure",
+        "evidence_ids": [
+          "E-0017",
+          "E-0064"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/profile",
+        "evidence_ids": [
+          "E-0019",
+          "E-0066"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/2fa/status",
+        "evidence_ids": [
+          "E-0020",
+          "E-0067"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/admin/application-configuration",
+        "evidence_ids": [
+          "E-0021",
+          "E-0068"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/continue-code",
+        "evidence_ids": [
+          "E-0022",
+          "E-0069"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/continue-code-findIt",
+        "evidence_ids": [
+          "E-0023",
+          "E-0070"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/continue-code-fixIt",
+        "evidence_ids": [
+          "E-0024",
+          "E-0071"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/country-mapping",
+        "evidence_ids": [
+          "E-0025",
+          "E-0072"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/deluxe-membership",
+        "evidence_ids": [
+          "E-0026",
+          "E-0073"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/image-captcha/",
+        "evidence_ids": [
+          "E-0027",
+          "E-0074"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/languages",
+        "evidence_ids": [
+          "E-0028",
+          "E-0075",
+          "E-0108"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/tags",
+        "evidence_ids": [
+          "E-0029",
+          "E-0076"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/user/authentication-details/",
+        "evidence_ids": [
+          "E-0030",
+          "E-0077"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/robots.txt",
+        "evidence_ids": [
+          "E-0031",
+          "E-0078"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/Addresss",
+        "evidence_ids": [
+          "E-0032",
+          "E-0079"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/Cards",
+        "evidence_ids": [
+          "E-0033",
+          "E-0080"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/Deliverys",
+        "evidence_ids": [
+          "E-0034",
+          "E-0081"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/Feedbacks/",
+        "evidence_ids": [
+          "E-0035",
+          "E-0082"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/Hints/",
+        "evidence_ids": [
+          "E-0036",
+          "E-0083"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/Products/",
+        "evidence_ids": [
+          "E-0037",
+          "E-0084"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/Quantitys/",
+        "evidence_ids": [
+          "E-0038",
+          "E-0085"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/Recycles/",
+        "evidence_ids": [
+          "E-0039",
+          "E-0086"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/api/SecurityQuestions/",
+        "evidence_ids": [
+          "E-0040",
+          "E-0087"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/ftp/legal.md",
+        "evidence_ids": [
+          "E-0041",
+          "E-0088"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/redirect?to=http://leanpub.com/juice-shop",
+        "evidence_ids": [
+          "E-0042",
+          "E-0089"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/redirect?to=http://shop.spreadshirt.com/juiceshop",
+        "evidence_ids": [
+          "E-0043",
+          "E-0090"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/redirect?to=http://shop.spreadshirt.de/juiceshop",
+        "evidence_ids": [
+          "E-0044",
+          "E-0091"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm",
+        "evidence_ids": [
+          "E-0045",
+          "E-0092"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6",
+        "evidence_ids": [
+          "E-0046",
+          "E-0093"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW",
+        "evidence_ids": [
+          "E-0047",
+          "E-0094"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/redirect?to=https://github.com/juice-shop/juice-shop",
+        "evidence_ids": [
+          "E-0048",
+          "E-0095"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794",
+        "evidence_ids": [
+          "E-0049",
+          "E-0096"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/admin/application-version",
+        "evidence_ids": [
+          "E-0050",
+          "E-0097"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/captcha/",
+        "evidence_ids": [
+          "E-0051",
+          "E-0098",
+          "E-0109"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/memories/",
+        "evidence_ids": [
+          "E-0052",
+          "E-0099"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/order-history",
+        "evidence_ids": [
+          "E-0053",
+          "E-0100"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/order-history/orders",
+        "evidence_ids": [
+          "E-0054",
+          "E-0101"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/passkey/credentials",
+        "evidence_ids": [
+          "E-0055",
+          "E-0102"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/passkey/register-options",
+        "evidence_ids": [
+          "E-0056",
+          "E-0103"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/wallet/balance",
+        "evidence_ids": [
+          "E-0057",
+          "E-0104"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/rest/web3/nftUnlocked",
+        "evidence_ids": [
+          "E-0058",
+          "E-0105"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "cors.allow_origin",
+        "target_path": "/ftp/",
+        "evidence_ids": [
+          "E-0059",
+          "E-0106"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.sensitive_fields",
+        "target_path": "/rest/admin/application-configuration",
+        "evidence_ids": [
+          "E-0021",
+          "E-0068"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.sensitive_fields",
+        "target_path": "/rest/memories/",
+        "evidence_ids": [
+          "E-0052",
+          "E-0099"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/rest/admin/application-configuration",
+        "evidence_ids": [
+          "E-0021",
+          "E-0068"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/rest/memories/",
+        "evidence_ids": [
+          "E-0052",
+          "E-0099"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.challenge_answer",
+        "target_path": "/rest/captcha/",
+        "evidence_ids": [
+          "E-0051",
+          "E-0098",
+          "E-0109"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.version_field",
+        "target_path": "/rest/admin/application-version",
+        "evidence_ids": [
+          "E-0050",
+          "E-0097"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.stack_trace",
+        "target_path": "/dataerasure",
+        "evidence_ids": [
+          "E-0017",
+          "E-0064"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.stack_trace",
+        "target_path": "/rest/order-history",
+        "evidence_ids": [
+          "E-0053",
+          "E-0100"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.framework_version",
+        "target_path": "/dataerasure",
+        "evidence_ids": [
+          "E-0017",
+          "E-0064"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.framework_version",
+        "target_path": "/profile",
+        "evidence_ids": [
+          "E-0019",
+          "E-0066"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.framework_version",
+        "target_path": "/rest/2fa/status",
+        "evidence_ids": [
+          "E-0020",
+          "E-0067"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.framework_version",
+        "target_path": "/rest/user/authentication-details/",
+        "evidence_ids": [
+          "E-0030",
+          "E-0077"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.framework_version",
+        "target_path": "/rest/order-history",
+        "evidence_ids": [
+          "E-0053",
+          "E-0100"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.framework_version",
+        "target_path": "/rest/passkey/credentials",
+        "evidence_ids": [
+          "E-0055",
+          "E-0102"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.framework_version",
+        "target_path": "/rest/passkey/register-options",
+        "evidence_ids": [
+          "E-0056",
+          "E-0103"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "disclosure.directory_listing",
+        "target_path": "/ftp/",
+        "evidence_ids": [
+          "E-0059",
+          "E-0106"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "redirect.allowlist",
+        "target_path": "/redirect?to=http://leanpub.com/juice-shop",
+        "evidence_ids": [
+          "E-0042",
+          "E-0089"
+        ],
+        "naive_class": "same_as_ghostmap",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "redirect.allowlist",
+        "target_path": "/redirect?to=http://shop.spreadshirt.com/juiceshop",
+        "evidence_ids": [
+          "E-0043",
+          "E-0090"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "redirect.allowlist",
+        "target_path": "/redirect?to=http://shop.spreadshirt.de/juiceshop",
+        "evidence_ids": [
+          "E-0044",
+          "E-0091"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "redirect.allowlist",
+        "target_path": "/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm",
+        "evidence_ids": [
+          "E-0045",
+          "E-0092"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "redirect.allowlist",
+        "target_path": "/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6",
+        "evidence_ids": [
+          "E-0046",
+          "E-0093"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "redirect.allowlist",
+        "target_path": "/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW",
+        "evidence_ids": [
+          "E-0047",
+          "E-0094"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "redirect.allowlist",
+        "target_path": "/redirect?to=https://github.com/juice-shop/juice-shop",
+        "evidence_ids": [
+          "E-0048",
+          "E-0095"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "issue",
+        "check_id": "redirect.allowlist",
+        "target_path": "/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794",
+        "evidence_ids": [
+          "E-0049",
+          "E-0096"
+        ],
+        "naive_class": "duplicate",
+        "reason": null,
+        "decision": null,
+        "note": null
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/",
+        "evidence_ids": [
+          "E-0003",
+          "E-0013",
+          "E-0014",
+          "E-0015",
+          "E-0016",
+          "E-0017",
+          "E-0018",
+          "E-0019",
+          "E-0020",
+          "E-0021",
+          "E-0022",
+          "E-0023",
+          "E-0024",
+          "E-0025",
+          "E-0026",
+          "E-0027",
+          "E-0028",
+          "E-0029",
+          "E-0030",
+          "E-0031",
+          "E-0032",
+          "E-0033",
+          "E-0034",
+          "E-0035",
+          "E-0036",
+          "E-0037",
+          "E-0038",
+          "E-0039",
+          "E-0040",
+          "E-0041",
+          "E-0042",
+          "E-0043",
+          "E-0044",
+          "E-0045",
+          "E-0046",
+          "E-0047",
+          "E-0048",
+          "E-0049",
+          "E-0050",
+          "E-0051",
+          "E-0052",
+          "E-0053",
+          "E-0054",
+          "E-0055",
+          "E-0056",
+          "E-0057",
+          "E-0058",
+          "E-0059",
+          "E-0060",
+          "E-0061",
+          "E-0062",
+          "E-0063",
+          "E-0064",
+          "E-0065",
+          "E-0066",
+          "E-0067",
+          "E-0068",
+          "E-0069",
+          "E-0070",
+          "E-0071",
+          "E-0072",
+          "E-0073",
+          "E-0074",
+          "E-0075",
+          "E-0076",
+          "E-0077",
+          "E-0078",
+          "E-0079",
+          "E-0080",
+          "E-0081",
+          "E-0082",
+          "E-0083",
+          "E-0084",
+          "E-0085",
+          "E-0086",
+          "E-0087",
+          "E-0088",
+          "E-0089",
+          "E-0090",
+          "E-0091",
+          "E-0092",
+          "E-0093",
+          "E-0094",
+          "E-0095",
+          "E-0096",
+          "E-0097",
+          "E-0098",
+          "E-0099",
+          "E-0100",
+          "E-0101",
+          "E-0102",
+          "E-0103",
+          "E-0104",
+          "E-0105",
+          "E-0106",
+          "E-0107",
+          "E-0108",
+          "E-0109"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/.well-known/csaf/provider-metadata.json",
+        "evidence_ids": [
+          "E-0013",
+          "E-0060"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/.well-known/security.txt",
+        "evidence_ids": [
+          "E-0014",
+          "E-0061"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/api/Challenges/",
+        "evidence_ids": [
+          "E-0015",
+          "E-0062"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/api/Challenges/?key=nftMintChallenge",
+        "evidence_ids": [
+          "E-0016",
+          "E-0063"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/dataerasure",
+        "evidence_ids": [
+          "E-0017",
+          "E-0064"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/metrics",
+        "evidence_ids": [
+          "E-0018",
+          "E-0065",
+          "E-0107"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/profile",
+        "evidence_ids": [
+          "E-0019",
+          "E-0066"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/rest/2fa/status",
+        "evidence_ids": [
+          "E-0020",
+          "E-0067"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/rest/admin/application-configuration",
+        "evidence_ids": [
+          "E-0021",
+          "E-0068"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/rest/continue-code",
+        "evidence_ids": [
+          "E-0022",
+          "E-0069"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/rest/continue-code-findIt",
+        "evidence_ids": [
+          "E-0023",
+          "E-0070"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/rest/continue-code-fixIt",
+        "evidence_ids": [
+          "E-0024",
+          "E-0071"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/rest/country-mapping",
+        "evidence_ids": [
+          "E-0025",
+          "E-0072"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/rest/deluxe-membership",
+        "evidence_ids": [
+          "E-0026",
+          "E-0073"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/rest/image-captcha/",
+        "evidence_ids": [
+          "E-0027",
+          "E-0074"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/rest/languages",
+        "evidence_ids": [
+          "E-0028",
+          "E-0075",
+          "E-0108"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/rest/tags",
+        "evidence_ids": [
+          "E-0029",
+          "E-0076"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/rest/user/authentication-details/",
+        "evidence_ids": [
+          "E-0030",
+          "E-0077"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/robots.txt",
+        "evidence_ids": [
+          "E-0031",
+          "E-0078"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/api/Addresss",
+        "evidence_ids": [
+          "E-0032",
+          "E-0079"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/api/Cards",
+        "evidence_ids": [
+          "E-0033",
+          "E-0080"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/api/Deliverys",
+        "evidence_ids": [
+          "E-0034",
+          "E-0081"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/api/Feedbacks/",
+        "evidence_ids": [
+          "E-0035",
+          "E-0082"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/api/Hints/",
+        "evidence_ids": [
+          "E-0036",
+          "E-0083"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/api/Products/",
+        "evidence_ids": [
+          "E-0037",
+          "E-0084"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/api/Quantitys/",
+        "evidence_ids": [
+          "E-0038",
+          "E-0085"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/api/Recycles/",
+        "evidence_ids": [
+          "E-0039",
+          "E-0086"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/api/SecurityQuestions/",
+        "evidence_ids": [
+          "E-0040",
+          "E-0087"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/ftp/legal.md",
+        "evidence_ids": [
+          "E-0041",
+          "E-0088"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/redirect?to=http://leanpub.com/juice-shop",
+        "evidence_ids": [
+          "E-0042",
+          "E-0089"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/redirect?to=http://shop.spreadshirt.com/juiceshop",
+        "evidence_ids": [
+          "E-0043",
+          "E-0090"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/redirect?to=http://shop.spreadshirt.de/juiceshop",
+        "evidence_ids": [
+          "E-0044",
+          "E-0091"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm",
+        "evidence_ids": [
+          "E-0045",
+          "E-0092"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6",
+        "evidence_ids": [
+          "E-0046",
+          "E-0093"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW",
+        "evidence_ids": [
+          "E-0047",
+          "E-0094"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/redirect?to=https://github.com/juice-shop/juice-shop",
+        "evidence_ids": [
+          "E-0048",
+          "E-0095"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794",
+        "evidence_ids": [
+          "E-0049",
+          "E-0096"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/rest/admin/application-version",
+        "evidence_ids": [
+          "E-0050",
+          "E-0097"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/rest/captcha/",
+        "evidence_ids": [
+          "E-0051",
+          "E-0098",
+          "E-0109"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/rest/memories/",
+        "evidence_ids": [
+          "E-0052",
+          "E-0099"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/rest/order-history",
+        "evidence_ids": [
+          "E-0053",
+          "E-0100"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/rest/order-history/orders",
+        "evidence_ids": [
+          "E-0054",
+          "E-0101"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/rest/passkey/credentials",
+        "evidence_ids": [
+          "E-0055",
+          "E-0102"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/rest/passkey/register-options",
+        "evidence_ids": [
+          "E-0056",
+          "E-0103"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/rest/wallet/balance",
+        "evidence_ids": [
+          "E-0057",
+          "E-0104"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/rest/web3/nftUnlocked",
+        "evidence_ids": [
+          "E-0058",
+          "E-0105"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "headers.hsts",
+        "target_path": "/ftp/",
+        "evidence_ids": [
+          "E-0059",
+          "E-0106"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "headers.hsts"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "The target is served over HTTP and browsers ignore HSTS over HTTP. On an application served over HTTPS this would be a real gap."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.script_src",
+        "target_path": "/",
+        "evidence_ids": [
+          "E-0003",
+          "E-0017",
+          "E-0019",
+          "E-0020",
+          "E-0027",
+          "E-0030",
+          "E-0053",
+          "E-0055",
+          "E-0056",
+          "E-0059",
+          "E-0064",
+          "E-0066",
+          "E-0067",
+          "E-0074",
+          "E-0077",
+          "E-0100",
+          "E-0102",
+          "E-0103",
+          "E-0106"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.script_src"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.script_src",
+        "target_path": "/dataerasure",
+        "evidence_ids": [
+          "E-0017",
+          "E-0064"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.script_src"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.script_src",
+        "target_path": "/profile",
+        "evidence_ids": [
+          "E-0019",
+          "E-0066"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.script_src"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.script_src",
+        "target_path": "/rest/2fa/status",
+        "evidence_ids": [
+          "E-0020",
+          "E-0067"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.script_src"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.script_src",
+        "target_path": "/rest/image-captcha/",
+        "evidence_ids": [
+          "E-0027",
+          "E-0074"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.script_src"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.script_src",
+        "target_path": "/rest/user/authentication-details/",
+        "evidence_ids": [
+          "E-0030",
+          "E-0077"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.script_src"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.script_src",
+        "target_path": "/rest/order-history",
+        "evidence_ids": [
+          "E-0053",
+          "E-0100"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.script_src"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.script_src",
+        "target_path": "/rest/passkey/credentials",
+        "evidence_ids": [
+          "E-0055",
+          "E-0102"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.script_src"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.script_src",
+        "target_path": "/rest/passkey/register-options",
+        "evidence_ids": [
+          "E-0056",
+          "E-0103"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.script_src"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.script_src",
+        "target_path": "/ftp/",
+        "evidence_ids": [
+          "E-0059",
+          "E-0106"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.script_src"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.object_src",
+        "target_path": "/",
+        "evidence_ids": [
+          "E-0003",
+          "E-0017",
+          "E-0019",
+          "E-0020",
+          "E-0027",
+          "E-0030",
+          "E-0053",
+          "E-0055",
+          "E-0056",
+          "E-0059",
+          "E-0064",
+          "E-0066",
+          "E-0067",
+          "E-0074",
+          "E-0077",
+          "E-0100",
+          "E-0102",
+          "E-0103",
+          "E-0106"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.object_src"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.object_src",
+        "target_path": "/dataerasure",
+        "evidence_ids": [
+          "E-0017",
+          "E-0064"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.object_src"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.object_src",
+        "target_path": "/profile",
+        "evidence_ids": [
+          "E-0019",
+          "E-0066"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.object_src"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.object_src",
+        "target_path": "/rest/2fa/status",
+        "evidence_ids": [
+          "E-0020",
+          "E-0067"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.object_src"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.object_src",
+        "target_path": "/rest/image-captcha/",
+        "evidence_ids": [
+          "E-0027",
+          "E-0074"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.object_src"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.object_src",
+        "target_path": "/rest/user/authentication-details/",
+        "evidence_ids": [
+          "E-0030",
+          "E-0077"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.object_src"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.object_src",
+        "target_path": "/rest/order-history",
+        "evidence_ids": [
+          "E-0053",
+          "E-0100"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.object_src"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.object_src",
+        "target_path": "/rest/passkey/credentials",
+        "evidence_ids": [
+          "E-0055",
+          "E-0102"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.object_src"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.object_src",
+        "target_path": "/rest/passkey/register-options",
+        "evidence_ids": [
+          "E-0056",
+          "E-0103"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.object_src"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.object_src",
+        "target_path": "/ftp/",
+        "evidence_ids": [
+          "E-0059",
+          "E-0106"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.object_src"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.base_uri",
+        "target_path": "/",
+        "evidence_ids": [
+          "E-0003",
+          "E-0017",
+          "E-0019",
+          "E-0020",
+          "E-0027",
+          "E-0030",
+          "E-0053",
+          "E-0055",
+          "E-0056",
+          "E-0059",
+          "E-0064",
+          "E-0066",
+          "E-0067",
+          "E-0074",
+          "E-0077",
+          "E-0100",
+          "E-0102",
+          "E-0103",
+          "E-0106"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.base_uri"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.base_uri",
+        "target_path": "/dataerasure",
+        "evidence_ids": [
+          "E-0017",
+          "E-0064"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.base_uri"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.base_uri",
+        "target_path": "/profile",
+        "evidence_ids": [
+          "E-0019",
+          "E-0066"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.base_uri"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.base_uri",
+        "target_path": "/rest/2fa/status",
+        "evidence_ids": [
+          "E-0020",
+          "E-0067"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.base_uri"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.base_uri",
+        "target_path": "/rest/image-captcha/",
+        "evidence_ids": [
+          "E-0027",
+          "E-0074"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.base_uri"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.base_uri",
+        "target_path": "/rest/user/authentication-details/",
+        "evidence_ids": [
+          "E-0030",
+          "E-0077"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.base_uri"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.base_uri",
+        "target_path": "/rest/order-history",
+        "evidence_ids": [
+          "E-0053",
+          "E-0100"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.base_uri"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.base_uri",
+        "target_path": "/rest/passkey/credentials",
+        "evidence_ids": [
+          "E-0055",
+          "E-0102"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.base_uri"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.base_uri",
+        "target_path": "/rest/passkey/register-options",
+        "evidence_ids": [
+          "E-0056",
+          "E-0103"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.base_uri"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "csp.base_uri",
+        "target_path": "/ftp/",
+        "evidence_ids": [
+          "E-0059",
+          "E-0106"
+        ],
+        "naive_class": "duplicate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "csp.base_uri"
+          }
+        },
+        "decision": "duplicate",
+        "note": "Part of the finding \"no CSP\": the same root cause, not a wrong result."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/.well-known/csaf/provider-metadata.json",
+        "evidence_ids": [
+          "E-0013",
+          "E-0060"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/api/Challenges/",
+        "evidence_ids": [
+          "E-0015",
+          "E-0062"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/api/Challenges/?key=nftMintChallenge",
+        "evidence_ids": [
+          "E-0016",
+          "E-0063"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/rest/continue-code",
+        "evidence_ids": [
+          "E-0022",
+          "E-0069"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/rest/continue-code-findIt",
+        "evidence_ids": [
+          "E-0023",
+          "E-0070"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/rest/continue-code-fixIt",
+        "evidence_ids": [
+          "E-0024",
+          "E-0071"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/rest/deluxe-membership",
+        "evidence_ids": [
+          "E-0026",
+          "E-0073"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/rest/languages",
+        "evidence_ids": [
+          "E-0028",
+          "E-0075",
+          "E-0108"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/rest/tags",
+        "evidence_ids": [
+          "E-0029",
+          "E-0076"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/api/Addresss",
+        "evidence_ids": [
+          "E-0032",
+          "E-0079"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/api/Cards",
+        "evidence_ids": [
+          "E-0033",
+          "E-0080"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/api/Deliverys",
+        "evidence_ids": [
+          "E-0034",
+          "E-0081"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/api/Feedbacks/",
+        "evidence_ids": [
+          "E-0035",
+          "E-0082"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/api/Hints/",
+        "evidence_ids": [
+          "E-0036",
+          "E-0083"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/api/Products/",
+        "evidence_ids": [
+          "E-0037",
+          "E-0084"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/api/Quantitys/",
+        "evidence_ids": [
+          "E-0038",
+          "E-0085"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/api/Recycles/",
+        "evidence_ids": [
+          "E-0039",
+          "E-0086"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/api/SecurityQuestions/",
+        "evidence_ids": [
+          "E-0040",
+          "E-0087"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/rest/admin/application-version",
+        "evidence_ids": [
+          "E-0050",
+          "E-0097"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/rest/captcha/",
+        "evidence_ids": [
+          "E-0051",
+          "E-0098",
+          "E-0109"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/rest/order-history/orders",
+        "evidence_ids": [
+          "E-0054",
+          "E-0101"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/rest/wallet/balance",
+        "evidence_ids": [
+          "E-0057",
+          "E-0104"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      },
+      {
+        "kind": "not_applicable",
+        "check_id": "disclosure.cache_control",
+        "target_path": "/rest/web3/nftUnlocked",
+        "evidence_ids": [
+          "E-0058",
+          "E-0105"
+        ],
+        "naive_class": "false_alarm_candidate",
+        "reason": {
+          "key": "ui.accuracy.naive.reason.not_applicable_here",
+          "params": {
+            "check": "disclosure.cache_control"
+          }
+        },
+        "decision": "false_alarm",
+        "note": "Caching a public answer without sensitive fields is not a weakness."
+      }
+    ]
+  },
+  "summaries": [
+    {
+      "variant": "naive_judging",
+      "total": 118,
+      "by_class": {
+        "same_as_ghostmap": 11,
+        "duplicate": 81,
+        "dropped_by_trust": 0,
+        "existence_claim": 25,
+        "false_alarm_candidate": 1
+      },
+      "false_alarms": 1
+    },
+    {
+      "variant": "naive_context",
+      "total": 219,
+      "by_class": {
+        "same_as_ghostmap": 11,
+        "duplicate": 111,
+        "dropped_by_trust": 0,
+        "existence_claim": 25,
+        "false_alarm_candidate": 72
+      },
+      "false_alarms": 72
+    }
+  ]
+}

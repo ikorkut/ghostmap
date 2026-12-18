@@ -103,9 +103,10 @@ The full rules of engagement are in [`docs/rules-of-engagement.md`](docs/rules-o
 ## 🚀 Quick start
 
 ```bash
-# 1. Start Juice Shop, reachable only from this machine
-#    (the reference list was made for Juice Shop 20.5.0)
-docker run -d --name juice-shop -p 127.0.0.1:3000:3000 bkimminich/juice-shop
+# 1. Start Juice Shop 20.5.0, reachable only from this machine
+#    (the image the reference list and the official run used, pinned by its digest)
+docker run -d --name juice-shop -p 127.0.0.1:3000:3000 \
+  bkimminich/juice-shop@sha256:4ad6595d7d2163136f8e54aaf6a38dea37aa1d470f46cd4da1160e659f6ccccd
 
 # 2. Install GhostMap (Python 3.11 or newer; the lock file was made with Python 3.14)
 python3 -m venv .venv
@@ -127,6 +128,36 @@ already writes the reports at its end; `report` rebuilds them from the sealed ev
 `en`, `tr` or `both`.
 
 The reports appear in `reports/<run>/`: `report.en.html`, `report.tr.html` and `report.json`.
+
+**Juice Shop image of the official run:** version 20.5.0, revision `9fdb1f8`, image ID
+`sha256:e8d7ef6672b46f8df3b8f559ec79600f2c2fa29d5b1f20d131f7737356ca907f`, repository digest
+`bkimminich/juice-shop@sha256:4ad6595d7d2163136f8e54aaf6a38dea37aa1d470f46cd4da1160e659f6ccccd` (from `docker image inspect`).
+
+### Environment of the official run
+
+The official run was made in a Kali Linux VM whose network adapter was **bridged** to the home network, so that it could
+be reached over SSH. The challenge guide advises against a bridged network; this is a deviation, and it is stated here
+and in the report's run conditions. What limited the risk: Juice Shop was published only on `127.0.0.1:3000`
+(`-p 127.0.0.1:3000:3000`), and it was verified during setup on 2026-12-15, and again on 2026-12-18, that the host machine's
+browser could not reach it; the official run was made with the default routes removed (`--official` refuses to start while one exists).
+
+## 🔍 Verify it yourself
+
+The official run's sealed evidence and reports are in the repository, in [`evidence/official/`](evidence/official/).
+Checking them sends no request:
+
+```bash
+.venv/bin/ghostmap verify evidence/official/2026-12-18-official \
+  --expected-head 4864738c40051236c2e775f973fd3d78448a8c2ffa5f5ac57283767855a4902b
+# Result: valid, Records: 485
+
+# Rebuild the reports from the same evidence (written to reports/2026-12-18-official/)
+.venv/bin/ghostmap report evidence/official/2026-12-18-official --lang both
+```
+
+The head hash is also in [`evidence/heads/2026-12-18-official.json`](evidence/heads/2026-12-18-official.json), committed
+in `09559ca` on the day of the run. The committed reports are in
+[`evidence/official/reports/2026-12-18-official/`](evidence/official/reports/2026-12-18-official/).
 
 ## 📏 How accurate is it?
 
@@ -166,17 +197,54 @@ GhostMap also reported **10 real weaknesses that are not on the list**, each con
 
 | Document | What is inside |
 |---|---|
+| [`docs/GhostMap-technical-report.en.pdf`](docs/GhostMap-technical-report.en.pdf) | The technical report (PDF, English) |
+| [`docs/GhostMap-technical-report.tr.pdf`](docs/GhostMap-technical-report.tr.pdf) | The technical report (PDF, Turkish) |
 | [`docs/decisions.md`](docs/decisions.md) | Every design decision, with the reason |
 | [`docs/trust-rules.md`](docs/trust-rules.md) | The trust rules and who decided them |
 | [`docs/rules-of-engagement.md`](docs/rules-of-engagement.md) | What GhostMap may and may not do |
 | [`docs/accuracy.md`](docs/accuracy.md) | How accuracy is measured |
 | [`docs/backlog.md`](docs/backlog.md) | What is planned or deferred, and why |
+| [`docs/requirements-matrix.md`](docs/requirements-matrix.md) | The guide's requirements R1–R6 and where GhostMap meets them |
+| [`docs/evidence/test-output.txt`](docs/evidence/test-output.txt) | Recorded test run, and the tests for the four required cases |
 | [`AI_USAGE.md`](AI_USAGE.md) | How AI assistants were used |
 | [`CONTRIBUTORS.md`](CONTRIBUTORS.md) | Who did what |
 
 ## 🤖 About AI use
 
 GhostMap was built by İdil Korkut with the help of AI assistants. The design decisions, the trust levels and the final review are hers; AI helped draft code, tests and text. Every rule shows who decided it. The full account is in [`AI_USAGE.md`](AI_USAGE.md).
+
+## 📖 Sources and credits
+
+**Python libraries.** Pinned in `pyproject.toml`; the full list with indirect dependencies is in `requirements.lock`.
+
+| Library | Used for | License |
+|---|---|---|
+| [httpx](https://www.python-httpx.org/) 0.28.1 | the HTTP client | BSD-3-Clause |
+| [pydantic](https://docs.pydantic.dev/) 2.13.5 | the data model | MIT |
+| [Typer](https://typer.tiangolo.com/) 0.29.3 | the command line | MIT |
+| [Jinja2](https://jinja.palletsprojects.com/) 3.1.6 | the HTML reports | BSD-3-Clause |
+| [pytest](https://pytest.org/) 9.1.1 | tests | MIT |
+| [respx](https://lundberg.github.io/respx/) 0.23.1 | mocked HTTP in tests | BSD-3-Clause |
+
+**Target.** [OWASP Juice Shop](https://github.com/juice-shop/juice-shop) 20.5.0 by Björn Kimminich and the OWASP Juice
+Shop contributors, MIT License. GhostMap ships no Juice Shop code; the short excerpts in `research/js-analysis.md` keep
+their attribution.
+
+**Standards behind the checks.**
+
+- [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116): `security.txt`
+- [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309): Robots Exclusion Protocol (`robots.txt`)
+- [RFC 8615](https://www.rfc-editor.org/rfc/rfc8615): well-known URIs (`/.well-known/`)
+- [OASIS CSAF 2.0](https://docs.oasis-open.org/csaf/csaf/v2.0/csaf-v2.0.html): provider metadata
+- [W3C Content Security Policy Level 3](https://www.w3.org/TR/CSP3/)
+- [RFC 6797](https://www.rfc-editor.org/rfc/rfc6797): HTTP Strict Transport Security (HSTS)
+- [RFC 6265](https://www.rfc-editor.org/rfc/rfc6265): HTTP cookies
+- [RFC 7034](https://www.rfc-editor.org/rfc/rfc7034): `X-Frame-Options`
+- [WHATWG Fetch](https://fetch.spec.whatwg.org/): CORS and `X-Content-Type-Options`
+- [W3C Referrer Policy](https://www.w3.org/TR/referrer-policy/)
+- [W3C Permissions Policy](https://www.w3.org/TR/permissions-policy/)
+
+**AI assistance.** Claude (Anthropic); see [About AI use](#-about-ai-use) and [`AI_USAGE.md`](AI_USAGE.md).
 
 ## ⚖️ Ethics
 

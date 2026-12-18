@@ -103,9 +103,10 @@ Kullanım kurallarının tamamı [`docs/rules-of-engagement.md`](docs/rules-of-e
 ## 🚀 Hızlı başlangıç
 
 ```bash
-# 1. Juice Shop'u yalnızca bu makineden erişilebilir şekilde başlat
-#    (referans listesi Juice Shop 20.5.0 için hazırlandı)
-docker run -d --name juice-shop -p 127.0.0.1:3000:3000 bkimminich/juice-shop
+# 1. Juice Shop 20.5.0'ı yalnızca bu makineden erişilebilir şekilde başlat
+#    (referans listesinin ve resmi taramanın kullandığı imaj, digest ile sabitlendi)
+docker run -d --name juice-shop -p 127.0.0.1:3000:3000 \
+  bkimminich/juice-shop@sha256:4ad6595d7d2163136f8e54aaf6a38dea37aa1d470f46cd4da1160e659f6ccccd
 
 # 2. GhostMap'i kur (Python 3.11 veya üstü; kilit dosyası Python 3.14 ile oluşturuldu)
 python3 -m venv .venv
@@ -127,6 +128,36 @@ eder. `scan` raporları zaten sonunda yazar; `report` onları mühürlü kanıtt
 `--lang` değeri `en`, `tr` ya da `both` olabilir.
 
 Raporlar `reports/<tarama>/` altında oluşur: `report.en.html`, `report.tr.html` ve `report.json`.
+
+**Resmi taramadaki Juice Shop imajı:** sürüm 20.5.0, revision `9fdb1f8`, imaj kimliği
+`sha256:e8d7ef6672b46f8df3b8f559ec79600f2c2fa29d5b1f20d131f7737356ca907f`, depo digest'i
+`bkimminich/juice-shop@sha256:4ad6595d7d2163136f8e54aaf6a38dea37aa1d470f46cd4da1160e659f6ccccd` (`docker image inspect` çıktısından).
+
+### Resmi taramanın ortamı
+
+Resmi tarama, ağ bağdaştırıcısı SSH ile erişilebilsin diye ev ağına **köprü** modunda bağlı bir Kali Linux sanal
+makinesinde yapıldı. Challenge rehberi köprü ağ kullanılmamasını öneriyor; bu bir sapma ve hem burada hem raporun çalışma
+koşullarında yazıyor. Riski sınırlayanlar: Juice Shop yalnızca `127.0.0.1:3000`'de yayınlandı (`-p 127.0.0.1:3000:3000`)
+ve host makinenin tarayıcısından erişilemediği kurulum sırasında (2026-12-15) doğrulandı, 2026-12-18'de yeniden kontrol edildi; resmi tarama varsayılan
+rotalar kaldırılarak yapıldı (`--official`, varsayılan rota varken başlamayı reddediyor).
+
+## 🔍 Kendin doğrula
+
+Resmi taramanın mühürlü kanıtı ve raporları repoda, [`evidence/official/`](evidence/official/) altında. Doğrulamak hiçbir
+istek göndermez:
+
+```bash
+.venv/bin/ghostmap verify evidence/official/2026-12-18-official \
+  --expected-head 4864738c40051236c2e775f973fd3d78448a8c2ffa5f5ac57283767855a4902b
+# Result: valid, Records: 485
+
+# Raporları aynı kanıttan yeniden üret (reports/2026-12-18-official/ altına yazılır)
+.venv/bin/ghostmap report evidence/official/2026-12-18-official --lang both
+```
+
+Head hash ayrıca tarama günü `09559ca` commit'inde eklenen
+[`evidence/heads/2026-12-18-official.json`](evidence/heads/2026-12-18-official.json) dosyasında. Commit'lenen raporlar
+[`evidence/official/reports/2026-12-18-official/`](evidence/official/reports/2026-12-18-official/) altında.
 
 ## 📏 Ne kadar doğru?
 
@@ -166,17 +197,55 @@ GhostMap ayrıca **listede olmayan 10 gerçek zayıflık** da raporladı; her bi
 
 | Belge | İçinde ne var? |
 |---|---|
+| [`docs/GhostMap-technical-report.tr.pdf`](docs/GhostMap-technical-report.tr.pdf) | Teknik rapor (PDF, Türkçe) |
+| [`docs/GhostMap-technical-report.en.pdf`](docs/GhostMap-technical-report.en.pdf) | Teknik rapor (PDF, İngilizce) |
 | [`docs/decisions.md`](docs/decisions.md) | Her tasarım kararı, gerekçesiyle |
 | [`docs/trust-rules.md`](docs/trust-rules.md) | Güven kuralları ve onları kimin verdiği |
 | [`docs/rules-of-engagement.md`](docs/rules-of-engagement.md) | GhostMap'in ne yapabileceği, ne yapamayacağı |
 | [`docs/accuracy.md`](docs/accuracy.md) | Doğruluğun nasıl ölçüldüğü |
 | [`docs/backlog.md`](docs/backlog.md) | Planlanan ya da ertelenen işler ve nedenleri |
+| [`docs/requirements-matrix.md`](docs/requirements-matrix.md) | Rehberdeki R1–R6 gereksinimleri ve GhostMap'te karşılandıkları yer (İngilizce) |
+| [`docs/evidence/test-output.txt`](docs/evidence/test-output.txt) | Kaydedilmiş test çıktısı ve istenen dört durumun testleri |
 | [`AI_USAGE.md`](AI_USAGE.md) | Yapay zekâ asistanlarının nasıl kullanıldığı |
 | [`CONTRIBUTORS.md`](CONTRIBUTORS.md) | Kim ne yaptı |
 
 ## 🤖 Yapay zekâ kullanımı hakkında
 
 GhostMap'i İdil Korkut, yapay zekâ asistanlarının yardımıyla geliştirdi. Tasarım kararları, güven düzeyleri ve son inceleme ona ait; yapay zekâ kod, test ve metin taslaklarında yardım etti. Her kural, onu kimin verdiğini gösteriyor. Ayrıntılar [`AI_USAGE.md`](AI_USAGE.md) dosyasında.
+
+## 📖 Kaynaklar ve teşekkür
+
+**Python kütüphaneleri.** `pyproject.toml` içinde sabitlendi; dolaylı bağımlılıklarla tam liste `requirements.lock` içinde.
+
+| Kütüphane | Ne için | Lisans |
+|---|---|---|
+| [httpx](https://www.python-httpx.org/) 0.28.1 | HTTP istemcisi | BSD-3-Clause |
+| [pydantic](https://docs.pydantic.dev/) 2.13.5 | veri modeli | MIT |
+| [Typer](https://typer.tiangolo.com/) 0.29.3 | komut satırı | MIT |
+| [Jinja2](https://jinja.palletsprojects.com/) 3.1.6 | HTML raporlar | BSD-3-Clause |
+| [pytest](https://pytest.org/) 9.1.1 | testler | MIT |
+| [respx](https://lundberg.github.io/respx/) 0.23.1 | testlerde taklit HTTP | BSD-3-Clause |
+
+**Hedef.** [OWASP Juice Shop](https://github.com/juice-shop/juice-shop) 20.5.0; Björn Kimminich ve OWASP Juice Shop
+katkıcıları, MIT Lisansı. GhostMap Juice Shop kodu içermiyor; `research/js-analysis.md` içindeki kısa alıntılar atıflarını
+koruyor.
+
+**Kontrollerin dayandığı standartlar.**
+
+- [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116): `security.txt`
+- [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309): Robots Exclusion Protocol (`robots.txt`)
+- [RFC 8615](https://www.rfc-editor.org/rfc/rfc8615): iyi bilinen URI'ler (`/.well-known/`)
+- [OASIS CSAF 2.0](https://docs.oasis-open.org/csaf/csaf/v2.0/csaf-v2.0.html): sağlayıcı meta verisi
+- [W3C Content Security Policy Level 3](https://www.w3.org/TR/CSP3/)
+- [RFC 6797](https://www.rfc-editor.org/rfc/rfc6797): HTTP Strict Transport Security (HSTS)
+- [RFC 6265](https://www.rfc-editor.org/rfc/rfc6265): HTTP çerezleri
+- [RFC 7034](https://www.rfc-editor.org/rfc/rfc7034): `X-Frame-Options`
+- [WHATWG Fetch](https://fetch.spec.whatwg.org/): CORS ve `X-Content-Type-Options`
+- [W3C Referrer Policy](https://www.w3.org/TR/referrer-policy/)
+- [W3C Permissions Policy](https://www.w3.org/TR/permissions-policy/)
+
+**Yapay zekâ yardımı.** Claude (Anthropic); bkz. [Yapay zekâ kullanımı hakkında](#-yapay-zekâ-kullanımı-hakkında) ve
+[`AI_USAGE.md`](AI_USAGE.md).
 
 ## ⚖️ Etik
 

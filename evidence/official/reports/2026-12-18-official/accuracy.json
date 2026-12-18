@@ -1,0 +1,1950 @@
+{
+  "label": "official",
+  "reference_sha256": "dc5e57e09438faf2282e267550b27bb3f74b2ea7471295b38403c18783a4abd4",
+  "juice_shop_version": "20.5.0",
+  "total": 118,
+  "counts": {
+    "found": 1,
+    "found_in_inventory": 6,
+    "found_first_step": 8,
+    "missed": 1,
+    "out_of_scope": 84,
+    "not_counted": 18
+  },
+  "out_of_scope_by_reason": {
+    "needs_write_method": 52,
+    "needs_payload": 39,
+    "needs_session": 21,
+    "needs_human_analysis": 16,
+    "needs_outside_source": 10,
+    "needs_guessed_value": 6,
+    "needs_other_tool": 5,
+    "needs_active_attack": 5
+  },
+  "challenges": [
+    {
+      "key": "passwordHashLeakChallenge",
+      "name": "Password Hash Leak",
+      "difficulty": 2,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "restfulXssChallenge",
+      "name": "API-only XSS",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "not_counted",
+      "reason_codes": [
+        "disabled_here"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "accessLogDisclosureChallenge",
+      "name": "Access Log",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_guessed_value"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "registerAdminChallenge",
+      "name": "Admin Registration",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "adminSectionChallenge",
+      "name": "Admin Section",
+      "difficulty": 2,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "fileWriteChallenge",
+      "name": "Arbitrary File Write",
+      "difficulty": 6,
+      "in_scope": false,
+      "result": "not_counted",
+      "reason_codes": [
+        "disabled_here"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "resetPasswordBjoernOwaspChallenge",
+      "name": "Bjoern's Favorite Pet",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_outside_source"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "tokenSaleChallenge",
+      "name": "Blockchain Hype",
+      "difficulty": 5,
+      "in_scope": true,
+      "result": "missed",
+      "reason_codes": [],
+      "why_missed": [
+        {
+          "key": "ui.accuracy.miss.not_extracted",
+          "params": {
+            "path": "/tokensale-ico-ea"
+          }
+        },
+        {
+          "key": "ui.accuracy.miss.unextractable",
+          "params": {
+            "count": 2
+          }
+        }
+      ],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "nftUnlockChallenge",
+      "name": "NFT Takeover",
+      "difficulty": 2,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_human_analysis",
+        "needs_other_tool"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "nftMintChallenge",
+      "name": "Mint the Honey Pot",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_other_tool",
+        "needs_write_method"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "web3WalletChallenge",
+      "name": "Wallet Depletion",
+      "difficulty": 6,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_other_tool",
+        "needs_write_method"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "web3SandboxChallenge",
+      "name": "Web3 Sandbox",
+      "difficulty": 1,
+      "in_scope": true,
+      "result": "found_in_inventory",
+      "reason_codes": [],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "rceChallenge",
+      "name": "Blocked RCE DoS",
+      "difficulty": 5,
+      "in_scope": false,
+      "result": "not_counted",
+      "reason_codes": [
+        "disabled_here"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "captchaBypassChallenge",
+      "name": "CAPTCHA Bypass",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "found_first_step",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_active_attack"
+      ],
+      "why_missed": [],
+      "first_step": "shown",
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "changePasswordBenderChallenge",
+      "name": "Change Bender's Password",
+      "difficulty": 5,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "christmasSpecialChallenge",
+      "name": "Christmas Special",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "usernameXssChallenge",
+      "name": "CSP Bypass",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "not_counted",
+      "reason_codes": [
+        "disabled_here"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "persistedXssUserChallenge",
+      "name": "Client-side XSS Protection",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "not_counted",
+      "reason_codes": [
+        "disabled_here"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "directoryListingChallenge",
+      "name": "Confidential Document",
+      "difficulty": 1,
+      "in_scope": true,
+      "result": "found_first_step",
+      "reason_codes": [],
+      "why_missed": [
+        {
+          "key": "ui.accuracy.miss.not_extracted",
+          "params": {
+            "path": "/ftp/acquisitions.md"
+          }
+        }
+      ],
+      "first_step": "shown",
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "localXssChallenge",
+      "name": "DOM XSS",
+      "difficulty": 1,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "dbSchemaChallenge",
+      "name": "Database Schema",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "deprecatedInterfaceChallenge",
+      "name": "Deprecated Interface",
+      "difficulty": 2,
+      "in_scope": false,
+      "result": "not_counted",
+      "reason_codes": [
+        "disabled_here"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "easterEggLevelOneChallenge",
+      "name": "Easter Egg",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "found_first_step",
+      "reason_codes": [
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": "shown",
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "emailLeakChallenge",
+      "name": "Email Leak",
+      "difficulty": 5,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "emptyUserRegistration",
+      "name": "Empty User Registration",
+      "difficulty": 2,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "ephemeralAccountantChallenge",
+      "name": "Ephemeral Accountant",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "errorHandlingChallenge",
+      "name": "Error Handling",
+      "difficulty": 1,
+      "in_scope": true,
+      "result": "found",
+      "reason_codes": [],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": "finding",
+      "human_verdict": false
+    },
+    {
+      "key": "manipulateClockChallenge",
+      "name": "Expired Coupon",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "extraLanguageChallenge",
+      "name": "Extra Language",
+      "difficulty": 5,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_guessed_value",
+        "needs_active_attack"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "feedbackChallenge",
+      "name": "Five-Star Feedback",
+      "difficulty": 2,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "forgedCouponChallenge",
+      "name": "Forged Coupon",
+      "difficulty": 6,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "forgedFeedbackChallenge",
+      "name": "Forged Feedback",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "forgedReviewChallenge",
+      "name": "Forged Review",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "jwtForgedChallenge",
+      "name": "Forged Signed JWT",
+      "difficulty": 6,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "forgottenDevBackupChallenge",
+      "name": "Forgotten Developer Backup",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "found_first_step",
+      "reason_codes": [
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": "shown",
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "forgottenBackupChallenge",
+      "name": "Forgotten Sales Backup",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "found_first_step",
+      "reason_codes": [
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": "shown",
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "typosquattingAngularChallenge",
+      "name": "Frontend Typosquatting",
+      "difficulty": 5,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_human_analysis"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "ghostLoginChallenge",
+      "name": "GDPR Data Erasure",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "dataExportChallenge",
+      "name": "GDPR Data Theft",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session",
+        "needs_write_method"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "httpHeaderXssChallenge",
+      "name": "HTTP-Header XSS",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "not_counted",
+      "reason_codes": [
+        "disabled_here"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "continueCodeChallenge",
+      "name": "Imaginary Challenge",
+      "difficulty": 6,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_human_analysis",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "dlpPasswordSprayingChallenge",
+      "name": "Leaked Access Logs",
+      "difficulty": 5,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_outside_source"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "dlpPastebinDataLeakChallenge",
+      "name": "Leaked Unsafe Product",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_outside_source"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "typosquattingNpmChallenge",
+      "name": "Legacy Typosquatting",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_human_analysis"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "loginAdminChallenge",
+      "name": "Login Admin",
+      "difficulty": 2,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "loginAmyChallenge",
+      "name": "Login Amy",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_outside_source"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "loginBenderChallenge",
+      "name": "Login Bender",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "oauthUserPasswordChallenge",
+      "name": "Login Bjoern",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_human_analysis"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "loginJimChallenge",
+      "name": "Login Jim",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "loginRapperChallenge",
+      "name": "Login MC SafeSearch",
+      "difficulty": 2,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_outside_source"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "loginSupportChallenge",
+      "name": "Login Support Team",
+      "difficulty": 6,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_human_analysis"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "basketManipulateChallenge",
+      "name": "Manipulate Basket",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session",
+        "needs_write_method"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "misplacedSignatureFileChallenge",
+      "name": "Misplaced Signature File",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "found_first_step",
+      "reason_codes": [
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": "shown",
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "timingAttackChallenge",
+      "name": "Multiple Likes",
+      "difficulty": 6,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session",
+        "needs_active_attack"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "easterEggLevelTwoChallenge",
+      "name": "Nested Easter Egg",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_human_analysis"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "noSqlCommandChallenge",
+      "name": "NoSQL DoS",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "not_counted",
+      "reason_codes": [
+        "disabled_here"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "noSqlOrdersChallenge",
+      "name": "NoSQL Exfiltration",
+      "difficulty": 5,
+      "in_scope": false,
+      "result": "not_counted",
+      "reason_codes": [
+        "disabled_here"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "noSqlReviewsChallenge",
+      "name": "NoSQL Manipulation",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "redirectCryptoCurrencyChallenge",
+      "name": "Outdated Allowlist",
+      "difficulty": 1,
+      "in_scope": true,
+      "result": "found_in_inventory",
+      "reason_codes": [],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "weakPasswordChallenge",
+      "name": "Password Strength",
+      "difficulty": 2,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_active_attack"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "negativeOrderChallenge",
+      "name": "Payback Time",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session",
+        "needs_write_method"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "premiumPaywallChallenge",
+      "name": "Premium Paywall",
+      "difficulty": 6,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_human_analysis"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "privacyPolicyChallenge",
+      "name": "Privacy Policy",
+      "difficulty": 1,
+      "in_scope": true,
+      "result": "found_in_inventory",
+      "reason_codes": [],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "privacyPolicyProofChallenge",
+      "name": "Privacy Policy Inspection",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_human_analysis",
+        "needs_guessed_value"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "changeProductChallenge",
+      "name": "Product Tampering",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "reflectedXssChallenge",
+      "name": "Reflected XSS",
+      "difficulty": 2,
+      "in_scope": false,
+      "result": "not_counted",
+      "reason_codes": [
+        "disabled_here"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "passwordRepeatChallenge",
+      "name": "Repetitive Registration",
+      "difficulty": 1,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "resetPasswordBenderChallenge",
+      "name": "Reset Bender's Password",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_outside_source"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "resetPasswordBjoernChallenge",
+      "name": "Reset Bjoern's Password",
+      "difficulty": 5,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_outside_source"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "resetPasswordJimChallenge",
+      "name": "Reset Jim's Password",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_outside_source"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "resetPasswordMortyChallenge",
+      "name": "Reset Morty's Password",
+      "difficulty": 5,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_active_attack"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "retrieveBlueprintChallenge",
+      "name": "Retrieve Blueprint",
+      "difficulty": 5,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_guessed_value",
+        "needs_human_analysis"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "ssrfChallenge",
+      "name": "SSRF",
+      "difficulty": 6,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "sstiChallenge",
+      "name": "SSTi",
+      "difficulty": 6,
+      "in_scope": false,
+      "result": "not_counted",
+      "reason_codes": [
+        "disabled_here"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "scoreBoardChallenge",
+      "name": "Score Board",
+      "difficulty": 1,
+      "in_scope": true,
+      "result": "found_in_inventory",
+      "reason_codes": [],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "securityPolicyChallenge",
+      "name": "Security Policy",
+      "difficulty": 2,
+      "in_scope": true,
+      "result": "found_in_inventory",
+      "reason_codes": [],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "persistedXssFeedbackChallenge",
+      "name": "Server-side XSS Protection",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "not_counted",
+      "reason_codes": [
+        "disabled_here"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "hiddenImageChallenge",
+      "name": "Steganography",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_human_analysis"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "rceOccupyChallenge",
+      "name": "Successful RCE DoS",
+      "difficulty": 6,
+      "in_scope": false,
+      "result": "not_counted",
+      "reason_codes": [
+        "disabled_here"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "supplyChainAttackChallenge",
+      "name": "Supply Chain Attack",
+      "difficulty": 5,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_outside_source"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "twoFactorAuthUnsafeSecretStorageChallenge",
+      "name": "Two Factor Authentication",
+      "difficulty": 5,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "jwtUnsignedChallenge",
+      "name": "Unsigned JWT",
+      "difficulty": 5,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "uploadSizeChallenge",
+      "name": "Upload Size",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "uploadTypeChallenge",
+      "name": "Upload Type",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "unionSqlInjectionChallenge",
+      "name": "User Credentials",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "videoXssChallenge",
+      "name": "Video XSS",
+      "difficulty": 6,
+      "in_scope": false,
+      "result": "not_counted",
+      "reason_codes": [
+        "disabled_here"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "basketAccessChallenge",
+      "name": "View Basket",
+      "difficulty": 2,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "knownVulnerableComponentChallenge",
+      "name": "Vulnerable Library",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_human_analysis"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "weirdCryptoChallenge",
+      "name": "Weird Crypto",
+      "difficulty": 2,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_human_analysis"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "redirectChallenge",
+      "name": "Allowlist Bypass",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "xxeFileDisclosureChallenge",
+      "name": "XXE Data Access",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "not_counted",
+      "reason_codes": [
+        "disabled_here"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "xxeDosChallenge",
+      "name": "XXE DoS",
+      "difficulty": 5,
+      "in_scope": false,
+      "result": "not_counted",
+      "reason_codes": [
+        "disabled_here"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "yamlBombChallenge",
+      "name": "Memory Bomb",
+      "difficulty": 5,
+      "in_scope": false,
+      "result": "not_counted",
+      "reason_codes": [
+        "disabled_here"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "zeroStarsChallenge",
+      "name": "Zero Stars",
+      "difficulty": 1,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "missingEncodingChallenge",
+      "name": "Missing Encoding",
+      "difficulty": 1,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "svgInjectionChallenge",
+      "name": "Cross-Site Imaging",
+      "difficulty": 5,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "exposedMetricsChallenge",
+      "name": "Exposed Metrics",
+      "difficulty": 1,
+      "in_scope": true,
+      "result": "found_in_inventory",
+      "reason_codes": [],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "misplacedIacFiles",
+      "name": "Misplaced IaC Files",
+      "difficulty": 2,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_guessed_value"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "freeDeluxeChallenge",
+      "name": "Deluxe Fraud",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session",
+        "needs_write_method"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "csrfChallenge",
+      "name": "CSRF",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session",
+        "needs_other_tool"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "xssBonusChallenge",
+      "name": "Bonus Payload",
+      "difficulty": 1,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "resetPasswordUvoginChallenge",
+      "name": "Reset Uvogin's Password",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_outside_source"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "geoStalkingMetaChallenge",
+      "name": "Meta Geo Stalking",
+      "difficulty": 2,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_human_analysis"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "geoStalkingVisualChallenge",
+      "name": "Visual Geo Stalking",
+      "difficulty": 2,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_human_analysis"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "nullByteChallenge",
+      "name": "Poison Null Byte",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "found_first_step",
+      "reason_codes": [
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": "shown",
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "lfrChallenge",
+      "name": "Local File Read",
+      "difficulty": 5,
+      "in_scope": false,
+      "result": "not_counted",
+      "reason_codes": [
+        "disabled_here"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "closeNotificationsChallenge",
+      "name": "Mass Dispel",
+      "difficulty": 1,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_other_tool"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "csafChallenge",
+      "name": "Security Advisory",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "found_first_step",
+      "reason_codes": [
+        "needs_write_method"
+      ],
+      "why_missed": [],
+      "first_step": "shown",
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "exposedCredentialsChallenge",
+      "name": "Exposed Credentials",
+      "difficulty": 2,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method"
+      ],
+      "why_missed": [
+        {
+          "key": "ui.accuracy.miss.not_implemented",
+          "params": {
+            "rule": "d"
+          }
+        }
+      ],
+      "first_step": "not_shown",
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "leakedApiKeyChallenge",
+      "name": "Leaked API Key",
+      "difficulty": 5,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method"
+      ],
+      "why_missed": [
+        {
+          "key": "ui.accuracy.miss.not_implemented",
+          "params": {
+            "rule": "d"
+          }
+        }
+      ],
+      "first_step": "not_shown",
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "chatbotPromptInjectionChallenge",
+      "name": "Chatbot Prompt Injection",
+      "difficulty": 2,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "chatbotGreedyInjectionChallenge",
+      "name": "Greedy Chatbot Manipulation",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "aiDebuggingChallenge",
+      "name": "AI Debugging",
+      "difficulty": 2,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session",
+        "needs_write_method"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "systemPromptExtractionChallenge",
+      "name": "System Prompt Extraction",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "iacLeakedKeyChallenge",
+      "name": "Login Cloud Admin",
+      "difficulty": 4,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_payload",
+        "needs_guessed_value"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "vulnerableDockerImageChallenge",
+      "name": "Vulnerable Infrastructure",
+      "difficulty": 3,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_human_analysis"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "passkeySignatureChallenge",
+      "name": "Passkey Bypass",
+      "difficulty": 5,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_write_method",
+        "needs_payload"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    },
+    {
+      "key": "passkeyCredentialOverwriteChallenge",
+      "name": "Passkey Hijack",
+      "difficulty": 5,
+      "in_scope": false,
+      "result": "out_of_scope",
+      "reason_codes": [
+        "needs_session",
+        "needs_write_method"
+      ],
+      "why_missed": [],
+      "first_step": null,
+      "found_as": null,
+      "human_verdict": false
+    }
+  ],
+  "not_on_list": [
+    {
+      "title": {
+        "key": "finding.security_answers.title",
+        "params": {}
+      },
+      "check_id": "disclosure.sensitive_fields",
+      "target_path": "/rest/admin/application-configuration",
+      "verdict": "real",
+      "note": "reveals the answer to the Geo Stalking challenge through a different weakness."
+    },
+    {
+      "title": {
+        "key": "finding.user_data.title",
+        "params": {}
+      },
+      "check_id": "disclosure.sensitive_fields",
+      "target_path": "/rest/memories/",
+      "verdict": "real",
+      "note": "filled personal data fields shown with evidence."
+    },
+    {
+      "title": {
+        "key": "finding.no_csp.title",
+        "params": {}
+      },
+      "check_id": "csp.present",
+      "target_path": "/",
+      "verdict": "real",
+      "note": "hardening gap, not a challenge."
+    },
+    {
+      "title": {
+        "key": "finding.any_origin.title",
+        "params": {}
+      },
+      "check_id": "cors.allow_origin",
+      "target_path": "/",
+      "verdict": "real",
+      "note": "no credentials, limited impact."
+    },
+    {
+      "title": {
+        "key": "finding.no_referrer_policy.title",
+        "params": {}
+      },
+      "check_id": "headers.referrer_policy",
+      "target_path": "/",
+      "verdict": "real",
+      "note": "low-impact hardening gap."
+    },
+    {
+      "title": {
+        "key": "finding.framework_version.title",
+        "params": {}
+      },
+      "check_id": "disclosure.framework_version",
+      "target_path": "/profile",
+      "verdict": "real",
+      "note": "low-impact information disclosure."
+    },
+    {
+      "title": {
+        "key": "finding.app_version.title",
+        "params": {}
+      },
+      "check_id": "disclosure.version_field",
+      "target_path": "/rest/admin/application-version",
+      "verdict": "real",
+      "note": "low-impact information disclosure."
+    },
+    {
+      "title": {
+        "key": "finding.no_nosniff.title",
+        "params": {}
+      },
+      "check_id": "headers.nosniff",
+      "target_path": "/metrics",
+      "verdict": "real",
+      "note": "low-impact hardening gap."
+    },
+    {
+      "title": {
+        "key": "finding.weak_password_hashing.title",
+        "params": {}
+      },
+      "check_id": "disclosure.weak_password_hashing",
+      "target_path": "/rest/memories/",
+      "verdict": "real",
+      "note": "Human verdict: İdil read the Juice Shop source, copied with docker cp from her own local container; the detection code never reads it (D27). Tool kept it as potential because a 32-hex shape alone cannot prove MD5. I confirmed it in the Juice Shop build: lib/insecurity.js line 56 hashes with createHash('md5') and no salt, and models/user.js line 91 applies it to the password field. Juice Shop tags that line for its Password Strength challenge, which stays out_of_scope (it needs login attempts); the reference list was not changed. Status stays potential in the tool output."
+    },
+    {
+      "title": {
+        "key": "finding.redirect_allowlist.title",
+        "params": {}
+      },
+      "check_id": "redirect.allowlist",
+      "target_path": "/redirect?to=http://leanpub.com/juice-shop",
+      "verdict": "real",
+      "note": "Human verdict. The tool left 'is each destination still needed?' to a human. On review, the Juice Shop challenge description says these crypto-currency addresses are no longer promoted, so the allowlist holds entries that should be removed. Status stays potential in the tool output."
+    }
+  ],
+  "ghostmap_reported": 13,
+  "naive": [
+    {
+      "variant": "naive_judging",
+      "total": 118,
+      "by_class": {
+        "same_as_ghostmap": 11,
+        "duplicate": 81,
+        "dropped_by_trust": 0,
+        "existence_claim": 25,
+        "false_alarm_candidate": 1
+      },
+      "false_alarms": 1
+    },
+    {
+      "variant": "naive_context",
+      "total": 219,
+      "by_class": {
+        "same_as_ghostmap": 11,
+        "duplicate": 111,
+        "dropped_by_trust": 0,
+        "existence_claim": 25,
+        "false_alarm_candidate": 72
+      },
+      "false_alarms": 72
+    }
+  ],
+  "runtime_routes": [
+    {
+      "key": "ui.accuracy.runtime_routes",
+      "params": {
+        "count": 1,
+        "names": "Blockchain Hype"
+      }
+    }
+  ],
+  "shared_first_steps": [
+    {
+      "key": "ui.accuracy.shared_first_step.directory_listing",
+      "params": {
+        "count": 6,
+        "path": "/ftp/"
+      }
+    }
+  ],
+  "rule_changes": [
+    {
+      "key": "ui.accuracy.rule_change.d11",
+      "params": {}
+    }
+  ],
+  "notes": [
+    {
+      "key": "ui.accuracy.note.outdated_allowlist_potential",
+      "params": {}
+    }
+  ],
+  "conditions": [
+    {
+      "key": "ui.run_condition.bridged_vm",
+      "params": {}
+    },
+    {
+      "key": "ui.run_condition.loopback_only",
+      "params": {}
+    },
+    {
+      "key": "ui.run_condition.no_route_before",
+      "params": {}
+    },
+    {
+      "key": "ui.run_condition.ipv4_checked_after",
+      "params": {}
+    },
+    {
+      "key": "ui.run_condition.routes_back_after",
+      "params": {}
+    },
+    {
+      "key": "ui.run_condition.second_start_refused",
+      "params": {}
+    },
+    {
+      "key": "ui.run_condition.offline_tools_after",
+      "params": {}
+    },
+    {
+      "key": "ui.run_condition.score_board_kept",
+      "params": {}
+    }
+  ]
+}

@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-yo5fNnO/5NhAy3n1iuoMDglh67L6N8AdcLKeKmNeRws='; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>GhostMap – Security assessment report – 2026-12-18-official</title>
+<style>:root {
+  --paper: #FFFFFF;
+  --ink: #15171C;
+  --ink-2: #3B404A;
+  --ink-3: #555B66;
+  --line: #D5D8DE;
+  --line-2: #E4E6EA;
+  --high: #B42318;
+  --medium: #9A4A00;
+  --low: #3F4A5C;
+  --ghost: #0B6B50;
+  --ghost-bg: #EEF6F2;
+  --fix-bg: #F3F5F7;
+  --serif: Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif;
+  --sans: system-ui, sans-serif;
+  --mono: ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 var(--sans); }
+.page { max-width: 54rem; margin: 0 auto; padding: 1.5rem 1.5rem 4rem; }
+h1, h2, h3, .number { font-family: var(--serif); font-weight: 700; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: 2.6rem; margin: 2.5rem 0 1rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.6rem; margin: 0 0 .75rem; }
+h3 { font-size: 1.2rem; margin: 0; }
+h4 { font-size: 1rem; margin: 1.75rem 0 .5rem; }
+p { margin: 0 0 .75rem; max-width: 42rem; }
+a { color: var(--ink); text-underline-offset: .2em; }
+:focus-visible { outline: 2px solid var(--ghost); outline-offset: 3px; }
+code, .mono { font-family: var(--mono); font-size: .86em; overflow-wrap: anywhere; }
+section { border-top: 1px solid var(--line); margin-top: 3rem; padding-top: 1.5rem; }
+
+#findings { border-top: 0; margin-top: 1.5rem; }
+.id { white-space: nowrap; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; border-bottom: 1px solid var(--line); padding-bottom: .9rem; }
+.brand { display: flex; align-items: center; gap: .5rem; font-family: var(--serif); font-size: 1.15rem; font-weight: 700; }
+.logo { width: 24px; height: 26px; flex: none; }
+.report-name { color: var(--ink-3); font-size: .92rem; flex: 1 1 12rem; }
+.languages { display: flex; gap: .75rem; font-size: .92rem; }
+.languages [aria-current] { font-weight: 700; text-decoration: none; }
+.target { color: var(--ink-3); font-size: .92rem; margin: .9rem 0 0; max-width: none; }
+.lead { font-size: 1.1rem; color: var(--ink-2); }
+.warning { border-left: 3px solid var(--high); padding-left: .9rem; }
+
+.numbers { display: grid; grid-template-columns: repeat(4, 1fr); margin: 2rem 0 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.numbers div { padding: 1rem 1rem 1rem 0; }
+.numbers div + div { border-left: 1px solid var(--line-2); padding-left: 1rem; }
+.numbers dt { color: var(--ink-2); font-size: .92rem; }
+.numbers dd { margin: 0; }
+.numbers div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.number { font-size: 2.6rem; font-variant-numeric: tabular-nums; }
+.high { color: var(--high); }
+.medium { color: var(--medium); }
+.low { color: var(--low); }
+.false-alarm { color: var(--ghost); }
+
+.finding { border-top: 1px solid var(--line-2); padding: 1.5rem 0; }
+.finding:first-of-type { border-top: 0; padding-top: .5rem; }
+.finding header { display: flex; gap: .75rem; align-items: baseline; margin-bottom: .5rem; }
+.finding .index { font-family: var(--serif); color: var(--ink-3); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.finding h3 { flex: 1; }
+.rating { font-weight: 700; font-size: .95rem; white-space: nowrap; }
+.facts { color: var(--ink-3); font-family: var(--mono); font-size: .8rem; line-height: 1.7; max-width: none; overflow-wrap: anywhere; }
+.note { color: var(--ink-3); font-size: .92rem; margin-top: 1rem; }
+.tag { color: var(--ink-3); border: 1px solid var(--line); padding: 0 .3rem; font-size: .75rem; font-family: var(--sans); }
+.fix { background: var(--fix-bg); padding: .9rem 1rem; margin: .75rem 0; }
+.fix p { margin: 0; }
+.fix p + p, .fix details { margin-top: .6rem; }
+pre { font: .8rem/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; margin: .5rem 0; padding: .75rem 0 .75rem .9rem; border-left: 2px solid var(--line); }
+details { margin: .5rem 0; }
+summary { cursor: pointer; color: var(--ink-2); font-size: .95rem; padding: .2rem 0; }
+details > :not(summary) { margin-left: 1.1rem; }
+.rationale { margin: .4rem 0 .8rem 1.1rem; }
+.rationale dt { font-weight: 600; font-size: .92rem; }
+.rationale dd { margin: 0 0 .5rem; color: var(--ink-2); font-size: .95rem; max-width: 42rem; }
+ul { padding-left: 1.1rem; margin: .4rem 0 .8rem; }
+li { margin: .2rem 0; max-width: 44rem; }
+.low-list { border-bottom: 1px solid var(--line-2); }
+.low-list .finding { border-top: 1px solid var(--line-2); padding: .35rem 0; }
+.low-list .finding > details { margin: 0; }
+.low-list .line { font-size: 1rem; color: var(--ink); }
+.low-list .line .facts { margin-left: .5rem; }
+
+.ghost { background: var(--ghost-bg); padding: 1.5rem; margin-top: 3rem; border-top: 0; display: flex; gap: 1.25rem; break-inside: avoid; }
+.ghost .logo { width: 48px; height: 52px; }
+.ghost h2 { color: var(--ghost); }
+.ghost p { margin-bottom: .5rem; }
+.ghost s { color: var(--ink-2); }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; margin: .5rem 0 1rem; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .9rem .45rem 0; border-bottom: 1px solid var(--line-2); }
+th { color: var(--ink-3); font-weight: 600; border-bottom-color: var(--line); }
+td.count, th.count { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr { break-inside: avoid; }
+td details { margin: 0; }
+td details > :not(summary) { margin-left: 0; }
+.paths { list-style: none; padding: 0; margin: .3rem 0; }
+
+.bottom { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem 2rem; font-size: .92rem; color: var(--ink-2); }
+.bottom h2 { font-size: 1.1rem; }
+.versions { color: var(--ink-3); font-size: .85rem; margin-top: 2rem; max-width: none; }
+
+@media (max-width: 42rem) {
+  h1 { font-size: 2rem; }
+  .numbers { grid-template-columns: repeat(2, 1fr); }
+  .numbers div:nth-child(3) { border-left: 0; padding-left: 0; }
+  .numbers div:nth-child(n + 3) { border-top: 1px solid var(--line-2); }
+  .bottom { grid-template-columns: 1fr; }
+  .ghost { flex-direction: column; }
+}
+
+@media print {
+  @page { margin: 18mm 16mm; }
+  html { font-size: 9.5pt; }
+  .page { max-width: none; padding: 0; }
+  .languages { display: none; }
+  h1 { margin-top: 1rem; }
+  h2, h3, h4, summary { break-after: avoid; }
+  /* A finding stays in one piece up to its correction; the reasons may continue on the next page. */
+  .core, .low-list .finding, .ghost, .fix, pre, .rationale dd { break-inside: avoid; }
+  .rationale dt { break-after: avoid; }
+  .ghost, .fix { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  /* Paper cannot be opened: show the reasons and the correction, leave out the long lists. */
+  .finding details::details-content { content-visibility: visible; block-size: auto; }
+  .finding details.long::details-content { content-visibility: hidden; block-size: 0; }
+}
+table.fields td { vertical-align: top; }
+td.blackout { color: var(--ink); letter-spacing: -.05em; white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+td.sensitive { color: var(--high); font-weight: 600; }</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+<span class="brand"><svg class="logo" viewBox="0 0 24 26" width="24" height="26" aria-hidden="true" focusable="false"><path d="M12 2C6.5 2 4 6 4 11v12l2.7-2 2.6 2 2.7-2 2.7 2 2.6-2L20 23V11c0-5-2.5-9-8-9z" fill="none" stroke="#15171C" stroke-width="1.8"/><circle cx="9.5" cy="11" r="1.4" fill="#15171C"/><circle cx="14.5" cy="11" r="1.4" fill="#15171C"/></svg>GhostMap</span>
+<span class="report-name">Security assessment report · 2026-12-18</span>
+<nav class="languages" aria-label="Language">
+<a href="report.en.html" lang="en" hreflang="en" aria-current="page">EN</a>
+<a href="report.tr.html" lang="tr" hreflang="tr">TR</a>
+</nav>
+</header>
+<main>
+<p class="target">Target: <code>http://127.0.0.1:3000/</code> · Official run · <code>2026-12-18-official</code></p>
+<h1>11 findings, and 1 false alarm we ruled out</h1>
+
+
+
+
+<p class="lead">GhostMap read 18 JavaScript files of the application and found 329 possible addresses in them. It then requested 47 of 47 approved addresses, without logging in and only with reading requests (GET or HEAD). Every judgement below names the rules and the evidence behind it. 2 more observations are not certain and are listed separately.</p>
+<dl class="numbers">
+<div><dt>High</dt><dd class="number high">3</dd></div>
+<div><dt>Medium</dt><dd class="number medium">3</dd></div>
+<div><dt>Low</dt><dd class="number low">5</dd></div>
+<div><dt>False alarms avoided</dt><dd class="number false-alarm">1</dd></div>
+</dl>
+
+<section id="findings">
+<h2>Findings</h2>
+<article class="finding" id="f-finding-directory_listing-title-ftp-">
+<div class="core">
+<header><span class="index">1</span><h3>Directory listing</h3><span class="rating high">High</span></header>
+<p>The server lists the files of a folder to anyone. GhostMap recorded only their names and never requested the files.</p>
+
+<h5>Listed names</h5>
+<p>11 entries are listed; 4 of them look sensitive.</p><table class="fields">
+<tr><td><code>quarantine</code></td><td>–</td><td class="note">name only; the file is never requested</td></tr>
+<tr><td><code>acquisitions.md</code></td><td>–</td><td class="note">name only; the file is never requested</td></tr>
+<tr><td><code>announcement_encrypted.md</code></td><td>–</td><td class="note">name only; the file is never requested</td></tr>
+<tr><td><code>coupons_2013.md.bak</code></td><td class="sensitive">looks sensitive</td><td class="note">name only; the file is never requested</td></tr>
+<tr><td><code>eastere.gg</code></td><td>–</td><td class="note">name only; the file is never requested</td></tr>
+<tr><td><code>encrypt.pyc</code></td><td>–</td><td class="note">name only; the file is never requested</td></tr>
+<tr><td><code>incident-support.kdbx</code></td><td class="sensitive">looks sensitive</td><td class="note">name only; the file is never requested</td></tr>
+<tr><td><code>legal.md</code></td><td>–</td><td class="note">name only; the file is never requested</td></tr>
+<tr><td><code>package-lock.json.bak</code></td><td class="sensitive">looks sensitive</td><td class="note">name only; the file is never requested</td></tr>
+<tr><td><code>package.json.bak</code></td><td class="sensitive">looks sensitive</td><td class="note">name only; the file is never requested</td></tr>
+<tr><td><code>suspicious_errors.yml</code></td><td>–</td><td class="note">name only; the file is never requested</td></tr>
+</table>
+
+
+
+<p class="facts">/ftp/ · confidence high · <span class="id">T-CONF-1</span> <span class="id">T-IMP-43</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-14</span></p>
+<div class="fix">
+<p><strong>Fix:</strong> Disable directory listing and move files that must not be public out of the web root.</p>
+<details>
+<summary>Example:</summary>
+<p class="facts">T-REM-15</p>
+<p>Do not use <code>serve-index</code> in Express; nginx <code>autoindex off</code>; Apache <code>Options -Indexes</code>.</p>
+</details>
+</div>
+</div>
+<details>
+<summary>Why this rating</summary>
+<dl class="rationale">
+<dt>Confidence</dt>
+<dd>Same status code and same result of the check in 2 of 2 requests. </dd>
+<dt>Impact</dt>
+<dd>What is at risk can be seen concretely. </dd>
+<dt>Status</dt>
+<dd>The evidence shows the problem directly, with high confidence. File contents were deliberately not requested (D29). </dd>
+<dt>Observed</dt>
+<dd>The answer is a directory listing: anyone can see the names of the files in this folder. GhostMap never requests the listed files (D29). </dd>
+<dt>Evidence</dt>
+<dd class="mono"><span class="id">E-0059</span>, <span class="id">E-0106</span></dd>
+<dt>Found in the JavaScript at</dt>
+<dd class="mono">derived from <code>/ftp/legal.md</code> (<code>about.component-IIqZi-j4.js:85644</code>)</dd>
+</dl>
+</details>
+
+</article>
+
+<article class="finding" id="f-finding-security_answers-title-rest-admin-application-configuration">
+<div class="core">
+<header><span class="index">2</span><h3>Answers to security questions are public</h3><span class="rating high">High</span></header>
+<p>The public configuration of the application contains these filled fields: <code>geoStalkingMetaSecurityAnswer, geoStalkingVisualSecurityAnswer</code>. Answers to security questions are often used to reset a password, so they belong on the server only.</p>
+<h5>Sensitive fields</h5>
+<table class="fields">
+<tr><td><code>config.memories[].geoStalkingMetaSecurityAnswer</code></td>
+<td class="blackout" title="value blacked out, never stored"><span aria-hidden="true">████████</span><span class="sr">value blacked out, never stored</span></td>
+<td>filled · other text</td>
+</tr>
+<tr><td><code>config.memories[].geoStalkingVisualSecurityAnswer</code></td>
+<td class="blackout" title="value blacked out, never stored"><span aria-hidden="true">████████</span><span class="sr">value blacked out, never stored</span></td>
+<td>filled · other text</td>
+</tr>
+</table>
+
+
+
+<p>Also part of this finding:</p>
+<ul>
+<li>CORS allows any origin to read the response. <span class="mono">/rest/admin/application-configuration · <span class="id">E-0021</span>, <span class="id">E-0068</span></span></li>
+<li>A response with sensitive fields has neither <code>no-store</code> nor <code>private</code> with <code>no-cache</code>. <span class="mono">/rest/admin/application-configuration · <span class="id">E-0021</span>, <span class="id">E-0068</span></span></li>
+</ul>
+
+<p class="facts">/rest/admin/application-configuration · confidence high · <span class="id">T-CONF-1</span> <span class="id">T-CONF-8</span> <span class="id">T-IMP-1</span> <span class="id">T-IMP-12</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-2</span> <span class="id">T-IMP-11</span></p>
+<div class="fix">
+<p><strong>Fix:</strong> Keep the answers to security questions on the server. Build the public configuration from an allow-list of keys, so that a new key stays private until somebody releases it.</p>
+<p>Tell browsers and proxies not to store responses with sensitive data.</p>
+<details>
+<summary>Example (Express/Node):</summary>
+<p class="facts">T-REM-2</p>
+<pre>const { name, logo } = config.get(&#39;application&#39;)
+res.json({ config: { application: { name, logo } } })</pre>
+<p class="facts">T-REM-3</p>
+<p><code>res.set(&#39;Cache-Control&#39;, &#39;no-store&#39;)</code></p>
+</details>
+</div>
+</div>
+<details>
+<summary>Why this rating</summary>
+<dl class="rationale">
+<dt>Confidence</dt>
+<dd>Same status code and same result of the check in 2 of 2 requests. Not all fields were recorded, but a problem that was seen stays observed. </dd>
+<dt>Impact</dt>
+<dd>Anyone can read the data. Readable without a session. Filled fields: <code>config.memories[].geoStalkingMetaSecurityAnswer, config.memories[].geoStalkingVisualSecurityAnswer</code>. Two factors increase the impact: CORS <code>*</code> and no <code>no-store</code>. Any website can read the data through the browser of a visitor, and the data can stay in a cache. CORS <code>*</code> matters most where only the visitor can reach the server (local network, localhost); otherwise an attacker can read the data directly. </dd>
+<dt>Status</dt>
+<dd>The evidence shows the problem directly, with high confidence. </dd>
+<dt>Observed</dt>
+<dd>The response has fields with sensitive names. Values are not stored: a filled field may also hold a masked or sample value. Filled: <code>config.memories[].geoStalkingMetaSecurityAnswer, config.memories[].geoStalkingVisualSecurityAnswer</code>. </dd>
+<dt>Evidence</dt>
+<dd class="mono"><span class="id">E-0021</span>, <span class="id">E-0068</span></dd>
+<dt>Found in the JavaScript at</dt>
+<dd class="mono">main.js:455151, hacking-instructor-DbmTMcjp.js:2272, hacking-instructor-DbmTMcjp.js:3328</dd>
+</dl>
+</details>
+
+</article>
+
+<article class="finding" id="f-finding-user_data-title-rest-memories-">
+<div class="core">
+<header><span class="index">3</span><h3>User data can be read without logging in</h3><span class="rating high">High</span></header>
+<p>The server sends user records to anyone who asks. These fields with sensitive names are filled: <code>deluxeToken, email, password</code>. GhostMap does not store the values; it records only their shape (for example, an MD5-like hash), so it cannot confirm what they contain.</p>
+<h5>Sensitive fields</h5>
+<table class="fields">
+<tr><td><code>data[].User.deluxeToken</code></td>
+<td class="blackout" title="value blacked out, never stored"><span aria-hidden="true">████████</span><span class="sr">value blacked out, never stored</span></td>
+<td>filled · looks like a hex hash (SHA-256-like)</td>
+</tr>
+<tr><td><code>data[].User.email</code></td>
+<td class="blackout" title="value blacked out, never stored"><span aria-hidden="true">████████</span><span class="sr">value blacked out, never stored</span></td>
+<td>filled · looks like an email address</td>
+</tr>
+<tr><td><code>data[].User.lastLoginIp</code></td>
+<td>—</td><td>empty</td></tr>
+<tr><td><code>data[].User.password</code></td>
+<td class="blackout" title="value blacked out, never stored"><span aria-hidden="true">████████</span><span class="sr">value blacked out, never stored</span></td>
+<td>filled · looks like a hex hash (MD5-like)</td>
+</tr>
+<tr><td><code>data[].User.totpSecret</code></td>
+<td>—</td><td>empty</td></tr>
+</table>
+
+
+<p class="related">Related finding: <a href="#f-finding-weak_password_hashing-title-rest-memories-">Weak password hashing</a> <span class="mono">/rest/memories/</span></p>
+
+<p>Also part of this finding:</p>
+<ul>
+<li>CORS allows any origin to read the response. <span class="mono">/rest/memories/ · <span class="id">E-0052</span>, <span class="id">E-0099</span></span></li>
+<li>A response with sensitive fields has neither <code>no-store</code> nor <code>private</code> with <code>no-cache</code>. <span class="mono">/rest/memories/ · <span class="id">E-0052</span>, <span class="id">E-0099</span></span></li>
+</ul>
+
+<p class="facts">/rest/memories/ · confidence high · <span class="id">T-CONF-1</span> <span class="id">T-IMP-1</span> <span class="id">T-IMP-12</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-1</span> <span class="id">T-IMP-11</span></p>
+<div class="fix">
+<p><strong>Fix:</strong> Require a session for the endpoint. Return only the fields that the page needs, chosen with an allow-list; never return the complete user record.</p>
+<p>Tell browsers and proxies not to store responses with sensitive data.</p>
+<details>
+<summary>Example (Express/Node):</summary>
+<p class="facts">T-REM-1</p>
+<pre>app.get(&#39;/rest/memories&#39;, requireLogin, async (req, res) =&gt; {
+  const memories = await Memory.findAll({
+    include: [{ model: User, attributes: [&#39;id&#39;, &#39;username&#39;, &#39;profileImage&#39;] }]
+  })
+  res.set(&#39;Cache-Control&#39;, &#39;no-store&#39;).json({ status: &#39;success&#39;, data: memories })
+})</pre>
+<p class="facts">T-REM-3</p>
+<p><code>res.set(&#39;Cache-Control&#39;, &#39;no-store&#39;)</code></p>
+</details>
+</div>
+</div>
+<details>
+<summary>Why this rating</summary>
+<dl class="rationale">
+<dt>Confidence</dt>
+<dd>Same status code and same result of the check in 2 of 2 requests. </dd>
+<dt>Impact</dt>
+<dd>Anyone can read the data. Readable without a session. Filled fields: <code>data[].User.deluxeToken, data[].User.email, data[].User.password</code>. The password field looks like an MD5-like hash; that it really is a hash was not verified (see: Weak password hashing). Two factors increase the impact: CORS <code>*</code> and no <code>no-store</code>. Any website can read the data through the browser of a visitor, and the data can stay in a cache. CORS <code>*</code> matters most where only the visitor can reach the server (local network, localhost); otherwise an attacker can read the data directly. </dd>
+<dt>Status</dt>
+<dd>The evidence shows the problem directly, with high confidence. </dd>
+<dt>Observed</dt>
+<dd>The response has fields with sensitive names. Values are not stored: a filled field may also hold a masked or sample value. Filled: <code>data[].User.deluxeToken, data[].User.email, data[].User.password</code>. Empty in every record: <code>data[].User.lastLoginIp, data[].User.totpSecret</code>. </dd>
+<dt>Evidence</dt>
+<dd class="mono"><span class="id">E-0052</span>, <span class="id">E-0099</span></dd>
+<dt>Found in the JavaScript at</dt>
+<dd class="mono">main.js:1138717</dd>
+</dl>
+</details>
+
+</article>
+
+<article class="finding" id="f-finding-verbose_errors-title-rest-ghostmap-canary-d406c3d9f99a25ae">
+<div class="core">
+<header><span class="index">4</span><h3>Error pages reveal how the server is built</h3><span class="rating medium">Medium</span></header>
+<p>When something goes wrong, the server answers with a stack trace: file paths, line numbers and names of the software. An unknown address is enough to see it.</p>
+
+
+
+<p>Also part of this finding:</p>
+<ul>
+<li>Access is denied with status 500 (&#34;Blocked illegal activity&#34;). <span class="mono">/dataerasure · <span class="id">E-0017</span>, <span class="id">E-0064</span></span></li>
+<li>Access is denied with status 500 (&#34;Blocked illegal activity&#34;). <span class="mono">/profile · <span class="id">E-0019</span>, <span class="id">E-0066</span></span></li>
+<li>Access is denied with status 500 (&#34;Blocked illegal activity&#34;). <span class="mono">/rest/order-history · <span class="id">E-0053</span>, <span class="id">E-0100</span></span></li>
+</ul>
+
+<p class="facts">any unknown <code>/rest</code> or <code>/api</code> path · 12 paths · confidence high · <span class="id">T-CONF-1</span> <span class="id">T-IMP-3</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-4</span> <span class="id">T-GRP-6</span> <span class="id">T-GRP-9</span></p>
+<div class="fix">
+<p><strong>Fix:</strong> Write error details only to the server log and send users a general message. Do not use development error pages in production. Answer unknown paths with 404 and denied access with 403.</p>
+<p>Error pages must not contain the name and version of the framework.</p>
+<details>
+<summary>Example (Express/Node):</summary>
+<p class="facts">T-REM-5</p>
+<p>replace the <code>errorhandler</code> package, which is meant for development, with your own handler:</p>
+<pre>app.use((err, req, res, next) =&gt; {
+  logger.error(err)
+  res.status(err.status ?? 500).json({ error: &#39;Internal error&#39; })
+})</pre>
+<p class="facts">T-REM-6</p>
+<p>the error handler of T-REM-5 solves this too.</p>
+</details>
+</div>
+</div>
+<details>
+<summary>Why this rating</summary>
+<dl class="rationale">
+<dt>Confidence</dt>
+<dd>Same status code and same result of the check in 2 of 2 requests. </dd>
+<dt>Impact</dt>
+<dd>Anyone without a session can trigger it with an unknown <code>/rest</code> or <code>/api</code> path, and it shows the internal structure (file paths, framework). </dd>
+<dt>Status</dt>
+<dd>The evidence shows the problem directly, with high confidence. </dd>
+<dt>Observed</dt>
+<dd>The error response contains a stack trace: <code>JavaScript</code>. </dd>
+<dt>Evidence</dt>
+<dd class="mono"><span class="id">E-0008</span></dd>
+</dl>
+</details>
+<details class="long">
+<summary>All paths and evidence (12)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Path</th><th>Result</th><th>Impact</th><th>Confidence</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr><td><code>/dataerasure</code></td><td>The error response contains a stack trace: <code>JavaScript</code>.</td><td class="medium">Medium</td><td>confidence high</td><td class="mono"><span class="id">E-0017</span>, <span class="id">E-0064</span></td></tr>
+<tr><td><code>/rest/order-history</code></td><td>The error response contains a stack trace: <code>JavaScript</code>.</td><td class="medium">Medium</td><td>confidence high</td><td class="mono"><span class="id">E-0053</span>, <span class="id">E-0100</span></td></tr>
+<tr><td><code>/dataerasure</code></td><td>The error response names a framework and its version.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0017</span>, <span class="id">E-0064</span></td></tr>
+<tr><td><code>/rest/order-history</code></td><td>The error response names a framework and its version.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0053</span>, <span class="id">E-0100</span></td></tr>
+<tr><td><code>/rest/ghostmap-canary-…</code> <span class="tag">canary</span></td><td>The error response contains a stack trace: <code>JavaScript</code>.</td><td class="medium">Medium</td><td>confidence high</td><td class="mono"><span class="id">E-0008</span></td></tr>
+<tr><td><code>/rest/ghostmap-canary-…</code> <span class="tag">canary</span></td><td>The error response contains a stack trace: <code>JavaScript</code>.</td><td class="medium">Medium</td><td>confidence high</td><td class="mono"><span class="id">E-0009</span></td></tr>
+<tr><td><code>/api/ghostmap-canary-…</code> <span class="tag">canary</span></td><td>The error response contains a stack trace: <code>JavaScript</code>.</td><td class="medium">Medium</td><td>confidence high</td><td class="mono"><span class="id">E-0010</span></td></tr>
+<tr><td><code>/api/ghostmap-canary-…</code> <span class="tag">canary</span></td><td>The error response contains a stack trace: <code>JavaScript</code>.</td><td class="medium">Medium</td><td>confidence high</td><td class="mono"><span class="id">E-0011</span></td></tr>
+<tr><td><code>/rest/ghostmap-canary-…</code> <span class="tag">canary</span></td><td>The error response names a framework and its version.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0008</span></td></tr>
+<tr><td><code>/rest/ghostmap-canary-…</code> <span class="tag">canary</span></td><td>The error response names a framework and its version.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0009</span></td></tr>
+<tr><td><code>/api/ghostmap-canary-…</code> <span class="tag">canary</span></td><td>The error response names a framework and its version.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0010</span></td></tr>
+<tr><td><code>/api/ghostmap-canary-…</code> <span class="tag">canary</span></td><td>The error response names a framework and its version.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0011</span></td></tr>
+</tbody>
+</table></div>
+</details>
+
+</article>
+
+<article class="finding" id="f-finding-no_csp-title-">
+<div class="core">
+<header><span class="index">5</span><h3>The browser gets no rules about which scripts may run</h3><span class="rating medium">Medium</span></header>
+<p>The pages are sent without an enforced Content-Security-Policy (CSP). If somebody manages to inject a script, nothing else in the browser stops it.</p>
+
+
+
+
+<p class="facts">/ · 10 paths · confidence high · <span class="id">T-CONF-1</span> <span class="id">T-CONF-7</span> <span class="id">T-IMP-5</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-7</span> <span class="id">T-GRP-9</span></p>
+<div class="fix">
+<p><strong>Fix:</strong> Allow scripts and other content only from known sources. Start in report-only mode, correct the reported places, then enforce the policy.</p>
+<details>
+<summary>Example (Express/Node):</summary>
+<p class="facts">T-REM-9</p>
+<pre>app.use(helmet.contentSecurityPolicy({
+  directives: {
+    defaultSrc: [&#34;&#39;self&#39;&#34;],
+    scriptSrc: [&#34;&#39;self&#39;&#34;],
+    objectSrc: [&#34;&#39;none&#39;&#34;],
+    baseUri: [&#34;&#39;self&#39;&#34;],
+    frameAncestors: [&#34;&#39;self&#39;&#34;],
+    upgradeInsecureRequests: null // only while the application runs over HTTP
+  },
+  reportOnly: true // remove after testing
+}))</pre>
+<p><strong>Note:</strong> Angular applications may use inline styles. If a policy has no <code>style-src</code>, browsers fall back to <code>default-src</code>; with <code>&#39;self&#39;</code> they then block inline styles. Look especially for style violations while testing with <code>reportOnly</code>. helmet 5 and later adds its own defaults to this example, including a <code>style-src</code> that allows inline styles. With <code>useDefaults: false</code>, an older helmet or another technology, the fallback applies. (This behaviour of helmet was not tested.)</p>
+</details>
+</div>
+</div>
+<details>
+<summary>Why this rating</summary>
+<dl class="rationale">
+<dt>Confidence</dt>
+<dd>Same status code and same result of the check in 3 of 3 requests. The canary requests returned the identical page. </dd>
+<dt>Impact</dt>
+<dd>The main application page has no additional layer against XSS. </dd>
+<dt>Status</dt>
+<dd>The evidence shows the problem directly, with high confidence. </dd>
+<dt>Observed</dt>
+<dd>No Content-Security-Policy. </dd>
+<dt>Evidence</dt>
+<dd class="mono"><span class="id">E-0003</span>, <span class="id">E-0006</span>, <span class="id">E-0007</span></dd>
+</dl>
+</details>
+<details class="long">
+<summary>All paths and evidence (10)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Path</th><th>Result</th><th>Impact</th><th>Confidence</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr><td><code>/</code></td><td>No Content-Security-Policy.</td><td class="medium">Medium</td><td>confidence high</td><td class="mono"><span class="id">E-0003</span>, <span class="id">E-0006</span>, <span class="id">E-0007</span></td></tr>
+<tr><td><code>/dataerasure</code></td><td>No Content-Security-Policy.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0017</span>, <span class="id">E-0064</span></td></tr>
+<tr><td><code>/profile</code></td><td>No Content-Security-Policy.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0019</span>, <span class="id">E-0066</span></td></tr>
+<tr><td><code>/rest/2fa/status</code></td><td>No Content-Security-Policy.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0020</span>, <span class="id">E-0067</span></td></tr>
+<tr><td><code>/rest/image-captcha/</code></td><td>No Content-Security-Policy.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0027</span>, <span class="id">E-0074</span></td></tr>
+<tr><td><code>/rest/user/authentication-details/</code></td><td>No Content-Security-Policy.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0030</span>, <span class="id">E-0077</span></td></tr>
+<tr><td><code>/rest/order-history</code></td><td>No Content-Security-Policy.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0053</span>, <span class="id">E-0100</span></td></tr>
+<tr><td><code>/rest/passkey/credentials</code></td><td>No Content-Security-Policy.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0055</span>, <span class="id">E-0102</span></td></tr>
+<tr><td><code>/rest/passkey/register-options</code></td><td>No Content-Security-Policy.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0056</span>, <span class="id">E-0103</span></td></tr>
+<tr><td><code>/ftp/</code></td><td>No Content-Security-Policy.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0059</span>, <span class="id">E-0106</span></td></tr>
+</tbody>
+</table></div>
+</details>
+
+</article>
+
+<article class="finding" id="f-finding-challenge_answer-title-rest-captcha-">
+<div class="core">
+<header><span class="index">6</span><h3>The captcha sends its own answer along</h3><span class="rating medium">Medium</span></header>
+<p>The response with the captcha question also contains a filled answer field. A script can read it without solving anything.</p>
+
+
+
+
+<p class="facts">/rest/captcha/ · confidence high · <span class="id">T-CONF-1</span> <span class="id">T-CONF-7</span> <span class="id">T-IMP-4</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-11</span></p>
+<div class="fix">
+<p><strong>Fix:</strong> Never send the answer to the client. Keep it on the server with the ID of the challenge, accept it only once and let it expire.</p>
+<details>
+<summary>Example (Express/Node):</summary>
+<p class="facts">T-REM-8</p>
+<pre>const id = crypto.randomUUID()
+challenges.set(id, { answer, expires: Date.now() + 120_000 }) // delete the entry at the first check
+res.json({ captchaId: id, captcha: question })</pre>
+</details>
+</div>
+</div>
+<details>
+<summary>Why this rating</summary>
+<dl class="rationale">
+<dt>Confidence</dt>
+<dd>Same status code and same result of the check in 3 of 3 requests. The body varies, the checked property does not. </dd>
+<dt>Impact</dt>
+<dd>A script can read the answer from the same response. </dd>
+<dt>Status</dt>
+<dd>The evidence shows the problem directly, with high confidence. </dd>
+<dt>Observed</dt>
+<dd>The answer is sent together with the captcha question. </dd>
+<dt>Evidence</dt>
+<dd class="mono"><span class="id">E-0051</span>, <span class="id">E-0098</span>, <span class="id">E-0109</span></dd>
+<dt>Found in the JavaScript at</dt>
+<dd class="mono">main.js:903897</dd>
+</dl>
+</details>
+
+</article>
+
+<h4>Low impact</h4>
+<div class="low-list">
+<article class="finding" id="f-finding-any_origin-title-"><details>
+<summary class="line"><span class="index">7</span> Any website may read the responses of the server <span class="facts">47 paths</span></summary>
+<p>The CORS header allows every origin (<code>*</code>). Browsers send no cookies in this case, so the risk is low for data that is public anyway.</p>
+
+
+
+
+<p class="facts">/ · 47 paths · confidence high · <span class="id">T-CONF-1</span> <span class="id">T-CONF-7</span> <span class="id">T-IMP-10</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-3</span></p>
+<div class="fix">
+<p><strong>Fix:</strong> Send no CORS header if no other site needs the API. Otherwise allow only known origins from a fixed list; never <code>*</code>, <code>null</code> or the origin of the request without a check.</p>
+<details>
+<summary>Example (Express/Node):</summary>
+<p class="facts">T-REM-4</p>
+<p><code>app.use(cors({ origin: [&#39;https://shop.example&#39;] }))</code></p>
+</details>
+</div>
+<details>
+<summary>Why this rating</summary>
+<dl class="rationale">
+<dt>Confidence</dt>
+<dd>Same status code and same result of the check in 3 of 3 requests. The canary requests returned the identical page. </dd>
+<dt>Impact</dt>
+<dd>Browsers do not send cookies to such endpoints cross-origin. </dd>
+<dt>Status</dt>
+<dd>The evidence shows the problem directly, with high confidence. </dd>
+<dt>Observed</dt>
+<dd>CORS allows any origin to read the response. <code>Access-Control-Allow-Origin: *</code> without credentials: browsers do not send cookies to such endpoints cross-origin. GhostMap sends no <code>Origin</code> header, so it was not tested whether the server reflects the origin. </dd>
+<dt>Evidence</dt>
+<dd class="mono"><span class="id">E-0003</span>, <span class="id">E-0006</span>, <span class="id">E-0007</span></dd>
+</dl>
+</details>
+<details class="long">
+<summary>All paths and evidence (47)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Path</th><th>Result</th><th>Impact</th><th>Confidence</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr><td><code>/</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0003</span>, <span class="id">E-0006</span>, <span class="id">E-0007</span></td></tr>
+<tr><td><code>/.well-known/csaf/provider-metadata.json</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0013</span>, <span class="id">E-0060</span></td></tr>
+<tr><td><code>/.well-known/security.txt</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0014</span>, <span class="id">E-0061</span></td></tr>
+<tr><td><code>/api/Challenges/</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0015</span>, <span class="id">E-0062</span></td></tr>
+<tr><td><code>/api/Challenges/?key=nftMintChallenge</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0016</span>, <span class="id">E-0063</span></td></tr>
+<tr><td><code>/dataerasure</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0017</span>, <span class="id">E-0064</span></td></tr>
+<tr><td><code>/profile</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0019</span>, <span class="id">E-0066</span></td></tr>
+<tr><td><code>/rest/2fa/status</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0020</span>, <span class="id">E-0067</span></td></tr>
+<tr><td><code>/rest/admin/application-configuration</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0021</span>, <span class="id">E-0068</span></td></tr>
+<tr><td><code>/rest/continue-code</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0022</span>, <span class="id">E-0069</span></td></tr>
+<tr><td><code>/rest/continue-code-findIt</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0023</span>, <span class="id">E-0070</span></td></tr>
+<tr><td><code>/rest/continue-code-fixIt</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0024</span>, <span class="id">E-0071</span></td></tr>
+<tr><td><code>/rest/country-mapping</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0025</span>, <span class="id">E-0072</span></td></tr>
+<tr><td><code>/rest/deluxe-membership</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0026</span>, <span class="id">E-0073</span></td></tr>
+<tr><td><code>/rest/image-captcha/</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0027</span>, <span class="id">E-0074</span></td></tr>
+<tr><td><code>/rest/languages</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0028</span>, <span class="id">E-0075</span>, <span class="id">E-0108</span></td></tr>
+<tr><td><code>/rest/tags</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0029</span>, <span class="id">E-0076</span></td></tr>
+<tr><td><code>/rest/user/authentication-details/</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0030</span>, <span class="id">E-0077</span></td></tr>
+<tr><td><code>/robots.txt</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0031</span>, <span class="id">E-0078</span></td></tr>
+<tr><td><code>/api/Addresss</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0032</span>, <span class="id">E-0079</span></td></tr>
+<tr><td><code>/api/Cards</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0033</span>, <span class="id">E-0080</span></td></tr>
+<tr><td><code>/api/Deliverys</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0034</span>, <span class="id">E-0081</span></td></tr>
+<tr><td><code>/api/Feedbacks/</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0035</span>, <span class="id">E-0082</span></td></tr>
+<tr><td><code>/api/Hints/</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0036</span>, <span class="id">E-0083</span></td></tr>
+<tr><td><code>/api/Products/</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0037</span>, <span class="id">E-0084</span></td></tr>
+<tr><td><code>/api/Quantitys/</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0038</span>, <span class="id">E-0085</span></td></tr>
+<tr><td><code>/api/Recycles/</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0039</span>, <span class="id">E-0086</span></td></tr>
+<tr><td><code>/api/SecurityQuestions/</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0040</span>, <span class="id">E-0087</span></td></tr>
+<tr><td><code>/ftp/legal.md</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0041</span>, <span class="id">E-0088</span></td></tr>
+<tr><td><code>/redirect?to=http://leanpub.com/juice-shop</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0042</span>, <span class="id">E-0089</span></td></tr>
+<tr><td><code>/redirect?to=http://shop.spreadshirt.com/juiceshop</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0043</span>, <span class="id">E-0090</span></td></tr>
+<tr><td><code>/redirect?to=http://shop.spreadshirt.de/juiceshop</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0044</span>, <span class="id">E-0091</span></td></tr>
+<tr><td><code>/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0045</span>, <span class="id">E-0092</span></td></tr>
+<tr><td><code>/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0046</span>, <span class="id">E-0093</span></td></tr>
+<tr><td><code>/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0047</span>, <span class="id">E-0094</span></td></tr>
+<tr><td><code>/redirect?to=https://github.com/juice-shop/juice-shop</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0048</span>, <span class="id">E-0095</span></td></tr>
+<tr><td><code>/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0049</span>, <span class="id">E-0096</span></td></tr>
+<tr><td><code>/rest/admin/application-version</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0050</span>, <span class="id">E-0097</span></td></tr>
+<tr><td><code>/rest/captcha/</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0051</span>, <span class="id">E-0098</span>, <span class="id">E-0109</span></td></tr>
+<tr><td><code>/rest/memories/</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0052</span>, <span class="id">E-0099</span></td></tr>
+<tr><td><code>/rest/order-history</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0053</span>, <span class="id">E-0100</span></td></tr>
+<tr><td><code>/rest/order-history/orders</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0054</span>, <span class="id">E-0101</span></td></tr>
+<tr><td><code>/rest/passkey/credentials</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0055</span>, <span class="id">E-0102</span></td></tr>
+<tr><td><code>/rest/passkey/register-options</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0056</span>, <span class="id">E-0103</span></td></tr>
+<tr><td><code>/rest/wallet/balance</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0057</span>, <span class="id">E-0104</span></td></tr>
+<tr><td><code>/rest/web3/nftUnlocked</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0058</span>, <span class="id">E-0105</span></td></tr>
+<tr><td><code>/ftp/</code></td><td>CORS allows any origin to read the response.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0059</span>, <span class="id">E-0106</span></td></tr>
+</tbody>
+</table></div>
+</details>
+
+</details></article>
+<article class="finding" id="f-finding-no_referrer_policy-title-"><details>
+<summary class="line"><span class="index">8</span> The pages do not say how much of their address they share <span class="facts">10 paths</span></summary>
+<p>The header <code>Referrer-Policy</code> is missing. Current browsers then use a safe default, so the risk is low.</p>
+
+
+
+
+<p class="facts">/ · 10 paths · confidence high · <span class="id">T-CONF-1</span> <span class="id">T-CONF-7</span> <span class="id">T-IMP-9</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-8</span></p>
+<div class="fix">
+<p><strong>Fix:</strong> Send other sites at most the origin, never the full address.</p>
+<details>
+<summary>Example (Express/Node):</summary>
+<p class="facts">T-REM-10</p>
+<p><code>app.use(helmet.referrerPolicy({ policy: &#39;strict-origin-when-cross-origin&#39; }))</code></p>
+</details>
+</div>
+<details>
+<summary>Why this rating</summary>
+<dl class="rationale">
+<dt>Confidence</dt>
+<dd>Same status code and same result of the check in 3 of 3 requests. The canary requests returned the identical page. </dd>
+<dt>Impact</dt>
+<dd>The default of current browsers is safe. </dd>
+<dt>Status</dt>
+<dd>The evidence shows the problem directly, with high confidence. </dd>
+<dt>Observed</dt>
+<dd>No valid <code>Referrer-Policy</code>. Without this header, current browsers use <code>strict-origin-when-cross-origin</code>. </dd>
+<dt>Evidence</dt>
+<dd class="mono"><span class="id">E-0003</span>, <span class="id">E-0006</span>, <span class="id">E-0007</span></dd>
+</dl>
+</details>
+<details class="long">
+<summary>All paths and evidence (10)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Path</th><th>Result</th><th>Impact</th><th>Confidence</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr><td><code>/</code></td><td>No valid <code>Referrer-Policy</code>.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0003</span>, <span class="id">E-0006</span>, <span class="id">E-0007</span></td></tr>
+<tr><td><code>/dataerasure</code></td><td>No valid <code>Referrer-Policy</code>.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0017</span>, <span class="id">E-0064</span></td></tr>
+<tr><td><code>/profile</code></td><td>No valid <code>Referrer-Policy</code>.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0019</span>, <span class="id">E-0066</span></td></tr>
+<tr><td><code>/rest/2fa/status</code></td><td>No valid <code>Referrer-Policy</code>.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0020</span>, <span class="id">E-0067</span></td></tr>
+<tr><td><code>/rest/image-captcha/</code></td><td>No valid <code>Referrer-Policy</code>.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0027</span>, <span class="id">E-0074</span></td></tr>
+<tr><td><code>/rest/user/authentication-details/</code></td><td>No valid <code>Referrer-Policy</code>.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0030</span>, <span class="id">E-0077</span></td></tr>
+<tr><td><code>/rest/order-history</code></td><td>No valid <code>Referrer-Policy</code>.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0053</span>, <span class="id">E-0100</span></td></tr>
+<tr><td><code>/rest/passkey/credentials</code></td><td>No valid <code>Referrer-Policy</code>.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0055</span>, <span class="id">E-0102</span></td></tr>
+<tr><td><code>/rest/passkey/register-options</code></td><td>No valid <code>Referrer-Policy</code>.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0056</span>, <span class="id">E-0103</span></td></tr>
+<tr><td><code>/ftp/</code></td><td>No valid <code>Referrer-Policy</code>.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0059</span>, <span class="id">E-0106</span></td></tr>
+</tbody>
+</table></div>
+</details>
+
+</details></article>
+<article class="finding" id="f-finding-framework_version-title-profile"><details>
+<summary class="line"><span class="index">9</span> Error pages name the framework and its version <span class="facts">5 paths</span></summary>
+<p>These error pages contain no stack trace, but they show the name and version of the framework.</p>
+
+
+
+
+<p class="facts">/profile · 5 paths · confidence high · <span class="id">T-CONF-1</span> <span class="id">T-IMP-7</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-5</span></p>
+<div class="fix">
+<p><strong>Fix:</strong> Error pages must not contain the name and version of the framework.</p>
+<details>
+<summary>Example (Express/Node):</summary>
+<p class="facts">T-REM-6</p>
+<p>the error handler of T-REM-5 solves this too.</p>
+</details>
+</div>
+<details>
+<summary>Why this rating</summary>
+<dl class="rationale">
+<dt>Confidence</dt>
+<dd>Same status code and same result of the check in 2 of 2 requests. </dd>
+<dt>Impact</dt>
+<dd>Helps an attacker to choose, but is no weakness by itself. </dd>
+<dt>Status</dt>
+<dd>The evidence shows the problem directly, with high confidence. </dd>
+<dt>Observed</dt>
+<dd>The error response names a framework and its version. </dd>
+<dt>Evidence</dt>
+<dd class="mono"><span class="id">E-0019</span>, <span class="id">E-0066</span></dd>
+<dt>Found in the JavaScript at</dt>
+<dd class="mono">main.js:616205, main.js:664989</dd>
+</dl>
+</details>
+<details class="long">
+<summary>All paths and evidence (5)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Path</th><th>Result</th><th>Impact</th><th>Confidence</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr><td><code>/profile</code></td><td>The error response names a framework and its version.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0019</span>, <span class="id">E-0066</span></td></tr>
+<tr><td><code>/rest/2fa/status</code></td><td>The error response names a framework and its version.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0020</span>, <span class="id">E-0067</span></td></tr>
+<tr><td><code>/rest/user/authentication-details/</code></td><td>The error response names a framework and its version.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0030</span>, <span class="id">E-0077</span></td></tr>
+<tr><td><code>/rest/passkey/credentials</code></td><td>The error response names a framework and its version.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0055</span>, <span class="id">E-0102</span></td></tr>
+<tr><td><code>/rest/passkey/register-options</code></td><td>The error response names a framework and its version.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0056</span>, <span class="id">E-0103</span></td></tr>
+</tbody>
+</table></div>
+</details>
+
+</details></article>
+<article class="finding" id="f-finding-app_version-title-rest-admin-application-version"><details>
+<summary class="line"><span class="index">10</span> Anyone can read the version of the application <span class="facts">/rest/admin/application-version</span></summary>
+<p>An endpoint returns the version of the application without a session.</p>
+
+
+
+
+<p class="facts">/rest/admin/application-version · confidence high · <span class="id">T-CONF-1</span> <span class="id">T-IMP-8</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-11</span></p>
+<div class="fix">
+<p><strong>Fix:</strong> Show the version of the application only to administrators, if users do not need it.</p>
+<details>
+<summary>Example (Express/Node):</summary>
+<p class="facts">T-REM-7</p>
+<p><code>app.get(&#39;/rest/admin/application-version&#39;, requireAdmin, showVersion)</code></p>
+</details>
+</div>
+<details>
+<summary>Why this rating</summary>
+<dl class="rationale">
+<dt>Confidence</dt>
+<dd>Same status code and same result of the check in 2 of 2 requests. </dd>
+<dt>Impact</dt>
+<dd>Helps an attacker to choose, but is no weakness by itself. </dd>
+<dt>Status</dt>
+<dd>The evidence shows the problem directly, with high confidence. </dd>
+<dt>Observed</dt>
+<dd>The response has a top-level version field. </dd>
+<dt>Evidence</dt>
+<dd class="mono"><span class="id">E-0050</span>, <span class="id">E-0097</span></dd>
+<dt>Found in the JavaScript at</dt>
+<dd class="mono">main.js:569990</dd>
+</dl>
+</details>
+
+</details></article>
+<article class="finding" id="f-finding-no_nosniff-title-metrics"><details>
+<summary class="line"><span class="index">11</span> Browsers may guess the type of a file <span class="facts">/metrics</span></summary>
+<p>The header <code>X-Content-Type-Options</code> is missing or has no valid value.</p>
+
+
+
+
+<p class="facts">/metrics · confidence high · <span class="id">T-CONF-1</span> <span class="id">T-CONF-7</span> <span class="id">T-IMP-13</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-11</span></p>
+<div class="fix">
+<p><strong>Fix:</strong> Forbid browsers to guess content types (<code>nosniff</code>), allow framing only by the own site, and switch off browser features that the application does not use.</p>
+<details>
+<summary>Example (Express/Node):</summary>
+<p class="facts">T-REM-11</p>
+<p><code>app.use(helmet())</code> sets <code>nosniff</code> and <code>X-Frame-Options: SAMEORIGIN</code>. It does not set <code>Permissions-Policy</code>:</p>
+<pre>app.use((req, res, next) =&gt; {
+  res.set(&#39;Permissions-Policy&#39;, &#39;camera=(), microphone=(), geolocation=()&#39;)
+  next()
+})</pre>
+<p><strong>Warning:</strong> helmet() also enables a default Content-Security-Policy that may break the application; configure it together with T-REM-9.</p>
+</details>
+</div>
+<details>
+<summary>Why this rating</summary>
+<dl class="rationale">
+<dt>Confidence</dt>
+<dd>Same status code and same result of the check in 3 of 3 requests. The body varies, the checked property does not. </dd>
+<dt>Impact</dt>
+<dd>Only matters together with content that a browser could misread. </dd>
+<dt>Status</dt>
+<dd>The evidence shows the problem directly, with high confidence. </dd>
+<dt>Observed</dt>
+<dd><code>X-Content-Type-Options</code> is missing. </dd>
+<dt>Evidence</dt>
+<dd class="mono"><span class="id">E-0018</span>, <span class="id">E-0065</span>, <span class="id">E-0107</span></dd>
+<dt>Found in the JavaScript at</dt>
+<dd class="mono">standard path: <code>Prometheus</code></dd>
+</dl>
+</details>
+
+</details></article>
+</div>
+
+<p class="note">Addresses that contain <code>ghostmap-canary</code> were made up by GhostMap to see how the server answers unknown addresses.</p>
+</section>
+
+<section id="potential">
+<h2>Possible problems, not confirmed</h2>
+<p>These observations were made, but the evidence is not strong enough to call them findings.</p>
+<article class="finding" id="f-finding-weak_password_hashing-title-rest-memories-">
+<div class="core">
+<header><span class="index">1</span><h3>Weak password hashing</h3><span class="rating medium">Medium</span></header>
+<p>Password fields hold values that look like MD5 or SHA-1 hashes: <code>data[].User.password</code>. Such hashes are fast to crack.</p>
+<h5>Sensitive fields</h5>
+<table class="fields">
+<tr><td><code>data[].User.password</code></td>
+<td class="blackout" title="value blacked out, never stored"><span aria-hidden="true">████████</span><span class="sr">value blacked out, never stored</span></td>
+<td>filled · looks like a hex hash (MD5-like)</td>
+</tr>
+</table>
+
+
+<p class="related">Related finding: <a href="#f-finding-user_data-title-rest-memories-">User data can be read without logging in</a> <span class="mono">/rest/memories/</span></p>
+
+
+<p class="facts">/rest/memories/ · confidence medium · <span class="id">T-CONF-12</span> <span class="id">T-IMP-44</span> <span class="id">T-STAT-2</span> <span class="id">T-GRP-13</span></p>
+<div class="fix">
+<p><strong>Fix:</strong> Store passwords with a slow, salted algorithm; MD5 and SHA-1 are not suitable for passwords.</p>
+<details>
+<summary>Example:</summary>
+<p class="facts">T-REM-16</p>
+<p>bcrypt, scrypt or Argon2.</p>
+</details>
+</div>
+</div>
+<details>
+<summary>Why this rating</summary>
+<dl class="rationale">
+<dt>Confidence</dt>
+<dd>Only the shape of the values was seen; a value that looks like a hash may also be a random ID. </dd>
+<dt>Impact</dt>
+<dd>After a leak the passwords can be cracked easily. </dd>
+<dt>Status</dt>
+<dd>That the values are password hashes is an assumption. </dd>
+<dt>Observed</dt>
+<dd>Password fields with values that look like MD5 or SHA-1 hashes: <code>data[].User.password</code>. </dd>
+<dt>Evidence</dt>
+<dd class="mono"><span class="id">E-0052</span>, <span class="id">E-0099</span></dd>
+<dt>Found in the JavaScript at</dt>
+<dd class="mono">main.js:1138717</dd>
+</dl>
+</details>
+
+</article>
+
+<h4>Low impact</h4>
+<div class="low-list">
+<article class="finding" id="f-finding-redirect_allowlist-title-redirect?to=http:--leanpub.com-juice-shop"><details>
+<summary class="line"><span class="index">2</span> Redirect allowlist <span class="facts">8 paths</span></summary>
+<p>The redirect allowlist accepts 8 external destinations; review whether each is still needed.</p>
+
+
+
+
+<p class="facts">/redirect?to=http://leanpub.com/juice-shop · 8 paths · confidence high · <span class="id">T-CONF-1</span> <span class="id">T-IMP-45</span> <span class="id">T-STAT-2</span> <span class="id">T-GRP-15</span></p>
+<div class="fix">
+<p><strong>Fix:</strong> Keep the list of allowed redirect destinations short and review it regularly; remove destinations that are no longer needed, or link to external sites directly instead of through the redirect.</p>
+<details>
+<summary>Example:</summary>
+<p class="facts">T-REM-17</p>
+<p>Keep the allowlist in one reviewed configuration file, and compare the full destination exactly, not with a prefix or substring match.</p>
+<p><strong>Note:</strong> GhostMap did not test whether the allowlist can be bypassed; that would require inventing values.</p>
+</details>
+</div>
+<details>
+<summary>Why this rating</summary>
+<dl class="rationale">
+<dt>Confidence</dt>
+<dd>Same status code and same result of the check in 2 of 2 requests. </dd>
+<dt>Impact</dt>
+<dd>Every accepted destination is a place the application sends users to under its own name; whether each is still needed is a human judgement. </dd>
+<dt>Status</dt>
+<dd>Whether a destination is still needed is a human judgement; GhostMap cannot know it. </dd>
+<dt>Observed</dt>
+<dd>The redirect endpoint sends users to <code>http://leanpub.com/juice-shop</code>, a destination written in the code. </dd>
+<dt>Evidence</dt>
+<dd class="mono"><span class="id">E-0042</span>, <span class="id">E-0089</span></dd>
+<dt>Found in the JavaScript at</dt>
+<dd class="mono">main.js:1089514</dd>
+</dl>
+</details>
+<details class="long">
+<summary>All paths and evidence (8)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Path</th><th>Result</th><th>Impact</th><th>Confidence</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr><td><code>/redirect?to=http://leanpub.com/juice-shop</code></td><td>The redirect endpoint sends users to <code>http://leanpub.com/juice-shop</code>, a destination written in the code.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0042</span>, <span class="id">E-0089</span></td></tr>
+<tr><td><code>/redirect?to=http://shop.spreadshirt.com/juiceshop</code></td><td>The redirect endpoint sends users to <code>http://shop.spreadshirt.com/juiceshop</code>, a destination written in the code.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0043</span>, <span class="id">E-0090</span></td></tr>
+<tr><td><code>/redirect?to=http://shop.spreadshirt.de/juiceshop</code></td><td>The redirect endpoint sends users to <code>http://shop.spreadshirt.de/juiceshop</code>, a destination written in the code.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0044</span>, <span class="id">E-0091</span></td></tr>
+<tr><td><code>/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm</code></td><td>The redirect endpoint sends users to <code>https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm</code>, a destination written in the code.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0045</span>, <span class="id">E-0092</span></td></tr>
+<tr><td><code>/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6</code></td><td>The redirect endpoint sends users to <code>https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6</code>, a destination written in the code.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0046</span>, <span class="id">E-0093</span></td></tr>
+<tr><td><code>/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW</code></td><td>The redirect endpoint sends users to <code>https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW</code>, a destination written in the code.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0047</span>, <span class="id">E-0094</span></td></tr>
+<tr><td><code>/redirect?to=https://github.com/juice-shop/juice-shop</code></td><td>The redirect endpoint sends users to <code>https://github.com/juice-shop/juice-shop</code>, a destination written in the code.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0048</span>, <span class="id">E-0095</span></td></tr>
+<tr><td><code>/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794</code></td><td>The redirect endpoint sends users to <code>https://www.stickeryou.com/products/owasp-juice-shop/794</code>, a destination written in the code.</td><td class="low">Low</td><td>confidence high</td><td class="mono"><span class="id">E-0049</span>, <span class="id">E-0096</span></td></tr>
+</tbody>
+</table></div>
+</details>
+
+</details></article>
+</div>
+
+</section>
+
+<section class="ghost" id="false-alarms">
+<svg class="logo" viewBox="0 0 24 26" width="24" height="26" aria-hidden="true" focusable="false"><path d="M12 2C6.5 2 4 6 4 11v12l2.7-2 2.6 2 2.7-2 2.7 2 2.6-2L20 23V11c0-5-2.5-9-8-9z" fill="none" stroke="#0B6B50" stroke-width="1.8" stroke-dasharray="2.6 2"/><circle cx="9.5" cy="11" r="1.4" fill="#0B6B50"/><circle cx="14.5" cy="11" r="1.4" fill="#0B6B50"/></svg>
+<div>
+<h2>The ghost that wasn&#39;t there</h2>
+<p><s>The original source code can be downloaded: <code>/main.js.map</code></s></p>
+<p>The server answered with status 200, which looks like a hit. But the answer is the same page that it sends for addresses that do not exist. A scanner that only looks at the status code would have reported this.</p>
+<p class="facts">/main.js.map · confidence medium · <span class="id">T-CONF-3</span> <span class="id">T-IMP-28</span> <span class="id">T-STAT-3</span> · <span class="id">E-0012</span></p>
+</div>
+</section>
+
+<section id="checks">
+<h2>All checks</h2>
+<p>A check can appear in more than one list, because it is judged separately for every path.</p>
+<h4>Failed</h4>
+<div class="scroll"><table>
+<thead><tr><th>Check</th><th>Result</th><th class="count">Paths</th></tr></thead>
+<tbody>
+<tr><td><code class="id">cors.allow_origin</code></td><td><details><summary>CORS allows any origin to read the response.</summary><ul class="paths"><li><code>/</code></li><li><code>/.well-known/csaf/provider-metadata.json</code></li><li><code>/.well-known/security.txt</code></li><li><code>/api/Challenges/</code></li><li><code>/api/Challenges/?key=nftMintChallenge</code></li><li><code>/dataerasure</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/admin/application-configuration</code></li><li><code>/rest/continue-code</code></li><li><code>/rest/continue-code-findIt</code></li><li><code>/rest/continue-code-fixIt</code></li><li><code>/rest/country-mapping</code></li><li><code>/rest/deluxe-membership</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/languages</code></li><li><code>/rest/tags</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/robots.txt</code></li><li><code>/api/Addresss</code></li><li><code>/api/Cards</code></li><li><code>/api/Deliverys</code></li><li><code>/api/Feedbacks/</code></li><li><code>/api/Hints/</code></li><li><code>/api/Products/</code></li><li><code>/api/Quantitys/</code></li><li><code>/api/Recycles/</code></li><li><code>/api/SecurityQuestions/</code></li><li><code>/ftp/legal.md</code></li><li><code>/redirect?to=http://leanpub.com/juice-shop</code></li><li><code>/redirect?to=http://shop.spreadshirt.com/juiceshop</code></li><li><code>/redirect?to=http://shop.spreadshirt.de/juiceshop</code></li><li><code>/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm</code></li><li><code>/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6</code></li><li><code>/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW</code></li><li><code>/redirect?to=https://github.com/juice-shop/juice-shop</code></li><li><code>/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794</code></li><li><code>/rest/admin/application-version</code></li><li><code>/rest/captcha/</code></li><li><code>/rest/memories/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/order-history/orders</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/rest/wallet/balance</code></li><li><code>/rest/web3/nftUnlocked</code></li><li><code>/ftp/</code></li></ul></details></td><td class="count">47</td></tr>
+<tr><td><code class="id">csp.present</code></td><td><details><summary>No Content-Security-Policy.</summary><ul class="paths"><li><code>/</code></li><li><code>/dataerasure</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/ftp/</code></li></ul></details></td><td class="count">10</td></tr>
+<tr><td><code class="id">disclosure.cache_control</code></td><td><details><summary>A response with sensitive fields has neither <code>no-store</code> nor <code>private</code> with <code>no-cache</code>.</summary><ul class="paths"><li><code>/rest/admin/application-configuration</code></li><li><code>/rest/memories/</code></li></ul></details></td><td class="count">2</td></tr>
+<tr><td><code class="id">disclosure.challenge_answer</code></td><td><details><summary>The answer is sent together with the captcha question.</summary><ul class="paths"><li><code>/rest/captcha/</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">disclosure.directory_listing</code></td><td><details><summary>The answer is a directory listing: anyone can see the names of the files in this folder. GhostMap never requests the listed files (D29).</summary><ul class="paths"><li><code>/ftp/</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">disclosure.framework_version</code></td><td><details><summary>The error response names a framework and its version.</summary><ul class="paths"><li><code>/rest/ghostmap-canary-…</code></li><li><code>/rest/ghostmap-canary-…</code></li><li><code>/api/ghostmap-canary-…</code></li><li><code>/api/ghostmap-canary-…</code></li><li><code>/dataerasure</code></li><li><code>/rest/order-history</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li></ul></details></td><td class="count">11</td></tr>
+<tr><td><code class="id">disclosure.sensitive_fields</code></td><td><details><summary>The response has fields with sensitive names.</summary><ul class="paths"><li><code>/rest/admin/application-configuration</code></li><li><code>/rest/memories/</code></li></ul></details></td><td class="count">2</td></tr>
+<tr><td><code class="id">disclosure.stack_trace</code></td><td><details><summary>The error response contains a stack trace: <code>JavaScript</code>.</summary><ul class="paths"><li><code>/rest/ghostmap-canary-…</code></li><li><code>/rest/ghostmap-canary-…</code></li><li><code>/api/ghostmap-canary-…</code></li><li><code>/api/ghostmap-canary-…</code></li><li><code>/dataerasure</code></li><li><code>/rest/order-history</code></li></ul></details></td><td class="count">6</td></tr>
+<tr><td><code class="id">disclosure.version_field</code></td><td><details><summary>The response has a top-level version field.</summary><ul class="paths"><li><code>/rest/admin/application-version</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">disclosure.weak_password_hashing</code></td><td><details><summary>Password fields with values that look like MD5 or SHA-1 hashes: <code>data[].User.password</code>.</summary><ul class="paths"><li><code>/rest/memories/</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">headers.nosniff</code></td><td><details><summary><code>X-Content-Type-Options</code> is missing.</summary><ul class="paths"><li><code>/metrics</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">headers.referrer_policy</code></td><td><details><summary>No valid <code>Referrer-Policy</code>.</summary><ul class="paths"><li><code>/</code></li><li><code>/dataerasure</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/ftp/</code></li></ul></details></td><td class="count">10</td></tr>
+<tr><td><code class="id">redirect.allowlist</code></td><td><details><summary>The redirect endpoint sends users to <code>http://leanpub.com/juice-shop</code>, a destination written in the code.</summary><ul class="paths"><li><code>/redirect?to=http://leanpub.com/juice-shop</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">redirect.allowlist</code></td><td><details><summary>The redirect endpoint sends users to <code>http://shop.spreadshirt.com/juiceshop</code>, a destination written in the code.</summary><ul class="paths"><li><code>/redirect?to=http://shop.spreadshirt.com/juiceshop</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">redirect.allowlist</code></td><td><details><summary>The redirect endpoint sends users to <code>http://shop.spreadshirt.de/juiceshop</code>, a destination written in the code.</summary><ul class="paths"><li><code>/redirect?to=http://shop.spreadshirt.de/juiceshop</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">redirect.allowlist</code></td><td><details><summary>The redirect endpoint sends users to <code>https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm</code>, a destination written in the code.</summary><ul class="paths"><li><code>/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">redirect.allowlist</code></td><td><details><summary>The redirect endpoint sends users to <code>https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6</code>, a destination written in the code.</summary><ul class="paths"><li><code>/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">redirect.allowlist</code></td><td><details><summary>The redirect endpoint sends users to <code>https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW</code>, a destination written in the code.</summary><ul class="paths"><li><code>/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">redirect.allowlist</code></td><td><details><summary>The redirect endpoint sends users to <code>https://github.com/juice-shop/juice-shop</code>, a destination written in the code.</summary><ul class="paths"><li><code>/redirect?to=https://github.com/juice-shop/juice-shop</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">redirect.allowlist</code></td><td><details><summary>The redirect endpoint sends users to <code>https://www.stickeryou.com/products/owasp-juice-shop/794</code>, a destination written in the code.</summary><ul class="paths"><li><code>/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794</code></li></ul></details></td><td class="count">1</td></tr>
+</tbody>
+</table></div>
+
+<h4>Passed</h4>
+<div class="scroll"><table>
+<thead><tr><th>Check</th><th>Result</th><th>Confidence</th><th class="count">Paths</th></tr></thead>
+<tbody>
+<tr><td><code class="id">headers.nosniff</code></td><td><details><summary><code>X-Content-Type-Options</code> is <code>nosniff</code>.</summary><ul class="paths"><li><code>/</code></li><li><code>/.well-known/csaf/provider-metadata.json</code></li><li><code>/.well-known/security.txt</code></li><li><code>/api/Challenges/</code></li><li><code>/api/Challenges/?key=nftMintChallenge</code></li><li><code>/dataerasure</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/admin/application-configuration</code></li><li><code>/rest/continue-code</code></li><li><code>/rest/continue-code-findIt</code></li><li><code>/rest/continue-code-fixIt</code></li><li><code>/rest/country-mapping</code></li><li><code>/rest/deluxe-membership</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/languages</code></li><li><code>/rest/tags</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/robots.txt</code></li><li><code>/api/Addresss</code></li><li><code>/api/Cards</code></li><li><code>/api/Deliverys</code></li><li><code>/api/Feedbacks/</code></li><li><code>/api/Hints/</code></li><li><code>/api/Products/</code></li><li><code>/api/Quantitys/</code></li><li><code>/api/Recycles/</code></li><li><code>/api/SecurityQuestions/</code></li><li><code>/ftp/legal.md</code></li><li><code>/rest/admin/application-version</code></li><li><code>/rest/captcha/</code></li><li><code>/rest/memories/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/order-history/orders</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/rest/wallet/balance</code></li><li><code>/rest/web3/nftUnlocked</code></li><li><code>/ftp/</code></li></ul></details></td><td>confidence high</td><td class="count">39</td></tr>
+<tr><td><code class="id">headers.frame_protection</code></td><td><details><summary>Framing is restricted by <code>X-Frame-Options</code>.</summary><ul class="paths"><li><code>/</code></li><li><code>/dataerasure</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/ftp/</code></li></ul></details></td><td>confidence high</td><td class="count">10</td></tr>
+<tr><td><code class="id">headers.permissions_policy</code></td><td><details><summary>A <code>Permissions-Policy</code> is sent.</summary><ul class="paths"><li><code>/</code></li><li><code>/dataerasure</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/ftp/</code></li></ul></details></td><td>confidence high</td><td class="count">10</td></tr>
+<tr><td><code class="id">disclosure.sensitive_fields</code></td><td><details><summary>No field with a sensitive name.</summary><ul class="paths"><li><code>/.well-known/csaf/provider-metadata.json</code></li><li><code>/api/Challenges/</code></li><li><code>/api/Challenges/?key=nftMintChallenge</code></li><li><code>/rest/continue-code</code></li><li><code>/rest/continue-code-findIt</code></li><li><code>/rest/continue-code-fixIt</code></li><li><code>/rest/deluxe-membership</code></li><li><code>/rest/languages</code></li><li><code>/rest/tags</code></li><li><code>/api/Addresss</code></li><li><code>/api/Cards</code></li><li><code>/api/Deliverys</code></li><li><code>/api/Feedbacks/</code></li><li><code>/api/Hints/</code></li><li><code>/api/Products/</code></li><li><code>/api/Quantitys/</code></li><li><code>/api/Recycles/</code></li><li><code>/api/SecurityQuestions/</code></li><li><code>/rest/admin/application-version</code></li><li><code>/rest/captcha/</code></li><li><code>/rest/order-history/orders</code></li><li><code>/rest/wallet/balance</code></li><li><code>/rest/web3/nftUnlocked</code></li></ul></details></td><td>confidence high</td><td class="count">23</td></tr>
+<tr><td><code class="id">disclosure.version_field</code></td><td><details><summary>No top-level version field.</summary><ul class="paths"><li><code>/.well-known/csaf/provider-metadata.json</code></li><li><code>/api/Challenges/</code></li><li><code>/api/Challenges/?key=nftMintChallenge</code></li><li><code>/rest/continue-code</code></li><li><code>/rest/continue-code-findIt</code></li><li><code>/rest/continue-code-fixIt</code></li><li><code>/rest/deluxe-membership</code></li><li><code>/rest/languages</code></li><li><code>/rest/tags</code></li><li><code>/api/Addresss</code></li><li><code>/api/Cards</code></li><li><code>/api/Deliverys</code></li><li><code>/api/Feedbacks/</code></li><li><code>/api/Hints/</code></li><li><code>/api/Products/</code></li><li><code>/api/Quantitys/</code></li><li><code>/api/Recycles/</code></li><li><code>/api/SecurityQuestions/</code></li><li><code>/rest/captcha/</code></li><li><code>/rest/memories/</code></li><li><code>/rest/order-history/orders</code></li><li><code>/rest/wallet/balance</code></li><li><code>/rest/web3/nftUnlocked</code></li></ul></details></td><td>confidence high</td><td class="count">23</td></tr>
+<tr><td><code class="id">disclosure.server_header</code></td><td><details><summary>No <code>Server</code> or <code>X-Powered-By</code> header.</summary><ul class="paths"><li><code>/</code></li><li><code>/.well-known/csaf/provider-metadata.json</code></li><li><code>/.well-known/security.txt</code></li><li><code>/api/Challenges/</code></li><li><code>/api/Challenges/?key=nftMintChallenge</code></li><li><code>/dataerasure</code></li><li><code>/metrics</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/admin/application-configuration</code></li><li><code>/rest/continue-code</code></li><li><code>/rest/continue-code-findIt</code></li><li><code>/rest/continue-code-fixIt</code></li><li><code>/rest/country-mapping</code></li><li><code>/rest/deluxe-membership</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/languages</code></li><li><code>/rest/tags</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/robots.txt</code></li><li><code>/api/Addresss</code></li><li><code>/api/Cards</code></li><li><code>/api/Deliverys</code></li><li><code>/api/Feedbacks/</code></li><li><code>/api/Hints/</code></li><li><code>/api/Products/</code></li><li><code>/api/Quantitys/</code></li><li><code>/api/Recycles/</code></li><li><code>/api/SecurityQuestions/</code></li><li><code>/ftp/legal.md</code></li><li><code>/redirect?to=http://leanpub.com/juice-shop</code></li><li><code>/redirect?to=http://shop.spreadshirt.com/juiceshop</code></li><li><code>/redirect?to=http://shop.spreadshirt.de/juiceshop</code></li><li><code>/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm</code></li><li><code>/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6</code></li><li><code>/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW</code></li><li><code>/redirect?to=https://github.com/juice-shop/juice-shop</code></li><li><code>/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794</code></li><li><code>/rest/admin/application-version</code></li><li><code>/rest/captcha/</code></li><li><code>/rest/memories/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/order-history/orders</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/rest/wallet/balance</code></li><li><code>/rest/web3/nftUnlocked</code></li><li><code>/ftp/</code></li></ul></details></td><td>confidence high</td><td class="count">48</td></tr>
+<tr><td><code class="id">disclosure.stack_trace</code></td><td><details><summary>No known stack trace format in the error response.</summary><ul class="paths"><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/country-mapping</code></li><li><code>/rest/deluxe-membership</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/api/Addresss</code></li><li><code>/api/Cards</code></li><li><code>/rest/order-history/orders</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/rest/wallet/balance</code></li></ul></details></td><td>confidence high</td><td class="count">12</td></tr>
+<tr><td><code class="id">disclosure.framework_version</code></td><td><details><summary>No known framework version in the error response.</summary><ul class="paths"><li><code>/rest/country-mapping</code></li><li><code>/rest/deluxe-membership</code></li><li><code>/rest/image-captcha/</code></li><li><code>/api/Addresss</code></li><li><code>/api/Cards</code></li><li><code>/rest/order-history/orders</code></li><li><code>/rest/wallet/balance</code></li></ul></details></td><td>confidence high</td><td class="count">7</td></tr>
+<tr><td><code class="id">disclosure.directory_listing</code></td><td><details><summary>The answer is not a directory listing.</summary><ul class="paths"><li><code>/</code></li></ul></details></td><td>confidence high</td><td class="count">1</td></tr>
+</tbody>
+</table></div>
+
+<h4>Could not be judged</h4>
+<div class="scroll"><table>
+<thead><tr><th>Check</th><th>Result</th><th>Confidence</th><th class="count">Paths</th></tr></thead>
+<tbody>
+<tr><td><code class="id">cookies.httponly</code></td><td>No cookie was set. Requests are sent without a session, so session cookies cannot be seen.</td><td>confidence inconclusive</td><td class="count">no path</td></tr>
+<tr><td><code class="id">cookies.secure</code></td><td>No cookie was set. Requests are sent without a session, so session cookies cannot be seen.</td><td>confidence inconclusive</td><td class="count">no path</td></tr>
+<tr><td><code class="id">cookies.samesite</code></td><td>No cookie was set. Requests are sent without a session, so session cookies cannot be seen.</td><td>confidence inconclusive</td><td class="count">no path</td></tr>
+<tr><td><code class="id">cookies.domain</code></td><td>No cookie was set. Requests are sent without a session, so session cookies cannot be seen.</td><td>confidence inconclusive</td><td class="count">no path</td></tr>
+<tr><td><code class="id">cors.allow_origin</code></td><td><details><summary>No <code>Access-Control-Allow-Origin</code> without an <code>Origin</code> header.</summary><ul class="paths"><li><code>/metrics</code></li></ul></details></td><td>confidence inconclusive</td><td class="count">1</td></tr>
+<tr><td><code class="id">disclosure.challenge_answer</code></td><td><details><summary>The challenge was not returned as JSON.</summary><ul class="paths"><li><code>/rest/image-captcha/</code></li></ul></details></td><td>confidence inconclusive</td><td class="count">1</td></tr>
+<tr><td><code class="id">disclosure.version_field</code></td><td><details><summary>Not all fields were recorded.</summary><ul class="paths"><li><code>/rest/admin/application-configuration</code></li></ul></details></td><td>confidence inconclusive</td><td class="count">1</td></tr>
+</tbody>
+</table></div>
+
+<h4>Do not apply</h4>
+<div class="scroll"><table>
+<thead><tr><th>Check</th><th>Reason</th><th class="count">Paths</th></tr></thead>
+<tbody>
+<tr><td><code class="id">headers.hsts</code></td><td><details><summary>Browsers ignore HSTS over HTTP.</summary><ul class="paths"><li><code>/</code></li><li><code>/.well-known/csaf/provider-metadata.json</code></li><li><code>/.well-known/security.txt</code></li><li><code>/api/Challenges/</code></li><li><code>/api/Challenges/?key=nftMintChallenge</code></li><li><code>/dataerasure</code></li><li><code>/metrics</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/admin/application-configuration</code></li><li><code>/rest/continue-code</code></li><li><code>/rest/continue-code-findIt</code></li><li><code>/rest/continue-code-fixIt</code></li><li><code>/rest/country-mapping</code></li><li><code>/rest/deluxe-membership</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/languages</code></li><li><code>/rest/tags</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/robots.txt</code></li><li><code>/api/Addresss</code></li><li><code>/api/Cards</code></li><li><code>/api/Deliverys</code></li><li><code>/api/Feedbacks/</code></li><li><code>/api/Hints/</code></li><li><code>/api/Products/</code></li><li><code>/api/Quantitys/</code></li><li><code>/api/Recycles/</code></li><li><code>/api/SecurityQuestions/</code></li><li><code>/ftp/legal.md</code></li><li><code>/redirect?to=http://leanpub.com/juice-shop</code></li><li><code>/redirect?to=http://shop.spreadshirt.com/juiceshop</code></li><li><code>/redirect?to=http://shop.spreadshirt.de/juiceshop</code></li><li><code>/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm</code></li><li><code>/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6</code></li><li><code>/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW</code></li><li><code>/redirect?to=https://github.com/juice-shop/juice-shop</code></li><li><code>/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794</code></li><li><code>/rest/admin/application-version</code></li><li><code>/rest/captcha/</code></li><li><code>/rest/memories/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/order-history/orders</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/rest/wallet/balance</code></li><li><code>/rest/web3/nftUnlocked</code></li><li><code>/ftp/</code></li></ul></details></td><td class="count">48</td></tr>
+<tr><td><code class="id">csp.script_src</code></td><td><details><summary>There is no CSP to examine.</summary><ul class="paths"><li><code>/</code></li><li><code>/dataerasure</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/ftp/</code></li></ul></details></td><td class="count">10</td></tr>
+<tr><td><code class="id">csp.object_src</code></td><td><details><summary>There is no CSP to examine.</summary><ul class="paths"><li><code>/</code></li><li><code>/dataerasure</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/ftp/</code></li></ul></details></td><td class="count">10</td></tr>
+<tr><td><code class="id">csp.base_uri</code></td><td><details><summary>There is no CSP to examine.</summary><ul class="paths"><li><code>/</code></li><li><code>/dataerasure</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/ftp/</code></li></ul></details></td><td class="count">10</td></tr>
+<tr><td><code class="id">disclosure.cache_control</code></td><td><details><summary>Judged only for responses with sensitive fields.</summary><ul class="paths"><li><code>/.well-known/csaf/provider-metadata.json</code></li><li><code>/api/Challenges/</code></li><li><code>/api/Challenges/?key=nftMintChallenge</code></li><li><code>/rest/continue-code</code></li><li><code>/rest/continue-code-findIt</code></li><li><code>/rest/continue-code-fixIt</code></li><li><code>/rest/deluxe-membership</code></li><li><code>/rest/languages</code></li><li><code>/rest/tags</code></li><li><code>/api/Addresss</code></li><li><code>/api/Cards</code></li><li><code>/api/Deliverys</code></li><li><code>/api/Feedbacks/</code></li><li><code>/api/Hints/</code></li><li><code>/api/Products/</code></li><li><code>/api/Quantitys/</code></li><li><code>/api/Recycles/</code></li><li><code>/api/SecurityQuestions/</code></li><li><code>/rest/admin/application-version</code></li><li><code>/rest/captcha/</code></li><li><code>/rest/order-history/orders</code></li><li><code>/rest/wallet/balance</code></li><li><code>/rest/web3/nftUnlocked</code></li></ul></details></td><td class="count">23</td></tr>
+</tbody>
+</table></div>
+
+<h4>No rule</h4>
+<p>None.</p>
+</section>
+
+<section id="surface">
+<h2>Attack surface found</h2>
+<p>Addresses found in the JavaScript of the application. Most of them were never requested; the reason is listed.</p>
+<div class="scroll"><table>
+<thead><tr><th>Category</th><th class="count">Found</th><th class="count">Requested</th></tr></thead>
+<tbody>
+<tr><td>Server API</td><td class="count">105</td><td class="count">31</td></tr>
+<tr><td>Server pages</td><td class="count">20</td><td class="count">16</td></tr>
+<tr><td>Pages inside the app (Angular routes)</td><td class="count">52</td><td class="count">0</td></tr>
+<tr><td>Not clear</td><td class="count">11</td><td class="count">0</td></tr>
+<tr><td>Links to other sites</td><td class="count">108</td><td class="count">0</td></tr>
+<tr><td>Noise (no real addresses)</td><td class="count">33</td><td class="count">0</td></tr>
+<tr><td><strong>Total</strong></td><td class="count"><strong>329</strong></td><td class="count"><strong>47</strong></td></tr>
+</tbody>
+</table></div>
+<p class="note">Links to other sites and noise are shown only as numbers. The complete list is in report.json.</p>
+<h4>Why addresses were not requested</h4>
+<div class="scroll"><table>
+<thead><tr><th>Reason</th><th class="count">Found</th></tr></thead>
+<tbody>
+<tr><td>the code uses only writing methods such as POST</td><td class="count">36</td></tr>
+<tr><td>needs a value that GhostMap does not guess</td><td class="count">27</td></tr>
+<tr><td>only a base address, never called itself</td><td class="count">19</td></tr>
+<tr><td>the name suggests an action; not approved</td><td class="count">4</td></tr>
+<tr><td>on the list of addresses that are never requested</td><td class="count">3</td></tr>
+<tr><td>not on the approved list</td><td class="count">2</td></tr>
+<tr><td>address could not be completed</td><td class="count">1</td></tr>
+<tr><td>named in robots.txt; recorded only, never requested</td><td class="count">1</td></tr>
+</tbody>
+</table></div>
+<details>
+<summary>Server API (105)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Path</th><th>Methods in the code</th><th>Requested?</th></tr></thead>
+<tbody>
+<tr><td><code>/api/Addresss</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/api/Addresss/</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/api/Addresss/{param1}</code></td><td class="mono">DELETE, GET, PUT</td><td>needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/api/BasketItems</code></td><td class="mono"></td><td>only a base address, never called itself</td></tr>
+<tr><td><code>/api/BasketItems/</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/api/BasketItems/{param1}</code></td><td class="mono">DELETE, GET, PUT</td><td>needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/api/Cards</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/api/Cards/</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/api/Cards/{param1}</code></td><td class="mono">DELETE, GET</td><td>needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/api/Challenges</code></td><td class="mono"></td><td>only a base address, never called itself</td></tr>
+<tr><td><code>/api/Challenges/</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/api/Challenges/?key=nftMintChallenge</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/api/Complaints</code></td><td class="mono"></td><td>only a base address, never called itself</td></tr>
+<tr><td><code>/api/Complaints/</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/api/Deliverys</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/api/Deliverys/{param1}</code></td><td class="mono">GET</td><td>needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/api/Feedbacks</code></td><td class="mono"></td><td>only a base address, never called itself</td></tr>
+<tr><td><code>/api/Feedbacks/</code></td><td class="mono">GET, POST</td><td>yes</td></tr>
+<tr><td><code>/api/Feedbacks/{param1}</code></td><td class="mono">DELETE</td><td>needs a value that GhostMap does not guess; the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/api/Hints</code></td><td class="mono"></td><td>only a base address, never called itself</td></tr>
+<tr><td><code>/api/Hints/</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/api/Hints/{param1}</code></td><td class="mono">PUT</td><td>needs a value that GhostMap does not guess; the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/api/Products</code></td><td class="mono"></td><td>only a base address, never called itself</td></tr>
+<tr><td><code>/api/Products/</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/api/Products/{param1}</code></td><td class="mono">PUT</td><td>needs a value that GhostMap does not guess; the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/api/Products/{param1}?d={dynamic}</code></td><td class="mono">GET</td><td>needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/api/Quantitys</code></td><td class="mono"></td><td>only a base address, never called itself</td></tr>
+<tr><td><code>/api/Quantitys/</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/api/Quantitys/{param1}</code></td><td class="mono">PUT</td><td>needs a value that GhostMap does not guess; the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/api/Recycles</code></td><td class="mono"></td><td>only a base address, never called itself</td></tr>
+<tr><td><code>/api/Recycles/</code></td><td class="mono">GET, POST</td><td>yes</td></tr>
+<tr><td><code>/api/SecurityAnswers</code></td><td class="mono"></td><td>only a base address, never called itself</td></tr>
+<tr><td><code>/api/SecurityAnswers/</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/api/SecurityQuestions</code></td><td class="mono"></td><td>only a base address, never called itself</td></tr>
+<tr><td><code>/api/SecurityQuestions/</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/api/Users</code></td><td class="mono"></td><td>only a base address, never called itself</td></tr>
+<tr><td><code>/api/Users/</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/api/Users/{param1}</code></td><td class="mono">GET</td><td>needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/file-upload</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/2fa/disable</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/2fa/setup</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/2fa/status</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/rest/2fa/verify</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/admin</code></td><td class="mono"></td><td>only a base address, never called itself</td></tr>
+<tr><td><code>/rest/admin/application-configuration</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/rest/admin/application-version</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/rest/basket/{param1}</code></td><td class="mono">GET</td><td>needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/rest/basket/{param1}/checkout</code></td><td class="mono">POST</td><td>needs a value that GhostMap does not guess; the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/basket/{param1}/coupon/{param2}</code></td><td class="mono">PUT</td><td>needs a value that GhostMap does not guess; the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/captcha</code></td><td class="mono"></td><td>only a base address, never called itself</td></tr>
+<tr><td><code>/rest/captcha/</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/rest/chat</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/continue-code</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/rest/continue-code-findIt</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/rest/continue-code-findIt/apply/{param1}</code></td><td class="mono">PUT</td><td>needs a value that GhostMap does not guess; the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/continue-code-fixIt</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/rest/continue-code-fixIt/apply/{param1}</code></td><td class="mono">PUT</td><td>needs a value that GhostMap does not guess; the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/continue-code/apply/{param1}</code></td><td class="mono">PUT</td><td>needs a value that GhostMap does not guess; the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/country-mapping</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/rest/deluxe-membership</code></td><td class="mono">GET, POST</td><td>yes</td></tr>
+<tr><td><code>/rest/image-captcha/</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/rest/languages</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/rest/memories</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/memories/</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/rest/order-history</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/rest/order-history/orders</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/rest/order-history/{param1}/delivery-status</code></td><td class="mono">PUT</td><td>needs a value that GhostMap does not guess; the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/passkey</code></td><td class="mono"></td><td>only a base address, never called itself</td></tr>
+<tr><td><code>/rest/passkey/credentials</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/rest/passkey/credentials/{param1}</code></td><td class="mono">DELETE</td><td>needs a value that GhostMap does not guess; the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/passkey/login-options</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/passkey/login-verify</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/passkey/register-options</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/rest/passkey/register-verify</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/products</code></td><td class="mono"></td><td>only a base address, never called itself</td></tr>
+<tr><td><code>/rest/products/reviews</code></td><td class="mono">PATCH, POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/products/search?q={dynamic}</code></td><td class="mono">GET</td><td>needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/rest/products/{param1}/reviews</code></td><td class="mono">GET, PUT</td><td>needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/rest/repeat-notification</code></td><td class="mono">GET</td><td>on the list of addresses that are never requested; the name suggests an action; not approved</td></tr>
+<tr><td><code>/rest/saveLoginIp</code></td><td class="mono">GET</td><td>on the list of addresses that are never requested; the name suggests an action; not approved</td></tr>
+<tr><td><code>/rest/tags</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/rest/track-order</code></td><td class="mono"></td><td>only a base address, never called itself</td></tr>
+<tr><td><code>/rest/track-order/{param1}</code></td><td class="mono">GET</td><td>needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/rest/user</code></td><td class="mono"></td><td>only a base address, never called itself</td></tr>
+<tr><td><code>/rest/user/authentication-details/</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/rest/user/change-password?current={dynamic}&amp;new={dynamic}&amp;repeat={dynamic}</code></td><td class="mono">GET</td><td>needs a value that GhostMap does not guess; the name suggests an action; not approved</td></tr>
+<tr><td><code>/rest/user/data-export</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/user/erasure-request</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/user/login</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/user/reset-password</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/user/security-question?email={dynamic}</code></td><td class="mono">GET</td><td>needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/rest/user/whoami{param1}</code></td><td class="mono">GET</td><td>needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/rest/wallet/balance</code></td><td class="mono">GET, PUT</td><td>yes</td></tr>
+<tr><td><code>/rest/web3</code></td><td class="mono"></td><td>only a base address, never called itself</td></tr>
+<tr><td><code>/rest/web3/nftMintListen</code></td><td class="mono">GET</td><td>on the list of addresses that are never requested; the name suggests an action; not approved</td></tr>
+<tr><td><code>/rest/web3/nftUnlocked</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/rest/web3/submitKey</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/web3/walletExploitAddress</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/rest/web3/walletNFTVerify</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/snippets</code></td><td class="mono"></td><td>only a base address, never called itself</td></tr>
+<tr><td><code>/snippets/fixes</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/snippets/fixes/{param1}</code></td><td class="mono">GET</td><td>needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/snippets/verdict</code></td><td class="mono">POST</td><td>the code uses only writing methods such as POST</td></tr>
+<tr><td><code>/snippets/{param1}</code></td><td class="mono">GET</td><td>needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>{unresolved}</code></td><td class="mono">GET</td><td>address could not be completed</td></tr>
+</tbody>
+</table></div>
+</details>
+<details>
+<summary>Server pages (20)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Path</th><th>Methods in the code</th><th>Requested?</th></tr></thead>
+<tbody>
+<tr><td><code>/assets/i18n/{param1}.json</code></td><td class="mono"></td><td>needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/assets/public/images/deluxe/blankBoxes.png</code></td><td class="mono">GET</td><td>not on the approved list</td></tr>
+<tr><td><code>/assets/public/images/hackingInstructor.png</code></td><td class="mono"></td><td>not on the approved list</td></tr>
+<tr><td><code>/dataerasure</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/ftp/</code></td><td class="mono"></td><td>yes</td></tr>
+<tr><td><code>/ftp/legal.md</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/profile</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/redirect?to=http://leanpub.com/juice-shop</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/redirect?to=http://shop.spreadshirt.com/juiceshop</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/redirect?to=http://shop.spreadshirt.de/juiceshop</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/redirect?to=https://github.com/juice-shop/juice-shop</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794</code></td><td class="mono">GET</td><td>yes</td></tr>
+<tr><td><code>/.well-known/security.txt</code></td><td class="mono"></td><td>yes</td></tr>
+<tr><td><code>/.well-known/csaf/provider-metadata.json</code></td><td class="mono"></td><td>yes</td></tr>
+<tr><td><code>/metrics</code></td><td class="mono"></td><td>yes</td></tr>
+<tr><td><code>/robots.txt</code></td><td class="mono"></td><td>yes</td></tr>
+<tr><td><code>/ftp</code></td><td class="mono"></td><td>named in robots.txt; recorded only, never requested</td></tr>
+</tbody>
+</table></div>
+</details>
+<details>
+<summary>Pages inside the app (Angular routes) (52)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Path</th><th>Methods in the code</th><th>Requested?</th></tr></thead>
+<tbody>
+<tr><td><code>/</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/2fa/enter</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/403</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/about</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/accounting</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/address/create</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/address/edit/{addressId}</code></td><td class="mono"></td><td>not a server address; needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/address/edit/{param1}</code></td><td class="mono"></td><td>not a server address; needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/address/saved</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/address/select</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/administration</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/basket</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/bee-haven</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/chatbot</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/chatbot/conversation/{id}</code></td><td class="mono"></td><td>not a server address; needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/chatbot/conversation/{param1}</code></td><td class="mono"></td><td>not a server address; needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/coding-challenge/{challengeKey}</code></td><td class="mono"></td><td>not a server address; needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/coding-challenge/{param1}</code></td><td class="mono"></td><td>not a server address; needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/complain</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/contact</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/delivery-method</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/deluxe-membership</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/forgot-password</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/hacking-instructor</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/juicy-nft</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/login</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/order-completion/{id}</code></td><td class="mono"></td><td>not a server address; needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/order-completion/{param1}</code></td><td class="mono"></td><td>not a server address; needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/order-history</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/order-summary</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/payment/deluxe</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/payment/shop</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/payment/wallet</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/payment/{entity}</code></td><td class="mono"></td><td>not a server address; needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/photo-wall</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/privacy-security</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/privacy-security/change-password</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/privacy-security/data-export</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/privacy-security/last-login-ip</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/privacy-security/passkeys</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/privacy-security/privacy-policy</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/privacy-security/two-factor-authentication</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/recycle</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/register</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/saved-payment-methods</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/score-board</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/search</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/track-result</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/track-result/new</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/wallet</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/wallet-web3</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/web3-sandbox</code></td><td class="mono"></td><td>not a server address</td></tr>
+</tbody>
+</table></div>
+</details>
+<details>
+<summary>Not clear (11)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Path</th><th>Methods in the code</th><th>Requested?</th></tr></thead>
+<tbody>
+<tr><td><code>/(</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/*</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/.{param1}</code></td><td class="mono"></td><td>not a server address; needs a value that GhostMap does not guess</td></tr>
+<tr><td><code>/UO~O$^/VO$</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/WO!_$dX$[$dX$^$dX$</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/coding-challenge</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/iQ!fOG27WO4UQ!fOG27WO</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/v3/</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/ws/v3/</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/xQ?MtO&lt;&lt;JgO=</code></td><td class="mono"></td><td>not a server address</td></tr>
+<tr><td><code>/{param1}</code></td><td class="mono"></td><td>not a server address; needs a value that GhostMap does not guess</td></tr>
+</tbody>
+</table></div>
+</details>
+</section>
+
+<section id="limitations">
+<h2>Limitations</h2>
+<ul>
+<li>GhostMap never logs in. Pages and cookies that need a session were not seen.</li>
+<li>Only GET and HEAD requests are sent. Whether a problem can really be used for an attack was not tested.</li>
+<li>Addresses are searched only in the JavaScript of the application. Others stay unknown.</li>
+<li>Values of sensitive fields are not stored. The report cannot say whether they are real.</li>
+<li>No Origin header is sent. Whether the server reflects foreign origins (CORS) was not tested.</li>
+<li>The source map address is requested only once. A real source map would therefore be listed as not confirmed.</li>
+<li>Two equal answers are not a proof: a page can still change later.</li>
+<li>Risks inside the JavaScript itself, such as tokens in browser storage, are not examined yet.</li>
+<li>Nothing that needs a logged-in session was tested: other users&#39; data, admin pages and the actions of a user.</li>
+<li>No request that changes data was sent (POST, PUT, PATCH, DELETE): forms, registrations, uploads and orders were not tested.</li>
+<li>No crafted input was sent: injection (SQL, NoSQL, XSS, XXE), forged tokens and manipulated paths were not tested.</li>
+<li>No active attack was made: no password guessing, no flooding, no timing or race attacks.</li>
+<li>No path or value was guessed. What is not in the application&#39;s code was not requested, so hidden files and folders may exist.</li>
+<li>Nothing that needs another tool was tested: wallets, a real browser, or a page on another website.</li>
+<li>Nothing that needs human analysis was done: decoding, looking at images, reading texts for hidden hints.</li>
+<li>No information from outside the application was used (OSINT). GhostMap does not connect to the internet.</li>
+<li>Files named in a directory listing are never requested, because downloading an exposed file would be data extraction. Their names are kept only as evidence (D29).</li>
+<li>48 addresses need a value, such as a user ID. GhostMap does not guess values, so they were not requested.</li>
+<li>5 requests were sent without parameters that the application adds while running, so the answers may differ.</li>
+<li>2 routes exist in the code, but their paths could not be read.</li>
+<li>1 reference to a script was not followed.</li>
+<li>Routes that the application builds at runtime with arithmetic are not resolved, because GhostMap never runs the target&#39;s code.</li>
+</ul>
+</section>
+
+<section id="accuracy">
+<h2>How accurate is GhostMap?</h2>
+<p><strong>Official measurement: the reference list was frozen before this run.</strong></p>
+<p>The reference list names every challenge of Juice Shop <code>20.5.0</code> (118) and says whether passive observation can show it. Challenges that are disabled in this installation are not counted.</p>
+<div class="scroll"><table>
+<tbody>
+<tr><td>Found</td><td class="count">1</td></tr>
+<tr><td>Only in the attack surface</td><td class="count">6</td></tr>
+<tr><td>First step shown</td><td class="count">8</td></tr>
+<tr><td>Missed, although in scope</td><td class="count">1</td></tr>
+<tr><td>Out of scope by design</td><td class="count">84</td></tr>
+<tr><td>Disabled here, not counted</td><td class="count">18</td></tr>
+</tbody>
+</table></div>
+<p class="note">6 of these first steps come from one observation: the <code>/ftp/</code> directory listing.</p>
+<p class="note">Routes that the application builds at runtime with arithmetic are not resolved, because GhostMap never runs the target&#39;s code. 1 in-scope challenge (<code>Blockchain Hype</code>) is missed for this reason.</p>
+<p class="note">Outdated Allowlist is counted as found in the inventory, because the frozen reference ties it to a request. GhostMap also raised a potential finding for the redirect allowlist, confirmed by a human verdict; it is not counted as found, so the numbers stay tied to the frozen reference.</p>
+<h4>Rule changes after a development measurement</h4>
+<ul>
+<li>D11, redirect variants: This rule was changed after the development measurement showed Outdated Allowlist as missed (own_policy); the reference list was not changed.</li>
+</ul>
+<h4>Challenges in scope</h4>
+<div class="scroll"><table>
+<thead><tr><th>Challenge</th><th>Result</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Blockchain Hype <span class="mono">tokenSaleChallenge</span></td><td>Missed, although in scope</td><td><code>/tokensale-ico-ea</code> was not found in the JavaScript. 2 routes were recorded as not extractable. </td></tr>
+<tr><td>Web3 Sandbox <span class="mono">web3SandboxChallenge</span></td><td>Only in the attack surface</td><td>–</td></tr>
+<tr><td>Confidential Document <span class="mono">directoryListingChallenge</span></td><td>First step shown</td><td><code>/ftp/acquisitions.md</code> was not found in the JavaScript. </td></tr>
+<tr><td>Error Handling <span class="mono">errorHandlingChallenge</span></td><td>Found</td><td>–</td></tr>
+<tr><td>Outdated Allowlist <span class="mono">redirectCryptoCurrencyChallenge</span></td><td>Only in the attack surface</td><td>–</td></tr>
+<tr><td>Privacy Policy <span class="mono">privacyPolicyChallenge</span></td><td>Only in the attack surface</td><td>–</td></tr>
+<tr><td>Score Board <span class="mono">scoreBoardChallenge</span></td><td>Only in the attack surface</td><td>–</td></tr>
+<tr><td>Security Policy <span class="mono">securityPolicyChallenge</span></td><td>Only in the attack surface</td><td>–</td></tr>
+<tr><td>Exposed Metrics <span class="mono">exposedMetricsChallenge</span></td><td>Only in the attack surface</td><td>–</td></tr>
+</tbody>
+</table></div>
+<h4>Out of scope, with a first step that can be observed</h4>
+<div class="scroll"><table>
+<thead><tr><th>Challenge</th><th>Result</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>CAPTCHA Bypass <span class="mono">captchaBypassChallenge</span></td><td>First step shown</td><td>–</td></tr>
+<tr><td>Easter Egg <span class="mono">easterEggLevelOneChallenge</span></td><td>First step shown</td><td>–</td></tr>
+<tr><td>Forgotten Developer Backup <span class="mono">forgottenDevBackupChallenge</span></td><td>First step shown</td><td>–</td></tr>
+<tr><td>Forgotten Sales Backup <span class="mono">forgottenBackupChallenge</span></td><td>First step shown</td><td>–</td></tr>
+<tr><td>Misplaced Signature File <span class="mono">misplacedSignatureFileChallenge</span></td><td>First step shown</td><td>–</td></tr>
+<tr><td>Poison Null Byte <span class="mono">nullByteChallenge</span></td><td>First step shown</td><td>–</td></tr>
+<tr><td>Security Advisory <span class="mono">csafChallenge</span></td><td>First step shown</td><td>–</td></tr>
+<tr><td>Exposed Credentials <span class="mono">exposedCredentialsChallenge</span></td><td>Out of scope by design<br>First step not shown.</td><td>Observations in the JavaScript code (D20, rule <code>d</code>) are not implemented yet. </td></tr>
+<tr><td>Leaked API Key <span class="mono">leakedApiKeyChallenge</span></td><td>Out of scope by design<br>First step not shown.</td><td>Observations in the JavaScript code (D20, rule <code>d</code>) are not implemented yet. </td></tr>
+</tbody>
+</table></div>
+<h4>Out of scope, by reason</h4>
+<p>A challenge can have several reasons. By design, GhostMap adds no module for these.</p>
+<div class="scroll"><table>
+<tbody>
+<tr><td>needs requests that change data (for example POST)</td><td class="count">52</td></tr>
+<tr><td>needs a crafted input (payload)</td><td class="count">39</td></tr>
+<tr><td>needs a logged-in session</td><td class="count">21</td></tr>
+<tr><td>needs human analysis (decoding, images, reading)</td><td class="count">16</td></tr>
+<tr><td>needs information from outside the application (OSINT)</td><td class="count">10</td></tr>
+<tr><td>needs a path or value that is not in the code</td><td class="count">6</td></tr>
+<tr><td>needs another tool (wallet, browser, another website)</td><td class="count">5</td></tr>
+<tr><td>needs an active attack (guessing, flooding, timing)</td><td class="count">5</td></tr>
+</tbody>
+</table></div>
+<h4>Findings that answer no challenge</h4>
+<p>A person judges each one: a real weakness, or a false alarm.</p>
+<div class="scroll"><table>
+<thead><tr><th>Findings</th><th>Path</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>Answers to security questions are public</td><td><code>/rest/admin/application-configuration</code></td><td>Real weakness<br><span class="note">reveals the answer to the Geo Stalking challenge through a different weakness.</span></td></tr>
+<tr><td>User data can be read without logging in</td><td><code>/rest/memories/</code></td><td>Real weakness<br><span class="note">filled personal data fields shown with evidence.</span></td></tr>
+<tr><td>The browser gets no rules about which scripts may run</td><td><code>/</code></td><td>Real weakness<br><span class="note">hardening gap, not a challenge.</span></td></tr>
+<tr><td>Any website may read the responses of the server</td><td><code>/</code></td><td>Real weakness<br><span class="note">no credentials, limited impact.</span></td></tr>
+<tr><td>The pages do not say how much of their address they share</td><td><code>/</code></td><td>Real weakness<br><span class="note">low-impact hardening gap.</span></td></tr>
+<tr><td>Error pages name the framework and its version</td><td><code>/profile</code></td><td>Real weakness<br><span class="note">low-impact information disclosure.</span></td></tr>
+<tr><td>Anyone can read the version of the application</td><td><code>/rest/admin/application-version</code></td><td>Real weakness<br><span class="note">low-impact information disclosure.</span></td></tr>
+<tr><td>Browsers may guess the type of a file</td><td><code>/metrics</code></td><td>Real weakness<br><span class="note">low-impact hardening gap.</span></td></tr>
+<tr><td>Weak password hashing</td><td><code>/rest/memories/</code></td><td>Real weakness<br><span class="note">Human verdict: İdil read the Juice Shop source, copied with docker cp from her own local container; the detection code never reads it (D27). Tool kept it as potential because a 32-hex shape alone cannot prove MD5. I confirmed it in the Juice Shop build: lib/insecurity.js line 56 hashes with createHash(&#39;md5&#39;) and no salt, and models/user.js line 91 applies it to the password field. Juice Shop tags that line for its Password Strength challenge, which stays out_of_scope (it needs login attempts); the reference list was not changed. Status stays potential in the tool output.</span></td></tr>
+<tr><td>Redirect allowlist</td><td><code>/redirect?to=http://leanpub.com/juice-shop</code></td><td>Real weakness<br><span class="note">Human verdict. The tool left &#39;is each destination still needed?&#39; to a human. On review, the Juice Shop challenge description says these crypto-currency addresses are no longer promoted, so the allowlist holds entries that should be removed. Status stays potential in the tool output.</span></td></tr>
+</tbody>
+</table></div>
+<h4>Compared with two simulated naive scanners</h4>
+<p>Both are simulations on the same stored responses, not real tools, and no request was sent for them. They use GhostMap&#39;s checks but not its judging.</p>
+<table>
+<thead><tr><th></th><th>Reported</th><th>Same cause on another path</th><th>False alarms</th></tr></thead>
+<tbody>
+<tr><td>GhostMap (findings and potential findings)</td><td>13</td><td>–</td><td>13 of 13 findings are real weaknesses (10 not on the list, 3 matched challenges)</td></tr>
+<tr><td>Simulated naive scanner (a): no trust layer and no canary requests. Every 200 answer is reported as &#34;exists&#34;, and every problem a check found is reported once for each path.</td><td>118</td><td>81</td>
+<td>1</td></tr>
+<tr><td>Simulated naive scanner (b): as (a), and every result that GhostMap&#39;s checks call &#34;not applicable&#34; is reported as a problem too, for example HSTS over HTTP.</td><td>219</td><td>111</td>
+<td>72</td></tr>
+</tbody>
+</table>
+<p>Real header scanners may also report missing CSP or frame protection on JSON responses; this simulation does not count such rows, so its false-alarm numbers are deliberately conservative.</p>
+<p class="note">Details, with every candidate and its evidence ID: <code>docs/accuracy/naive-2026-12-18-official.md</code></p>
+<p class="note">Reference list: SHA-256 <code>dc5e57e09438faf2282e267550b27bb3f74b2ea7471295b38403c18783a4abd4</code>. Method: docs/accuracy.md.</p>
+</section>
+
+<section class="bottom">
+<div>
+<h2>Checks</h2>
+<p>173 passed, 101 failed, 7 could not be judged, 101 do not apply. Each check is counted once per path.</p>
+</div>
+<div>
+<h2>Scope</h2>
+<p>Only <code>http://127.0.0.1:3000/</code>. 126 of at most 150 requests, at least <code>0.2</code> seconds apart. Redirects are never followed.</p>
+</div>
+<div>
+<h2>Verify the evidence</h2>
+<p>Every evidence ID (such as E-0001) is a record in a hash chain. This command finds any later change:</p>
+<p><code>ghostmap verify evidence/raw/2026-12-18-official --expected-head 4864738c40051236c2e775f973fd3d78448a8c2ffa5f5ac57283767855a4902b</code></p>
+</div>
+<div>
+<h2>Run conditions (recorded by a person; not part of the sealed evidence)</h2>
+<ul>
+<li>The Kali VM was connected to the home network with a bridged adapter, for SSH access. This departs from the challenge guide&#39;s isolation advice, which says not to use a bridged network.</li>
+<li>Juice Shop was published only on 127.0.0.1:3000. A person checked that the host machine&#39;s browser could not reach it (verified during setup on 2026-12-15 and re-checked on 2026-12-18).</li>
+<li>Before the scan there was no default route: --official checked IPv4 and IPv6 at the start, and 1.1.1.1 was unreachable.</li>
+<li>After the scan the IPv4 table still had no default route. The IPv6 table was not checked again after the scan.</li>
+<li>The default routes came back through DHCP after the scan had ended.</li>
+<li>A second start with the same name was refused before anything was sent; evidence is never overwritten.</li>
+<li>verify and measure ran after the network was back; both read only local files and send nothing.</li>
+<li>A container restart does not reset Juice Shop&#39;s score board. The official run therefore started with challenges already solved by earlier development runs (evidence: the first /rest/continue-code response matches trial-4&#39;s response after its redirect requests). Findings and accuracy results do not depend on score board state. To start from a clean state in future runs, recreate the container (docker rm, then docker run) instead of restarting it.</li>
+</ul>
+</div>
+</section>
+</main>
+<footer>
+<p class="versions">GhostMap <code>0.1.0</code> · scan <code>2026-12-18 14:02 UTC</code> · commit <code>b11c7497e82f</code></p>
+
+</footer>
+</div>
+</body>
+</html>

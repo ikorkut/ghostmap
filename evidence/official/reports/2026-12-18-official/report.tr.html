@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-yo5fNnO/5NhAy3n1iuoMDglh67L6N8AdcLKeKmNeRws='; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>GhostMap – Güvenlik değerlendirme raporu – 2026-12-18-official</title>
+<style>:root {
+  --paper: #FFFFFF;
+  --ink: #15171C;
+  --ink-2: #3B404A;
+  --ink-3: #555B66;
+  --line: #D5D8DE;
+  --line-2: #E4E6EA;
+  --high: #B42318;
+  --medium: #9A4A00;
+  --low: #3F4A5C;
+  --ghost: #0B6B50;
+  --ghost-bg: #EEF6F2;
+  --fix-bg: #F3F5F7;
+  --serif: Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif;
+  --sans: system-ui, sans-serif;
+  --mono: ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 var(--sans); }
+.page { max-width: 54rem; margin: 0 auto; padding: 1.5rem 1.5rem 4rem; }
+h1, h2, h3, .number { font-family: var(--serif); font-weight: 700; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: 2.6rem; margin: 2.5rem 0 1rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.6rem; margin: 0 0 .75rem; }
+h3 { font-size: 1.2rem; margin: 0; }
+h4 { font-size: 1rem; margin: 1.75rem 0 .5rem; }
+p { margin: 0 0 .75rem; max-width: 42rem; }
+a { color: var(--ink); text-underline-offset: .2em; }
+:focus-visible { outline: 2px solid var(--ghost); outline-offset: 3px; }
+code, .mono { font-family: var(--mono); font-size: .86em; overflow-wrap: anywhere; }
+section { border-top: 1px solid var(--line); margin-top: 3rem; padding-top: 1.5rem; }
+
+#findings { border-top: 0; margin-top: 1.5rem; }
+.id { white-space: nowrap; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; border-bottom: 1px solid var(--line); padding-bottom: .9rem; }
+.brand { display: flex; align-items: center; gap: .5rem; font-family: var(--serif); font-size: 1.15rem; font-weight: 700; }
+.logo { width: 24px; height: 26px; flex: none; }
+.report-name { color: var(--ink-3); font-size: .92rem; flex: 1 1 12rem; }
+.languages { display: flex; gap: .75rem; font-size: .92rem; }
+.languages [aria-current] { font-weight: 700; text-decoration: none; }
+.target { color: var(--ink-3); font-size: .92rem; margin: .9rem 0 0; max-width: none; }
+.lead { font-size: 1.1rem; color: var(--ink-2); }
+.warning { border-left: 3px solid var(--high); padding-left: .9rem; }
+
+.numbers { display: grid; grid-template-columns: repeat(4, 1fr); margin: 2rem 0 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.numbers div { padding: 1rem 1rem 1rem 0; }
+.numbers div + div { border-left: 1px solid var(--line-2); padding-left: 1rem; }
+.numbers dt { color: var(--ink-2); font-size: .92rem; }
+.numbers dd { margin: 0; }
+.numbers div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.number { font-size: 2.6rem; font-variant-numeric: tabular-nums; }
+.high { color: var(--high); }
+.medium { color: var(--medium); }
+.low { color: var(--low); }
+.false-alarm { color: var(--ghost); }
+
+.finding { border-top: 1px solid var(--line-2); padding: 1.5rem 0; }
+.finding:first-of-type { border-top: 0; padding-top: .5rem; }
+.finding header { display: flex; gap: .75rem; align-items: baseline; margin-bottom: .5rem; }
+.finding .index { font-family: var(--serif); color: var(--ink-3); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.finding h3 { flex: 1; }
+.rating { font-weight: 700; font-size: .95rem; white-space: nowrap; }
+.facts { color: var(--ink-3); font-family: var(--mono); font-size: .8rem; line-height: 1.7; max-width: none; overflow-wrap: anywhere; }
+.note { color: var(--ink-3); font-size: .92rem; margin-top: 1rem; }
+.tag { color: var(--ink-3); border: 1px solid var(--line); padding: 0 .3rem; font-size: .75rem; font-family: var(--sans); }
+.fix { background: var(--fix-bg); padding: .9rem 1rem; margin: .75rem 0; }
+.fix p { margin: 0; }
+.fix p + p, .fix details { margin-top: .6rem; }
+pre { font: .8rem/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; margin: .5rem 0; padding: .75rem 0 .75rem .9rem; border-left: 2px solid var(--line); }
+details { margin: .5rem 0; }
+summary { cursor: pointer; color: var(--ink-2); font-size: .95rem; padding: .2rem 0; }
+details > :not(summary) { margin-left: 1.1rem; }
+.rationale { margin: .4rem 0 .8rem 1.1rem; }
+.rationale dt { font-weight: 600; font-size: .92rem; }
+.rationale dd { margin: 0 0 .5rem; color: var(--ink-2); font-size: .95rem; max-width: 42rem; }
+ul { padding-left: 1.1rem; margin: .4rem 0 .8rem; }
+li { margin: .2rem 0; max-width: 44rem; }
+.low-list { border-bottom: 1px solid var(--line-2); }
+.low-list .finding { border-top: 1px solid var(--line-2); padding: .35rem 0; }
+.low-list .finding > details { margin: 0; }
+.low-list .line { font-size: 1rem; color: var(--ink); }
+.low-list .line .facts { margin-left: .5rem; }
+
+.ghost { background: var(--ghost-bg); padding: 1.5rem; margin-top: 3rem; border-top: 0; display: flex; gap: 1.25rem; break-inside: avoid; }
+.ghost .logo { width: 48px; height: 52px; }
+.ghost h2 { color: var(--ghost); }
+.ghost p { margin-bottom: .5rem; }
+.ghost s { color: var(--ink-2); }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; margin: .5rem 0 1rem; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .9rem .45rem 0; border-bottom: 1px solid var(--line-2); }
+th { color: var(--ink-3); font-weight: 600; border-bottom-color: var(--line); }
+td.count, th.count { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr { break-inside: avoid; }
+td details { margin: 0; }
+td details > :not(summary) { margin-left: 0; }
+.paths { list-style: none; padding: 0; margin: .3rem 0; }
+
+.bottom { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem 2rem; font-size: .92rem; color: var(--ink-2); }
+.bottom h2 { font-size: 1.1rem; }
+.versions { color: var(--ink-3); font-size: .85rem; margin-top: 2rem; max-width: none; }
+
+@media (max-width: 42rem) {
+  h1 { font-size: 2rem; }
+  .numbers { grid-template-columns: repeat(2, 1fr); }
+  .numbers div:nth-child(3) { border-left: 0; padding-left: 0; }
+  .numbers div:nth-child(n + 3) { border-top: 1px solid var(--line-2); }
+  .bottom { grid-template-columns: 1fr; }
+  .ghost { flex-direction: column; }
+}
+
+@media print {
+  @page { margin: 18mm 16mm; }
+  html { font-size: 9.5pt; }
+  .page { max-width: none; padding: 0; }
+  .languages { display: none; }
+  h1 { margin-top: 1rem; }
+  h2, h3, h4, summary { break-after: avoid; }
+  /* A finding stays in one piece up to its correction; the reasons may continue on the next page. */
+  .core, .low-list .finding, .ghost, .fix, pre, .rationale dd { break-inside: avoid; }
+  .rationale dt { break-after: avoid; }
+  .ghost, .fix { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  /* Paper cannot be opened: show the reasons and the correction, leave out the long lists. */
+  .finding details::details-content { content-visibility: visible; block-size: auto; }
+  .finding details.long::details-content { content-visibility: hidden; block-size: 0; }
+}
+table.fields td { vertical-align: top; }
+td.blackout { color: var(--ink); letter-spacing: -.05em; white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+td.sensitive { color: var(--high); font-weight: 600; }</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+<span class="brand"><svg class="logo" viewBox="0 0 24 26" width="24" height="26" aria-hidden="true" focusable="false"><path d="M12 2C6.5 2 4 6 4 11v12l2.7-2 2.6 2 2.7-2 2.7 2 2.6-2L20 23V11c0-5-2.5-9-8-9z" fill="none" stroke="#15171C" stroke-width="1.8"/><circle cx="9.5" cy="11" r="1.4" fill="#15171C"/><circle cx="14.5" cy="11" r="1.4" fill="#15171C"/></svg>GhostMap</span>
+<span class="report-name">Güvenlik değerlendirme raporu · 2026-12-18</span>
+<nav class="languages" aria-label="Dil">
+<a href="report.en.html" lang="en" hreflang="en">EN</a>
+<a href="report.tr.html" lang="tr" hreflang="tr" aria-current="page">TR</a>
+</nav>
+</header>
+<main>
+<p class="target">Hedef: <code>http://127.0.0.1:3000/</code> · Resmi çalıştırma · <code>2026-12-18-official</code></p>
+<h1>11 bulgu ve elediğimiz 1 yanlış alarm</h1>
+
+
+
+
+<p class="lead">GhostMap uygulamanın 18 JavaScript dosyasını okudu ve içlerinde 329 olası adres buldu. Sonra onaylı 47 adresten 47 tanesine, oturum açmadan ve yalnızca okuma istekleriyle (GET veya HEAD) baktı. Aşağıdaki her değerlendirme, dayandığı kuralları ve kanıtları gösterir. Kesin olmayan 2 gözlem daha var; bunlar ayrı listelenir.</p>
+<dl class="numbers">
+<div><dt>Yüksek</dt><dd class="number high">3</dd></div>
+<div><dt>Orta</dt><dd class="number medium">3</dd></div>
+<div><dt>Düşük</dt><dd class="number low">5</dd></div>
+<div><dt>Önlenen yanlış alarm</dt><dd class="number false-alarm">1</dd></div>
+</dl>
+
+<section id="findings">
+<h2>Bulgular</h2>
+<article class="finding" id="f-finding-directory_listing-title-ftp-">
+<div class="core">
+<header><span class="index">1</span><h3>Dizin listesi</h3><span class="rating high">Yüksek</span></header>
+<p>Sunucu bir klasördeki dosyaları herkese listeliyor. GhostMap yalnızca adlarını kaydetti, dosyaları hiç istemedi.</p>
+
+<h5>Listelenen adlar</h5>
+<p>11 öğe listeleniyor; bunlardan 4 tanesi hassas görünüyor.</p><table class="fields">
+<tr><td><code>quarantine</code></td><td>–</td><td class="note">yalnızca ad; dosya hiçbir zaman istenmez</td></tr>
+<tr><td><code>acquisitions.md</code></td><td>–</td><td class="note">yalnızca ad; dosya hiçbir zaman istenmez</td></tr>
+<tr><td><code>announcement_encrypted.md</code></td><td>–</td><td class="note">yalnızca ad; dosya hiçbir zaman istenmez</td></tr>
+<tr><td><code>coupons_2013.md.bak</code></td><td class="sensitive">hassas görünüyor</td><td class="note">yalnızca ad; dosya hiçbir zaman istenmez</td></tr>
+<tr><td><code>eastere.gg</code></td><td>–</td><td class="note">yalnızca ad; dosya hiçbir zaman istenmez</td></tr>
+<tr><td><code>encrypt.pyc</code></td><td>–</td><td class="note">yalnızca ad; dosya hiçbir zaman istenmez</td></tr>
+<tr><td><code>incident-support.kdbx</code></td><td class="sensitive">hassas görünüyor</td><td class="note">yalnızca ad; dosya hiçbir zaman istenmez</td></tr>
+<tr><td><code>legal.md</code></td><td>–</td><td class="note">yalnızca ad; dosya hiçbir zaman istenmez</td></tr>
+<tr><td><code>package-lock.json.bak</code></td><td class="sensitive">hassas görünüyor</td><td class="note">yalnızca ad; dosya hiçbir zaman istenmez</td></tr>
+<tr><td><code>package.json.bak</code></td><td class="sensitive">hassas görünüyor</td><td class="note">yalnızca ad; dosya hiçbir zaman istenmez</td></tr>
+<tr><td><code>suspicious_errors.yml</code></td><td>–</td><td class="note">yalnızca ad; dosya hiçbir zaman istenmez</td></tr>
+</table>
+
+
+
+<p class="facts">/ftp/ · güven yüksek · <span class="id">T-CONF-1</span> <span class="id">T-IMP-43</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-14</span></p>
+<div class="fix">
+<p><strong>Çözüm:</strong> Dizin listelemeyi kapatın ve herkese açık olmaması gereken dosyaları web kök dizininin dışına taşıyın.</p>
+<details>
+<summary>Örnek:</summary>
+<p class="facts">T-REM-15</p>
+<p>Express&#39;te <code>serve-index</code> kullanmayın; nginx&#39;te <code>autoindex off</code>; Apache&#39;de <code>Options -Indexes</code>.</p>
+</details>
+</div>
+</div>
+<details>
+<summary>Neden bu değerlendirme</summary>
+<dl class="rationale">
+<dt>Güven</dt>
+<dd>Durum kodu ve kontrolün sonucu 2 isteğin hepsinde aynı. </dd>
+<dt>Etki</dt>
+<dd>Risk altındaki şey somut olarak görülüyor. </dd>
+<dt>Durum</dt>
+<dd>Kanıt sorunu doğrudan gösteriyor ve güven yüksek. Dosya içerikleri bilerek istenmedi (D29). </dd>
+<dt>Gözlenen</dt>
+<dd>Yanıt bir dizin listesi: bu klasördeki dosyaların adlarını herkes görebiliyor. GhostMap listedeki dosyaları hiçbir zaman istemez (D29). </dd>
+<dt>Kanıt</dt>
+<dd class="mono"><span class="id">E-0059</span>, <span class="id">E-0106</span></dd>
+<dt>JavaScript içinde bulunduğu yer</dt>
+<dd class="mono">türetildiği dosya: <code>/ftp/legal.md</code> (<code>about.component-IIqZi-j4.js:85644</code>)</dd>
+</dl>
+</details>
+
+</article>
+
+<article class="finding" id="f-finding-security_answers-title-rest-admin-application-configuration">
+<div class="core">
+<header><span class="index">2</span><h3>Güvenlik sorularının cevapları herkese açık</h3><span class="rating high">Yüksek</span></header>
+<p>Uygulamanın herkese açık yapılandırmasında şu dolu alanlar var: <code>geoStalkingMetaSecurityAnswer, geoStalkingVisualSecurityAnswer</code>. Güvenlik sorularının cevapları çoğu zaman parola sıfırlamada kullanılır, bu yüzden yalnızca sunucuda durmalıdır.</p>
+<h5>Hassas alanlar</h5>
+<table class="fields">
+<tr><td><code>config.memories[].geoStalkingMetaSecurityAnswer</code></td>
+<td class="blackout" title="değer karartıldı, hiç saklanmadı"><span aria-hidden="true">████████</span><span class="sr">değer karartıldı, hiç saklanmadı</span></td>
+<td>dolu · başka bir metin</td>
+</tr>
+<tr><td><code>config.memories[].geoStalkingVisualSecurityAnswer</code></td>
+<td class="blackout" title="değer karartıldı, hiç saklanmadı"><span aria-hidden="true">████████</span><span class="sr">değer karartıldı, hiç saklanmadı</span></td>
+<td>dolu · başka bir metin</td>
+</tr>
+</table>
+
+
+
+<p>Bu bulguya dahil olan diğer gözlemler:</p>
+<ul>
+<li>CORS her origin&#39;in yanıtı okumasına izin veriyor. <span class="mono">/rest/admin/application-configuration · <span class="id">E-0021</span>, <span class="id">E-0068</span></span></li>
+<li>Hassas alanlar içeren bir yanıtta ne <code>no-store</code> ne de <code>private</code> ile birlikte <code>no-cache</code> var. <span class="mono">/rest/admin/application-configuration · <span class="id">E-0021</span>, <span class="id">E-0068</span></span></li>
+</ul>
+
+<p class="facts">/rest/admin/application-configuration · güven yüksek · <span class="id">T-CONF-1</span> <span class="id">T-CONF-8</span> <span class="id">T-IMP-1</span> <span class="id">T-IMP-12</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-2</span> <span class="id">T-IMP-11</span></p>
+<div class="fix">
+<p><strong>Çözüm:</strong> Güvenlik sorularının cevaplarını sunucuda tutun. Herkese açık yapılandırmayı bir izin listesiyle oluşturun; böylece yeni bir anahtar, biri onu açana kadar gizli kalır.</p>
+<p>Tarayıcılara ve ara sunuculara, hassas veri içeren yanıtları saklamamalarını söyleyin.</p>
+<details>
+<summary>Örnek (Express/Node):</summary>
+<p class="facts">T-REM-2</p>
+<pre>const { name, logo } = config.get(&#39;application&#39;)
+res.json({ config: { application: { name, logo } } })</pre>
+<p class="facts">T-REM-3</p>
+<p><code>res.set(&#39;Cache-Control&#39;, &#39;no-store&#39;)</code></p>
+</details>
+</div>
+</div>
+<details>
+<summary>Neden bu değerlendirme</summary>
+<dl class="rationale">
+<dt>Güven</dt>
+<dd>Durum kodu ve kontrolün sonucu 2 isteğin hepsinde aynı. Alanların hepsi kaydedilmedi, ama görülmüş bir sorun görülmüş olarak kalır. </dd>
+<dt>Etki</dt>
+<dd>Veriyi herkes okuyabilir. Oturum açmadan okunabiliyor. Dolu alanlar: <code>config.memories[].geoStalkingMetaSecurityAnswer, config.memories[].geoStalkingVisualSecurityAnswer</code>. Etkiyi artıran iki etken var: CORS <code>*</code> ve <code>no-store</code> eksikliği. Herhangi bir site, ziyaretçinin tarayıcısı üzerinden veriyi okuyabilir ve veri önbellekte kalabilir. CORS <code>*</code> en çok, sunucuya yalnızca ziyaretçinin erişebildiği yerde (yerel ağ, localhost) önemlidir; aksi halde saldırgan veriyi doğrudan okuyabilir. </dd>
+<dt>Durum</dt>
+<dd>Kanıt sorunu doğrudan gösteriyor ve güven yüksek. </dd>
+<dt>Gözlenen</dt>
+<dd>Yanıtta hassas adlı alanlar var. Değerler saklanmaz: dolu bir alanda maskelenmiş veya örnek bir değer de olabilir. Dolu: <code>config.memories[].geoStalkingMetaSecurityAnswer, config.memories[].geoStalkingVisualSecurityAnswer</code>. </dd>
+<dt>Kanıt</dt>
+<dd class="mono"><span class="id">E-0021</span>, <span class="id">E-0068</span></dd>
+<dt>JavaScript içinde bulunduğu yer</dt>
+<dd class="mono">main.js:455151, hacking-instructor-DbmTMcjp.js:2272, hacking-instructor-DbmTMcjp.js:3328</dd>
+</dl>
+</details>
+
+</article>
+
+<article class="finding" id="f-finding-user_data-title-rest-memories-">
+<div class="core">
+<header><span class="index">3</span><h3>Kullanıcı verileri oturum açmadan okunabiliyor</h3><span class="rating high">Yüksek</span></header>
+<p>Sunucu, kullanıcı kayıtlarını isteyen herkese gönderiyor. Hassas adlı şu alanlar dolu: <code>deluxeToken, email, password</code>. GhostMap değerleri saklamaz; yalnızca biçimlerini kaydeder (örneğin MD5&#39;e benzeyen bir hash), bu yüzden içeriklerini doğrulayamaz.</p>
+<h5>Hassas alanlar</h5>
+<table class="fields">
+<tr><td><code>data[].User.deluxeToken</code></td>
+<td class="blackout" title="değer karartıldı, hiç saklanmadı"><span aria-hidden="true">████████</span><span class="sr">değer karartıldı, hiç saklanmadı</span></td>
+<td>dolu · hex özete benziyor (SHA-256 benzeri)</td>
+</tr>
+<tr><td><code>data[].User.email</code></td>
+<td class="blackout" title="değer karartıldı, hiç saklanmadı"><span aria-hidden="true">████████</span><span class="sr">değer karartıldı, hiç saklanmadı</span></td>
+<td>dolu · e-posta adresine benziyor</td>
+</tr>
+<tr><td><code>data[].User.lastLoginIp</code></td>
+<td>—</td><td>boş</td></tr>
+<tr><td><code>data[].User.password</code></td>
+<td class="blackout" title="değer karartıldı, hiç saklanmadı"><span aria-hidden="true">████████</span><span class="sr">değer karartıldı, hiç saklanmadı</span></td>
+<td>dolu · hex özete benziyor (MD5 benzeri)</td>
+</tr>
+<tr><td><code>data[].User.totpSecret</code></td>
+<td>—</td><td>boş</td></tr>
+</table>
+
+
+<p class="related">İlgili bulgu: <a href="#f-finding-weak_password_hashing-title-rest-memories-">Zayıf parola özeti</a> <span class="mono">/rest/memories/</span></p>
+
+<p>Bu bulguya dahil olan diğer gözlemler:</p>
+<ul>
+<li>CORS her origin&#39;in yanıtı okumasına izin veriyor. <span class="mono">/rest/memories/ · <span class="id">E-0052</span>, <span class="id">E-0099</span></span></li>
+<li>Hassas alanlar içeren bir yanıtta ne <code>no-store</code> ne de <code>private</code> ile birlikte <code>no-cache</code> var. <span class="mono">/rest/memories/ · <span class="id">E-0052</span>, <span class="id">E-0099</span></span></li>
+</ul>
+
+<p class="facts">/rest/memories/ · güven yüksek · <span class="id">T-CONF-1</span> <span class="id">T-IMP-1</span> <span class="id">T-IMP-12</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-1</span> <span class="id">T-IMP-11</span></p>
+<div class="fix">
+<p><strong>Çözüm:</strong> Uç nokta için oturum şartı koyun. Yalnızca sayfanın ihtiyaç duyduğu alanları, bir izin listesiyle seçerek döndürün; kullanıcı kaydının tamamını asla döndürmeyin.</p>
+<p>Tarayıcılara ve ara sunuculara, hassas veri içeren yanıtları saklamamalarını söyleyin.</p>
+<details>
+<summary>Örnek (Express/Node):</summary>
+<p class="facts">T-REM-1</p>
+<pre>app.get(&#39;/rest/memories&#39;, requireLogin, async (req, res) =&gt; {
+  const memories = await Memory.findAll({
+    include: [{ model: User, attributes: [&#39;id&#39;, &#39;username&#39;, &#39;profileImage&#39;] }]
+  })
+  res.set(&#39;Cache-Control&#39;, &#39;no-store&#39;).json({ status: &#39;success&#39;, data: memories })
+})</pre>
+<p class="facts">T-REM-3</p>
+<p><code>res.set(&#39;Cache-Control&#39;, &#39;no-store&#39;)</code></p>
+</details>
+</div>
+</div>
+<details>
+<summary>Neden bu değerlendirme</summary>
+<dl class="rationale">
+<dt>Güven</dt>
+<dd>Durum kodu ve kontrolün sonucu 2 isteğin hepsinde aynı. </dd>
+<dt>Etki</dt>
+<dd>Veriyi herkes okuyabilir. Oturum açmadan okunabiliyor. Dolu alanlar: <code>data[].User.deluxeToken, data[].User.email, data[].User.password</code>. Parola alanı MD5 benzeri bir özete benziyor; gerçekten bir özet olduğu doğrulanmadı (bkz. Zayıf parola özeti). Etkiyi artıran iki etken var: CORS <code>*</code> ve <code>no-store</code> eksikliği. Herhangi bir site, ziyaretçinin tarayıcısı üzerinden veriyi okuyabilir ve veri önbellekte kalabilir. CORS <code>*</code> en çok, sunucuya yalnızca ziyaretçinin erişebildiği yerde (yerel ağ, localhost) önemlidir; aksi halde saldırgan veriyi doğrudan okuyabilir. </dd>
+<dt>Durum</dt>
+<dd>Kanıt sorunu doğrudan gösteriyor ve güven yüksek. </dd>
+<dt>Gözlenen</dt>
+<dd>Yanıtta hassas adlı alanlar var. Değerler saklanmaz: dolu bir alanda maskelenmiş veya örnek bir değer de olabilir. Dolu: <code>data[].User.deluxeToken, data[].User.email, data[].User.password</code>. Her kayıtta boş: <code>data[].User.lastLoginIp, data[].User.totpSecret</code>. </dd>
+<dt>Kanıt</dt>
+<dd class="mono"><span class="id">E-0052</span>, <span class="id">E-0099</span></dd>
+<dt>JavaScript içinde bulunduğu yer</dt>
+<dd class="mono">main.js:1138717</dd>
+</dl>
+</details>
+
+</article>
+
+<article class="finding" id="f-finding-verbose_errors-title-rest-ghostmap-canary-d406c3d9f99a25ae">
+<div class="core">
+<header><span class="index">4</span><h3>Hata sayfaları sunucunun iç yapısını gösteriyor</h3><span class="rating medium">Orta</span></header>
+<p>Bir hata olduğunda sunucu stack trace ile yanıt veriyor: dosya yolları, satır numaraları ve yazılım adları. Bunu görmek için bilinmeyen bir adres yeterli.</p>
+
+
+
+<p>Bu bulguya dahil olan diğer gözlemler:</p>
+<ul>
+<li>Erişim, durum kodu 500 ile reddediliyor (&#34;Blocked illegal activity&#34;). <span class="mono">/dataerasure · <span class="id">E-0017</span>, <span class="id">E-0064</span></span></li>
+<li>Erişim, durum kodu 500 ile reddediliyor (&#34;Blocked illegal activity&#34;). <span class="mono">/profile · <span class="id">E-0019</span>, <span class="id">E-0066</span></span></li>
+<li>Erişim, durum kodu 500 ile reddediliyor (&#34;Blocked illegal activity&#34;). <span class="mono">/rest/order-history · <span class="id">E-0053</span>, <span class="id">E-0100</span></span></li>
+</ul>
+
+<p class="facts">bilinmeyen herhangi bir <code>/rest</code> ya da <code>/api</code> yolu · 12 yol · güven yüksek · <span class="id">T-CONF-1</span> <span class="id">T-IMP-3</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-4</span> <span class="id">T-GRP-6</span> <span class="id">T-GRP-9</span></p>
+<div class="fix">
+<p><strong>Çözüm:</strong> Hata ayrıntılarını yalnızca sunucu günlüğüne yazın, kullanıcılara genel bir mesaj gönderin. Canlı ortamda geliştirme hata sayfaları kullanmayın. Bilinmeyen yollara 404, reddedilen erişime 403 ile yanıt verin.</p>
+<p>Hata sayfaları framework&#39;ün adını ve sürümünü içermemelidir.</p>
+<details>
+<summary>Örnek (Express/Node):</summary>
+<p class="facts">T-REM-5</p>
+<p>geliştirme için tasarlanmış <code>errorhandler</code> paketi yerine kendi hata işleyicinizi kullanın:</p>
+<pre>app.use((err, req, res, next) =&gt; {
+  logger.error(err)
+  res.status(err.status ?? 500).json({ error: &#39;Internal error&#39; })
+})</pre>
+<p class="facts">T-REM-6</p>
+<p>T-REM-5&#39;teki hata işleyicisi bunu da çözer.</p>
+</details>
+</div>
+</div>
+<details>
+<summary>Neden bu değerlendirme</summary>
+<dl class="rationale">
+<dt>Güven</dt>
+<dd>Durum kodu ve kontrolün sonucu 2 isteğin hepsinde aynı. </dd>
+<dt>Etki</dt>
+<dd>Oturum açmamış herkes bunu bilinmeyen bir <code>/rest</code> veya <code>/api</code> yoluyla tetikleyebilir ve iç yapı (dosya yolları, framework) görünür. </dd>
+<dt>Durum</dt>
+<dd>Kanıt sorunu doğrudan gösteriyor ve güven yüksek. </dd>
+<dt>Gözlenen</dt>
+<dd>Hata yanıtında stack trace var: <code>JavaScript</code>. </dd>
+<dt>Kanıt</dt>
+<dd class="mono"><span class="id">E-0008</span></dd>
+</dl>
+</details>
+<details class="long">
+<summary>Bütün yollar ve kanıtlar (12)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Yol</th><th>Sonuç</th><th>Etki</th><th>Güven</th><th>Kanıt</th></tr></thead>
+<tbody>
+<tr><td><code>/dataerasure</code></td><td>Hata yanıtında stack trace var: <code>JavaScript</code>.</td><td class="medium">Orta</td><td>güven yüksek</td><td class="mono"><span class="id">E-0017</span>, <span class="id">E-0064</span></td></tr>
+<tr><td><code>/rest/order-history</code></td><td>Hata yanıtında stack trace var: <code>JavaScript</code>.</td><td class="medium">Orta</td><td>güven yüksek</td><td class="mono"><span class="id">E-0053</span>, <span class="id">E-0100</span></td></tr>
+<tr><td><code>/dataerasure</code></td><td>Hata yanıtı bir framework&#39;ün adını ve sürümünü yazıyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0017</span>, <span class="id">E-0064</span></td></tr>
+<tr><td><code>/rest/order-history</code></td><td>Hata yanıtı bir framework&#39;ün adını ve sürümünü yazıyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0053</span>, <span class="id">E-0100</span></td></tr>
+<tr><td><code>/rest/ghostmap-canary-…</code> <span class="tag">kanarya</span></td><td>Hata yanıtında stack trace var: <code>JavaScript</code>.</td><td class="medium">Orta</td><td>güven yüksek</td><td class="mono"><span class="id">E-0008</span></td></tr>
+<tr><td><code>/rest/ghostmap-canary-…</code> <span class="tag">kanarya</span></td><td>Hata yanıtında stack trace var: <code>JavaScript</code>.</td><td class="medium">Orta</td><td>güven yüksek</td><td class="mono"><span class="id">E-0009</span></td></tr>
+<tr><td><code>/api/ghostmap-canary-…</code> <span class="tag">kanarya</span></td><td>Hata yanıtında stack trace var: <code>JavaScript</code>.</td><td class="medium">Orta</td><td>güven yüksek</td><td class="mono"><span class="id">E-0010</span></td></tr>
+<tr><td><code>/api/ghostmap-canary-…</code> <span class="tag">kanarya</span></td><td>Hata yanıtında stack trace var: <code>JavaScript</code>.</td><td class="medium">Orta</td><td>güven yüksek</td><td class="mono"><span class="id">E-0011</span></td></tr>
+<tr><td><code>/rest/ghostmap-canary-…</code> <span class="tag">kanarya</span></td><td>Hata yanıtı bir framework&#39;ün adını ve sürümünü yazıyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0008</span></td></tr>
+<tr><td><code>/rest/ghostmap-canary-…</code> <span class="tag">kanarya</span></td><td>Hata yanıtı bir framework&#39;ün adını ve sürümünü yazıyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0009</span></td></tr>
+<tr><td><code>/api/ghostmap-canary-…</code> <span class="tag">kanarya</span></td><td>Hata yanıtı bir framework&#39;ün adını ve sürümünü yazıyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0010</span></td></tr>
+<tr><td><code>/api/ghostmap-canary-…</code> <span class="tag">kanarya</span></td><td>Hata yanıtı bir framework&#39;ün adını ve sürümünü yazıyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0011</span></td></tr>
+</tbody>
+</table></div>
+</details>
+
+</article>
+
+<article class="finding" id="f-finding-no_csp-title-">
+<div class="core">
+<header><span class="index">5</span><h3>Tarayıcıya hangi betiklerin çalışabileceği söylenmiyor</h3><span class="rating medium">Orta</span></header>
+<p>Sayfalar, uygulanan bir Content-Security-Policy (CSP) olmadan gönderiliyor. Biri araya betik sokmayı başarırsa, tarayıcıda onu durduracak başka bir şey yok.</p>
+
+
+
+
+<p class="facts">/ · 10 yol · güven yüksek · <span class="id">T-CONF-1</span> <span class="id">T-CONF-7</span> <span class="id">T-IMP-5</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-7</span> <span class="id">T-GRP-9</span></p>
+<div class="fix">
+<p><strong>Çözüm:</strong> Betiklere ve diğer içeriğe yalnızca bilinen kaynaklardan izin verin. Report-only modunda başlayın, bildirilen yerleri düzeltin, sonra politikayı zorunlu yapın.</p>
+<details>
+<summary>Örnek (Express/Node):</summary>
+<p class="facts">T-REM-9</p>
+<pre>app.use(helmet.contentSecurityPolicy({
+  directives: {
+    defaultSrc: [&#34;&#39;self&#39;&#34;],
+    scriptSrc: [&#34;&#39;self&#39;&#34;],
+    objectSrc: [&#34;&#39;none&#39;&#34;],
+    baseUri: [&#34;&#39;self&#39;&#34;],
+    frameAncestors: [&#34;&#39;self&#39;&#34;],
+    upgradeInsecureRequests: null // only while the application runs over HTTP
+  },
+  reportOnly: true // remove after testing
+}))</pre>
+<p><strong>Not:</strong> Angular uygulamaları satır içi stiller kullanabilir. Bir politikada <code>style-src</code> yoksa tarayıcılar <code>default-src</code> değerini kullanır; <code>&#39;self&#39;</code> ile satır içi stiller engellenir. <code>reportOnly</code> ile denerken özellikle stil ihlallerine bakın. helmet 5 ve sonrası bu örneğe kendi varsayılanlarını ekler; bunların arasında satır içi stillere izin veren bir <code>style-src</code> de vardır. <code>useDefaults: false</code>, daha eski bir helmet veya başka bir teknoloji kullanılıyorsa <code>default-src</code> geçerli olur. (helmet&#39;in bu davranışı test edilmedi.)</p>
+</details>
+</div>
+</div>
+<details>
+<summary>Neden bu değerlendirme</summary>
+<dl class="rationale">
+<dt>Güven</dt>
+<dd>Durum kodu ve kontrolün sonucu 3 isteğin hepsinde aynı. Kanarya istekleri birebir aynı sayfayı döndürdü. </dd>
+<dt>Etki</dt>
+<dd>Ana uygulama sayfasında XSS&#39;e karşı ek bir savunma katmanı yok. </dd>
+<dt>Durum</dt>
+<dd>Kanıt sorunu doğrudan gösteriyor ve güven yüksek. </dd>
+<dt>Gözlenen</dt>
+<dd>Content-Security-Policy yok. </dd>
+<dt>Kanıt</dt>
+<dd class="mono"><span class="id">E-0003</span>, <span class="id">E-0006</span>, <span class="id">E-0007</span></dd>
+</dl>
+</details>
+<details class="long">
+<summary>Bütün yollar ve kanıtlar (10)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Yol</th><th>Sonuç</th><th>Etki</th><th>Güven</th><th>Kanıt</th></tr></thead>
+<tbody>
+<tr><td><code>/</code></td><td>Content-Security-Policy yok.</td><td class="medium">Orta</td><td>güven yüksek</td><td class="mono"><span class="id">E-0003</span>, <span class="id">E-0006</span>, <span class="id">E-0007</span></td></tr>
+<tr><td><code>/dataerasure</code></td><td>Content-Security-Policy yok.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0017</span>, <span class="id">E-0064</span></td></tr>
+<tr><td><code>/profile</code></td><td>Content-Security-Policy yok.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0019</span>, <span class="id">E-0066</span></td></tr>
+<tr><td><code>/rest/2fa/status</code></td><td>Content-Security-Policy yok.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0020</span>, <span class="id">E-0067</span></td></tr>
+<tr><td><code>/rest/image-captcha/</code></td><td>Content-Security-Policy yok.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0027</span>, <span class="id">E-0074</span></td></tr>
+<tr><td><code>/rest/user/authentication-details/</code></td><td>Content-Security-Policy yok.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0030</span>, <span class="id">E-0077</span></td></tr>
+<tr><td><code>/rest/order-history</code></td><td>Content-Security-Policy yok.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0053</span>, <span class="id">E-0100</span></td></tr>
+<tr><td><code>/rest/passkey/credentials</code></td><td>Content-Security-Policy yok.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0055</span>, <span class="id">E-0102</span></td></tr>
+<tr><td><code>/rest/passkey/register-options</code></td><td>Content-Security-Policy yok.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0056</span>, <span class="id">E-0103</span></td></tr>
+<tr><td><code>/ftp/</code></td><td>Content-Security-Policy yok.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0059</span>, <span class="id">E-0106</span></td></tr>
+</tbody>
+</table></div>
+</details>
+
+</article>
+
+<article class="finding" id="f-finding-challenge_answer-title-rest-captcha-">
+<div class="core">
+<header><span class="index">6</span><h3>Captcha kendi cevabını da gönderiyor</h3><span class="rating medium">Orta</span></header>
+<p>Captcha sorusunu içeren yanıtta dolu bir cevap alanı da var. Bir betik, hiçbir şey çözmeden onu okuyabilir.</p>
+
+
+
+
+<p class="facts">/rest/captcha/ · güven yüksek · <span class="id">T-CONF-1</span> <span class="id">T-CONF-7</span> <span class="id">T-IMP-4</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-11</span></p>
+<div class="fix">
+<p><strong>Çözüm:</strong> Cevabı istemciye asla göndermeyin. Cevabı captcha kimliğiyle birlikte sunucuda tutun, yalnızca bir kez kabul edin ve süresi dolsun.</p>
+<details>
+<summary>Örnek (Express/Node):</summary>
+<p class="facts">T-REM-8</p>
+<pre>const id = crypto.randomUUID()
+challenges.set(id, { answer, expires: Date.now() + 120_000 }) // delete the entry at the first check
+res.json({ captchaId: id, captcha: question })</pre>
+</details>
+</div>
+</div>
+<details>
+<summary>Neden bu değerlendirme</summary>
+<dl class="rationale">
+<dt>Güven</dt>
+<dd>Durum kodu ve kontrolün sonucu 3 isteğin hepsinde aynı. Yanıtın gövdesi değişiyor, kontrol edilen özellik değişmiyor. </dd>
+<dt>Etki</dt>
+<dd>Bir betik cevabı aynı yanıttan okuyabilir. </dd>
+<dt>Durum</dt>
+<dd>Kanıt sorunu doğrudan gösteriyor ve güven yüksek. </dd>
+<dt>Gözlenen</dt>
+<dd>Cevap, captcha sorusuyla birlikte gönderiliyor. </dd>
+<dt>Kanıt</dt>
+<dd class="mono"><span class="id">E-0051</span>, <span class="id">E-0098</span>, <span class="id">E-0109</span></dd>
+<dt>JavaScript içinde bulunduğu yer</dt>
+<dd class="mono">main.js:903897</dd>
+</dl>
+</details>
+
+</article>
+
+<h4>Düşük etkili bulgular</h4>
+<div class="low-list">
+<article class="finding" id="f-finding-any_origin-title-"><details>
+<summary class="line"><span class="index">7</span> Her web sitesi sunucunun yanıtlarını okuyabiliyor <span class="facts">47 yol</span></summary>
+<p>CORS başlığı her origin&#39;e izin veriyor (<code>*</code>). Tarayıcılar bu durumda çerez göndermez; zaten herkese açık olan veriler için risk düşük.</p>
+
+
+
+
+<p class="facts">/ · 47 yol · güven yüksek · <span class="id">T-CONF-1</span> <span class="id">T-CONF-7</span> <span class="id">T-IMP-10</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-3</span></p>
+<div class="fix">
+<p><strong>Çözüm:</strong> API&#39;ye başka bir sitenin ihtiyacı yoksa CORS başlığı göndermeyin. Varsa yalnızca sabit bir listedeki bilinen origin&#39;lere izin verin; asla <code>*</code>, <code>null</code> veya isteğin origin&#39;ini kontrol etmeden kullanmayın.</p>
+<details>
+<summary>Örnek (Express/Node):</summary>
+<p class="facts">T-REM-4</p>
+<p><code>app.use(cors({ origin: [&#39;https://shop.example&#39;] }))</code></p>
+</details>
+</div>
+<details>
+<summary>Neden bu değerlendirme</summary>
+<dl class="rationale">
+<dt>Güven</dt>
+<dd>Durum kodu ve kontrolün sonucu 3 isteğin hepsinde aynı. Kanarya istekleri birebir aynı sayfayı döndürdü. </dd>
+<dt>Etki</dt>
+<dd>Tarayıcılar böyle uç noktalara başka bir origin&#39;den çerez göndermez. </dd>
+<dt>Durum</dt>
+<dd>Kanıt sorunu doğrudan gösteriyor ve güven yüksek. </dd>
+<dt>Gözlenen</dt>
+<dd>CORS her origin&#39;in yanıtı okumasına izin veriyor. <code>Access-Control-Allow-Origin: *</code>, credentials yok: tarayıcılar böyle uç noktalara başka bir origin&#39;den çerez göndermez. GhostMap <code>Origin</code> başlığı göndermez; sunucunun origin&#39;i yansıtıp yansıtmadığı test edilmedi. </dd>
+<dt>Kanıt</dt>
+<dd class="mono"><span class="id">E-0003</span>, <span class="id">E-0006</span>, <span class="id">E-0007</span></dd>
+</dl>
+</details>
+<details class="long">
+<summary>Bütün yollar ve kanıtlar (47)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Yol</th><th>Sonuç</th><th>Etki</th><th>Güven</th><th>Kanıt</th></tr></thead>
+<tbody>
+<tr><td><code>/</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0003</span>, <span class="id">E-0006</span>, <span class="id">E-0007</span></td></tr>
+<tr><td><code>/.well-known/csaf/provider-metadata.json</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0013</span>, <span class="id">E-0060</span></td></tr>
+<tr><td><code>/.well-known/security.txt</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0014</span>, <span class="id">E-0061</span></td></tr>
+<tr><td><code>/api/Challenges/</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0015</span>, <span class="id">E-0062</span></td></tr>
+<tr><td><code>/api/Challenges/?key=nftMintChallenge</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0016</span>, <span class="id">E-0063</span></td></tr>
+<tr><td><code>/dataerasure</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0017</span>, <span class="id">E-0064</span></td></tr>
+<tr><td><code>/profile</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0019</span>, <span class="id">E-0066</span></td></tr>
+<tr><td><code>/rest/2fa/status</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0020</span>, <span class="id">E-0067</span></td></tr>
+<tr><td><code>/rest/admin/application-configuration</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0021</span>, <span class="id">E-0068</span></td></tr>
+<tr><td><code>/rest/continue-code</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0022</span>, <span class="id">E-0069</span></td></tr>
+<tr><td><code>/rest/continue-code-findIt</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0023</span>, <span class="id">E-0070</span></td></tr>
+<tr><td><code>/rest/continue-code-fixIt</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0024</span>, <span class="id">E-0071</span></td></tr>
+<tr><td><code>/rest/country-mapping</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0025</span>, <span class="id">E-0072</span></td></tr>
+<tr><td><code>/rest/deluxe-membership</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0026</span>, <span class="id">E-0073</span></td></tr>
+<tr><td><code>/rest/image-captcha/</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0027</span>, <span class="id">E-0074</span></td></tr>
+<tr><td><code>/rest/languages</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0028</span>, <span class="id">E-0075</span>, <span class="id">E-0108</span></td></tr>
+<tr><td><code>/rest/tags</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0029</span>, <span class="id">E-0076</span></td></tr>
+<tr><td><code>/rest/user/authentication-details/</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0030</span>, <span class="id">E-0077</span></td></tr>
+<tr><td><code>/robots.txt</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0031</span>, <span class="id">E-0078</span></td></tr>
+<tr><td><code>/api/Addresss</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0032</span>, <span class="id">E-0079</span></td></tr>
+<tr><td><code>/api/Cards</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0033</span>, <span class="id">E-0080</span></td></tr>
+<tr><td><code>/api/Deliverys</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0034</span>, <span class="id">E-0081</span></td></tr>
+<tr><td><code>/api/Feedbacks/</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0035</span>, <span class="id">E-0082</span></td></tr>
+<tr><td><code>/api/Hints/</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0036</span>, <span class="id">E-0083</span></td></tr>
+<tr><td><code>/api/Products/</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0037</span>, <span class="id">E-0084</span></td></tr>
+<tr><td><code>/api/Quantitys/</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0038</span>, <span class="id">E-0085</span></td></tr>
+<tr><td><code>/api/Recycles/</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0039</span>, <span class="id">E-0086</span></td></tr>
+<tr><td><code>/api/SecurityQuestions/</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0040</span>, <span class="id">E-0087</span></td></tr>
+<tr><td><code>/ftp/legal.md</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0041</span>, <span class="id">E-0088</span></td></tr>
+<tr><td><code>/redirect?to=http://leanpub.com/juice-shop</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0042</span>, <span class="id">E-0089</span></td></tr>
+<tr><td><code>/redirect?to=http://shop.spreadshirt.com/juiceshop</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0043</span>, <span class="id">E-0090</span></td></tr>
+<tr><td><code>/redirect?to=http://shop.spreadshirt.de/juiceshop</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0044</span>, <span class="id">E-0091</span></td></tr>
+<tr><td><code>/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0045</span>, <span class="id">E-0092</span></td></tr>
+<tr><td><code>/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0046</span>, <span class="id">E-0093</span></td></tr>
+<tr><td><code>/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0047</span>, <span class="id">E-0094</span></td></tr>
+<tr><td><code>/redirect?to=https://github.com/juice-shop/juice-shop</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0048</span>, <span class="id">E-0095</span></td></tr>
+<tr><td><code>/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0049</span>, <span class="id">E-0096</span></td></tr>
+<tr><td><code>/rest/admin/application-version</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0050</span>, <span class="id">E-0097</span></td></tr>
+<tr><td><code>/rest/captcha/</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0051</span>, <span class="id">E-0098</span>, <span class="id">E-0109</span></td></tr>
+<tr><td><code>/rest/memories/</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0052</span>, <span class="id">E-0099</span></td></tr>
+<tr><td><code>/rest/order-history</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0053</span>, <span class="id">E-0100</span></td></tr>
+<tr><td><code>/rest/order-history/orders</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0054</span>, <span class="id">E-0101</span></td></tr>
+<tr><td><code>/rest/passkey/credentials</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0055</span>, <span class="id">E-0102</span></td></tr>
+<tr><td><code>/rest/passkey/register-options</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0056</span>, <span class="id">E-0103</span></td></tr>
+<tr><td><code>/rest/wallet/balance</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0057</span>, <span class="id">E-0104</span></td></tr>
+<tr><td><code>/rest/web3/nftUnlocked</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0058</span>, <span class="id">E-0105</span></td></tr>
+<tr><td><code>/ftp/</code></td><td>CORS her origin&#39;in yanıtı okumasına izin veriyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0059</span>, <span class="id">E-0106</span></td></tr>
+</tbody>
+</table></div>
+</details>
+
+</details></article>
+<article class="finding" id="f-finding-no_referrer_policy-title-"><details>
+<summary class="line"><span class="index">8</span> Sayfalar, adreslerinin ne kadarını paylaşacağını belirtmiyor <span class="facts">10 yol</span></summary>
+<p><code>Referrer-Policy</code> başlığı yok. Güncel tarayıcılar bu durumda güvenli bir varsayılan kullanır, bu yüzden risk düşük.</p>
+
+
+
+
+<p class="facts">/ · 10 yol · güven yüksek · <span class="id">T-CONF-1</span> <span class="id">T-CONF-7</span> <span class="id">T-IMP-9</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-8</span></p>
+<div class="fix">
+<p><strong>Çözüm:</strong> Başka sitelere en fazla origin&#39;i gönderin, adresin tamamını asla göndermeyin.</p>
+<details>
+<summary>Örnek (Express/Node):</summary>
+<p class="facts">T-REM-10</p>
+<p><code>app.use(helmet.referrerPolicy({ policy: &#39;strict-origin-when-cross-origin&#39; }))</code></p>
+</details>
+</div>
+<details>
+<summary>Neden bu değerlendirme</summary>
+<dl class="rationale">
+<dt>Güven</dt>
+<dd>Durum kodu ve kontrolün sonucu 3 isteğin hepsinde aynı. Kanarya istekleri birebir aynı sayfayı döndürdü. </dd>
+<dt>Etki</dt>
+<dd>Güncel tarayıcıların varsayılanı güvenlidir. </dd>
+<dt>Durum</dt>
+<dd>Kanıt sorunu doğrudan gösteriyor ve güven yüksek. </dd>
+<dt>Gözlenen</dt>
+<dd>Geçerli bir <code>Referrer-Policy</code> yok. Bu başlık yoksa güncel tarayıcılar <code>strict-origin-when-cross-origin</code> kullanır. </dd>
+<dt>Kanıt</dt>
+<dd class="mono"><span class="id">E-0003</span>, <span class="id">E-0006</span>, <span class="id">E-0007</span></dd>
+</dl>
+</details>
+<details class="long">
+<summary>Bütün yollar ve kanıtlar (10)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Yol</th><th>Sonuç</th><th>Etki</th><th>Güven</th><th>Kanıt</th></tr></thead>
+<tbody>
+<tr><td><code>/</code></td><td>Geçerli bir <code>Referrer-Policy</code> yok.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0003</span>, <span class="id">E-0006</span>, <span class="id">E-0007</span></td></tr>
+<tr><td><code>/dataerasure</code></td><td>Geçerli bir <code>Referrer-Policy</code> yok.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0017</span>, <span class="id">E-0064</span></td></tr>
+<tr><td><code>/profile</code></td><td>Geçerli bir <code>Referrer-Policy</code> yok.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0019</span>, <span class="id">E-0066</span></td></tr>
+<tr><td><code>/rest/2fa/status</code></td><td>Geçerli bir <code>Referrer-Policy</code> yok.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0020</span>, <span class="id">E-0067</span></td></tr>
+<tr><td><code>/rest/image-captcha/</code></td><td>Geçerli bir <code>Referrer-Policy</code> yok.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0027</span>, <span class="id">E-0074</span></td></tr>
+<tr><td><code>/rest/user/authentication-details/</code></td><td>Geçerli bir <code>Referrer-Policy</code> yok.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0030</span>, <span class="id">E-0077</span></td></tr>
+<tr><td><code>/rest/order-history</code></td><td>Geçerli bir <code>Referrer-Policy</code> yok.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0053</span>, <span class="id">E-0100</span></td></tr>
+<tr><td><code>/rest/passkey/credentials</code></td><td>Geçerli bir <code>Referrer-Policy</code> yok.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0055</span>, <span class="id">E-0102</span></td></tr>
+<tr><td><code>/rest/passkey/register-options</code></td><td>Geçerli bir <code>Referrer-Policy</code> yok.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0056</span>, <span class="id">E-0103</span></td></tr>
+<tr><td><code>/ftp/</code></td><td>Geçerli bir <code>Referrer-Policy</code> yok.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0059</span>, <span class="id">E-0106</span></td></tr>
+</tbody>
+</table></div>
+</details>
+
+</details></article>
+<article class="finding" id="f-finding-framework_version-title-profile"><details>
+<summary class="line"><span class="index">9</span> Hata sayfaları framework adını ve sürümünü yazıyor <span class="facts">5 yol</span></summary>
+<p>Bu hata sayfalarında stack trace yok, ama framework&#39;ün adı ve sürümü görünüyor.</p>
+
+
+
+
+<p class="facts">/profile · 5 yol · güven yüksek · <span class="id">T-CONF-1</span> <span class="id">T-IMP-7</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-5</span></p>
+<div class="fix">
+<p><strong>Çözüm:</strong> Hata sayfaları framework&#39;ün adını ve sürümünü içermemelidir.</p>
+<details>
+<summary>Örnek (Express/Node):</summary>
+<p class="facts">T-REM-6</p>
+<p>T-REM-5&#39;teki hata işleyicisi bunu da çözer.</p>
+</details>
+</div>
+<details>
+<summary>Neden bu değerlendirme</summary>
+<dl class="rationale">
+<dt>Güven</dt>
+<dd>Durum kodu ve kontrolün sonucu 2 isteğin hepsinde aynı. </dd>
+<dt>Etki</dt>
+<dd>Saldırganın seçim yapmasına yardım eder, ama tek başına bir zayıflık değildir. </dd>
+<dt>Durum</dt>
+<dd>Kanıt sorunu doğrudan gösteriyor ve güven yüksek. </dd>
+<dt>Gözlenen</dt>
+<dd>Hata yanıtı bir framework&#39;ün adını ve sürümünü yazıyor. </dd>
+<dt>Kanıt</dt>
+<dd class="mono"><span class="id">E-0019</span>, <span class="id">E-0066</span></dd>
+<dt>JavaScript içinde bulunduğu yer</dt>
+<dd class="mono">main.js:616205, main.js:664989</dd>
+</dl>
+</details>
+<details class="long">
+<summary>Bütün yollar ve kanıtlar (5)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Yol</th><th>Sonuç</th><th>Etki</th><th>Güven</th><th>Kanıt</th></tr></thead>
+<tbody>
+<tr><td><code>/profile</code></td><td>Hata yanıtı bir framework&#39;ün adını ve sürümünü yazıyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0019</span>, <span class="id">E-0066</span></td></tr>
+<tr><td><code>/rest/2fa/status</code></td><td>Hata yanıtı bir framework&#39;ün adını ve sürümünü yazıyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0020</span>, <span class="id">E-0067</span></td></tr>
+<tr><td><code>/rest/user/authentication-details/</code></td><td>Hata yanıtı bir framework&#39;ün adını ve sürümünü yazıyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0030</span>, <span class="id">E-0077</span></td></tr>
+<tr><td><code>/rest/passkey/credentials</code></td><td>Hata yanıtı bir framework&#39;ün adını ve sürümünü yazıyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0055</span>, <span class="id">E-0102</span></td></tr>
+<tr><td><code>/rest/passkey/register-options</code></td><td>Hata yanıtı bir framework&#39;ün adını ve sürümünü yazıyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0056</span>, <span class="id">E-0103</span></td></tr>
+</tbody>
+</table></div>
+</details>
+
+</details></article>
+<article class="finding" id="f-finding-app_version-title-rest-admin-application-version"><details>
+<summary class="line"><span class="index">10</span> Uygulamanın sürümünü herkes okuyabiliyor <span class="facts">/rest/admin/application-version</span></summary>
+<p>Bir uç nokta, uygulamanın sürümünü oturum açmadan döndürüyor.</p>
+
+
+
+
+<p class="facts">/rest/admin/application-version · güven yüksek · <span class="id">T-CONF-1</span> <span class="id">T-IMP-8</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-11</span></p>
+<div class="fix">
+<p><strong>Çözüm:</strong> Kullanıcıların ihtiyacı yoksa uygulamanın sürümünü yalnızca yöneticilere gösterin.</p>
+<details>
+<summary>Örnek (Express/Node):</summary>
+<p class="facts">T-REM-7</p>
+<p><code>app.get(&#39;/rest/admin/application-version&#39;, requireAdmin, showVersion)</code></p>
+</details>
+</div>
+<details>
+<summary>Neden bu değerlendirme</summary>
+<dl class="rationale">
+<dt>Güven</dt>
+<dd>Durum kodu ve kontrolün sonucu 2 isteğin hepsinde aynı. </dd>
+<dt>Etki</dt>
+<dd>Saldırganın seçim yapmasına yardım eder, ama tek başına bir zayıflık değildir. </dd>
+<dt>Durum</dt>
+<dd>Kanıt sorunu doğrudan gösteriyor ve güven yüksek. </dd>
+<dt>Gözlenen</dt>
+<dd>Yanıtın en üst düzeyinde bir sürüm alanı var. </dd>
+<dt>Kanıt</dt>
+<dd class="mono"><span class="id">E-0050</span>, <span class="id">E-0097</span></dd>
+<dt>JavaScript içinde bulunduğu yer</dt>
+<dd class="mono">main.js:569990</dd>
+</dl>
+</details>
+
+</details></article>
+<article class="finding" id="f-finding-no_nosniff-title-metrics"><details>
+<summary class="line"><span class="index">11</span> Tarayıcı dosya türünü tahmin edebiliyor <span class="facts">/metrics</span></summary>
+<p><code>X-Content-Type-Options</code> başlığı yok veya geçerli bir değeri yok.</p>
+
+
+
+
+<p class="facts">/metrics · güven yüksek · <span class="id">T-CONF-1</span> <span class="id">T-CONF-7</span> <span class="id">T-IMP-13</span> <span class="id">T-STAT-1</span> <span class="id">T-GRP-11</span></p>
+<div class="fix">
+<p><strong>Çözüm:</strong> Tarayıcıların içerik türünü tahmin etmesini yasaklayın (<code>nosniff</code>), çerçeve içinde göstermeye yalnızca kendi siteniz için izin verin ve uygulamanın kullanmadığı tarayıcı özelliklerini kapatın.</p>
+<details>
+<summary>Örnek (Express/Node):</summary>
+<p class="facts">T-REM-11</p>
+<p><code>app.use(helmet())</code>, <code>nosniff</code> ve <code>X-Frame-Options: SAMEORIGIN</code> değerlerini ayarlar. <code>Permissions-Policy</code> başlığını ayarlamaz:</p>
+<pre>app.use((req, res, next) =&gt; {
+  res.set(&#39;Permissions-Policy&#39;, &#39;camera=(), microphone=(), geolocation=()&#39;)
+  next()
+})</pre>
+<p><strong>Uyarı:</strong> helmet() varsayılan bir Content-Security-Policy de açar ve bu uygulamayı bozabilir; T-REM-9 ile birlikte yapılandırın.</p>
+</details>
+</div>
+<details>
+<summary>Neden bu değerlendirme</summary>
+<dl class="rationale">
+<dt>Güven</dt>
+<dd>Durum kodu ve kontrolün sonucu 3 isteğin hepsinde aynı. Yanıtın gövdesi değişiyor, kontrol edilen özellik değişmiyor. </dd>
+<dt>Etki</dt>
+<dd>Yalnızca tarayıcının yanlış yorumlayabileceği bir içerikle birlikte önemlidir. </dd>
+<dt>Durum</dt>
+<dd>Kanıt sorunu doğrudan gösteriyor ve güven yüksek. </dd>
+<dt>Gözlenen</dt>
+<dd><code>X-Content-Type-Options</code> yok. </dd>
+<dt>Kanıt</dt>
+<dd class="mono"><span class="id">E-0018</span>, <span class="id">E-0065</span>, <span class="id">E-0107</span></dd>
+<dt>JavaScript içinde bulunduğu yer</dt>
+<dd class="mono">standart yol: <code>Prometheus</code></dd>
+</dl>
+</details>
+
+</details></article>
+</div>
+
+<p class="note">İçinde <code>ghostmap-canary</code> geçen adresleri, sunucunun bilinmeyen adreslere nasıl yanıt verdiğini görmek için GhostMap uydurdu.</p>
+</section>
+
+<section id="potential">
+<h2>Olası sorunlar, doğrulanmadı</h2>
+<p>Bu gözlemler yapıldı, ama kanıt onlara bulgu demek için yeterince güçlü değil.</p>
+<article class="finding" id="f-finding-weak_password_hashing-title-rest-memories-">
+<div class="core">
+<header><span class="index">1</span><h3>Zayıf parola özeti</h3><span class="rating medium">Orta</span></header>
+<p>Parola alanlarında MD5 ya da SHA-1 özetine benzeyen değerler var: <code>data[].User.password</code>. Bu tür özetler hızla kırılabilir.</p>
+<h5>Hassas alanlar</h5>
+<table class="fields">
+<tr><td><code>data[].User.password</code></td>
+<td class="blackout" title="değer karartıldı, hiç saklanmadı"><span aria-hidden="true">████████</span><span class="sr">değer karartıldı, hiç saklanmadı</span></td>
+<td>dolu · hex özete benziyor (MD5 benzeri)</td>
+</tr>
+</table>
+
+
+<p class="related">İlgili bulgu: <a href="#f-finding-user_data-title-rest-memories-">Kullanıcı verileri oturum açmadan okunabiliyor</a> <span class="mono">/rest/memories/</span></p>
+
+
+<p class="facts">/rest/memories/ · güven orta · <span class="id">T-CONF-12</span> <span class="id">T-IMP-44</span> <span class="id">T-STAT-2</span> <span class="id">T-GRP-13</span></p>
+<div class="fix">
+<p><strong>Çözüm:</strong> Parolaları yavaş ve tuzlanmış bir algoritmayla saklayın; MD5 ve SHA-1 parolalar için uygun değildir.</p>
+<details>
+<summary>Örnek:</summary>
+<p class="facts">T-REM-16</p>
+<p>bcrypt, scrypt ya da Argon2.</p>
+</details>
+</div>
+</div>
+<details>
+<summary>Neden bu değerlendirme</summary>
+<dl class="rationale">
+<dt>Güven</dt>
+<dd>Yalnızca değerlerin biçimi görüldü; özete benzeyen bir değer rastgele bir kimlik de olabilir. </dd>
+<dt>Etki</dt>
+<dd>Bir sızıntıda parolalar kolayca kırılabilir. </dd>
+<dt>Durum</dt>
+<dd>Değerlerin parola özeti olması bir varsayım. </dd>
+<dt>Gözlenen</dt>
+<dd>MD5 ya da SHA-1 özetine benzeyen değerler içeren parola alanları: <code>data[].User.password</code>. </dd>
+<dt>Kanıt</dt>
+<dd class="mono"><span class="id">E-0052</span>, <span class="id">E-0099</span></dd>
+<dt>JavaScript içinde bulunduğu yer</dt>
+<dd class="mono">main.js:1138717</dd>
+</dl>
+</details>
+
+</article>
+
+<h4>Düşük etkili bulgular</h4>
+<div class="low-list">
+<article class="finding" id="f-finding-redirect_allowlist-title-redirect?to=http:--leanpub.com-juice-shop"><details>
+<summary class="line"><span class="index">2</span> Yönlendirme izin listesi <span class="facts">8 yol</span></summary>
+<p>Yönlendirme izin listesi 8 dış hedefi kabul ediyor; her birinin hâlâ gerekip gerekmediğini gözden geçirin.</p>
+
+
+
+
+<p class="facts">/redirect?to=http://leanpub.com/juice-shop · 8 yol · güven yüksek · <span class="id">T-CONF-1</span> <span class="id">T-IMP-45</span> <span class="id">T-STAT-2</span> <span class="id">T-GRP-15</span></p>
+<div class="fix">
+<p><strong>Çözüm:</strong> İzin verilen yönlendirme hedeflerinin listesini kısa tutun ve düzenli olarak gözden geçirin; artık gerekmeyen hedefleri kaldırın ya da dış sitelere yönlendirme yerine doğrudan bağlantı verin.</p>
+<details>
+<summary>Örnek:</summary>
+<p class="facts">T-REM-17</p>
+<p>İzin listesini gözden geçirilen tek bir yapılandırma dosyasında tutun ve hedefin tamamını birebir karşılaştırın; önek ya da alt dize eşleşmesi kullanmayın.</p>
+<p><strong>Not:</strong> GhostMap izin listesinin atlatılıp atlatılamayacağını denemedi; bunun için değer uydurmak gerekirdi.</p>
+</details>
+</div>
+<details>
+<summary>Neden bu değerlendirme</summary>
+<dl class="rationale">
+<dt>Güven</dt>
+<dd>Durum kodu ve kontrolün sonucu 2 isteğin hepsinde aynı. </dd>
+<dt>Etki</dt>
+<dd>Kabul edilen her hedef, uygulamanın kullanıcıları kendi adıyla gönderdiği bir yerdir; her birine hâlâ gerek olup olmadığı bir insan yargısıdır. </dd>
+<dt>Durum</dt>
+<dd>Bir hedefin hâlâ gerekip gerekmediği bir insan yargısıdır; GhostMap bunu bilemez. </dd>
+<dt>Gözlenen</dt>
+<dd>Yönlendirme uç noktası kullanıcıları koddaki bir hedefe, <code>http://leanpub.com/juice-shop</code> adresine gönderiyor. </dd>
+<dt>Kanıt</dt>
+<dd class="mono"><span class="id">E-0042</span>, <span class="id">E-0089</span></dd>
+<dt>JavaScript içinde bulunduğu yer</dt>
+<dd class="mono">main.js:1089514</dd>
+</dl>
+</details>
+<details class="long">
+<summary>Bütün yollar ve kanıtlar (8)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Yol</th><th>Sonuç</th><th>Etki</th><th>Güven</th><th>Kanıt</th></tr></thead>
+<tbody>
+<tr><td><code>/redirect?to=http://leanpub.com/juice-shop</code></td><td>Yönlendirme uç noktası kullanıcıları koddaki bir hedefe, <code>http://leanpub.com/juice-shop</code> adresine gönderiyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0042</span>, <span class="id">E-0089</span></td></tr>
+<tr><td><code>/redirect?to=http://shop.spreadshirt.com/juiceshop</code></td><td>Yönlendirme uç noktası kullanıcıları koddaki bir hedefe, <code>http://shop.spreadshirt.com/juiceshop</code> adresine gönderiyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0043</span>, <span class="id">E-0090</span></td></tr>
+<tr><td><code>/redirect?to=http://shop.spreadshirt.de/juiceshop</code></td><td>Yönlendirme uç noktası kullanıcıları koddaki bir hedefe, <code>http://shop.spreadshirt.de/juiceshop</code> adresine gönderiyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0044</span>, <span class="id">E-0091</span></td></tr>
+<tr><td><code>/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm</code></td><td>Yönlendirme uç noktası kullanıcıları koddaki bir hedefe, <code>https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm</code> adresine gönderiyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0045</span>, <span class="id">E-0092</span></td></tr>
+<tr><td><code>/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6</code></td><td>Yönlendirme uç noktası kullanıcıları koddaki bir hedefe, <code>https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6</code> adresine gönderiyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0046</span>, <span class="id">E-0093</span></td></tr>
+<tr><td><code>/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW</code></td><td>Yönlendirme uç noktası kullanıcıları koddaki bir hedefe, <code>https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW</code> adresine gönderiyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0047</span>, <span class="id">E-0094</span></td></tr>
+<tr><td><code>/redirect?to=https://github.com/juice-shop/juice-shop</code></td><td>Yönlendirme uç noktası kullanıcıları koddaki bir hedefe, <code>https://github.com/juice-shop/juice-shop</code> adresine gönderiyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0048</span>, <span class="id">E-0095</span></td></tr>
+<tr><td><code>/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794</code></td><td>Yönlendirme uç noktası kullanıcıları koddaki bir hedefe, <code>https://www.stickeryou.com/products/owasp-juice-shop/794</code> adresine gönderiyor.</td><td class="low">Düşük</td><td>güven yüksek</td><td class="mono"><span class="id">E-0049</span>, <span class="id">E-0096</span></td></tr>
+</tbody>
+</table></div>
+</details>
+
+</details></article>
+</div>
+
+</section>
+
+<section class="ghost" id="false-alarms">
+<svg class="logo" viewBox="0 0 24 26" width="24" height="26" aria-hidden="true" focusable="false"><path d="M12 2C6.5 2 4 6 4 11v12l2.7-2 2.6 2 2.7-2 2.7 2 2.6-2L20 23V11c0-5-2.5-9-8-9z" fill="none" stroke="#0B6B50" stroke-width="1.8" stroke-dasharray="2.6 2"/><circle cx="9.5" cy="11" r="1.4" fill="#0B6B50"/><circle cx="14.5" cy="11" r="1.4" fill="#0B6B50"/></svg>
+<div>
+<h2>Orada olmayan hayalet</h2>
+<p><s>Özgün kaynak kod indirilebiliyor: <code>/main.js.map</code></s></p>
+<p>Sunucu 200 durum koduyla yanıt verdi; bu bir bulgu gibi görünür. Ama yanıt, var olmayan adresler için gönderilen sayfayla aynı. Yalnızca durum koduna bakan bir tarayıcı bunu raporlardı.</p>
+<p class="facts">/main.js.map · güven orta · <span class="id">T-CONF-3</span> <span class="id">T-IMP-28</span> <span class="id">T-STAT-3</span> · <span class="id">E-0012</span></p>
+</div>
+</section>
+
+<section id="checks">
+<h2>Bütün kontroller</h2>
+<p>Bir kontrol birden çok listede yer alabilir, çünkü her yol için ayrı değerlendirilir.</p>
+<h4>Başarısız</h4>
+<div class="scroll"><table>
+<thead><tr><th>Kontrol</th><th>Sonuç</th><th class="count">Yol</th></tr></thead>
+<tbody>
+<tr><td><code class="id">cors.allow_origin</code></td><td><details><summary>CORS her origin&#39;in yanıtı okumasına izin veriyor.</summary><ul class="paths"><li><code>/</code></li><li><code>/.well-known/csaf/provider-metadata.json</code></li><li><code>/.well-known/security.txt</code></li><li><code>/api/Challenges/</code></li><li><code>/api/Challenges/?key=nftMintChallenge</code></li><li><code>/dataerasure</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/admin/application-configuration</code></li><li><code>/rest/continue-code</code></li><li><code>/rest/continue-code-findIt</code></li><li><code>/rest/continue-code-fixIt</code></li><li><code>/rest/country-mapping</code></li><li><code>/rest/deluxe-membership</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/languages</code></li><li><code>/rest/tags</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/robots.txt</code></li><li><code>/api/Addresss</code></li><li><code>/api/Cards</code></li><li><code>/api/Deliverys</code></li><li><code>/api/Feedbacks/</code></li><li><code>/api/Hints/</code></li><li><code>/api/Products/</code></li><li><code>/api/Quantitys/</code></li><li><code>/api/Recycles/</code></li><li><code>/api/SecurityQuestions/</code></li><li><code>/ftp/legal.md</code></li><li><code>/redirect?to=http://leanpub.com/juice-shop</code></li><li><code>/redirect?to=http://shop.spreadshirt.com/juiceshop</code></li><li><code>/redirect?to=http://shop.spreadshirt.de/juiceshop</code></li><li><code>/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm</code></li><li><code>/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6</code></li><li><code>/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW</code></li><li><code>/redirect?to=https://github.com/juice-shop/juice-shop</code></li><li><code>/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794</code></li><li><code>/rest/admin/application-version</code></li><li><code>/rest/captcha/</code></li><li><code>/rest/memories/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/order-history/orders</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/rest/wallet/balance</code></li><li><code>/rest/web3/nftUnlocked</code></li><li><code>/ftp/</code></li></ul></details></td><td class="count">47</td></tr>
+<tr><td><code class="id">csp.present</code></td><td><details><summary>Content-Security-Policy yok.</summary><ul class="paths"><li><code>/</code></li><li><code>/dataerasure</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/ftp/</code></li></ul></details></td><td class="count">10</td></tr>
+<tr><td><code class="id">disclosure.cache_control</code></td><td><details><summary>Hassas alanlar içeren bir yanıtta ne <code>no-store</code> ne de <code>private</code> ile birlikte <code>no-cache</code> var.</summary><ul class="paths"><li><code>/rest/admin/application-configuration</code></li><li><code>/rest/memories/</code></li></ul></details></td><td class="count">2</td></tr>
+<tr><td><code class="id">disclosure.challenge_answer</code></td><td><details><summary>Cevap, captcha sorusuyla birlikte gönderiliyor.</summary><ul class="paths"><li><code>/rest/captcha/</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">disclosure.directory_listing</code></td><td><details><summary>Yanıt bir dizin listesi: bu klasördeki dosyaların adlarını herkes görebiliyor. GhostMap listedeki dosyaları hiçbir zaman istemez (D29).</summary><ul class="paths"><li><code>/ftp/</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">disclosure.framework_version</code></td><td><details><summary>Hata yanıtı bir framework&#39;ün adını ve sürümünü yazıyor.</summary><ul class="paths"><li><code>/rest/ghostmap-canary-…</code></li><li><code>/rest/ghostmap-canary-…</code></li><li><code>/api/ghostmap-canary-…</code></li><li><code>/api/ghostmap-canary-…</code></li><li><code>/dataerasure</code></li><li><code>/rest/order-history</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li></ul></details></td><td class="count">11</td></tr>
+<tr><td><code class="id">disclosure.sensitive_fields</code></td><td><details><summary>Yanıtta hassas adlı alanlar var.</summary><ul class="paths"><li><code>/rest/admin/application-configuration</code></li><li><code>/rest/memories/</code></li></ul></details></td><td class="count">2</td></tr>
+<tr><td><code class="id">disclosure.stack_trace</code></td><td><details><summary>Hata yanıtında stack trace var: <code>JavaScript</code>.</summary><ul class="paths"><li><code>/rest/ghostmap-canary-…</code></li><li><code>/rest/ghostmap-canary-…</code></li><li><code>/api/ghostmap-canary-…</code></li><li><code>/api/ghostmap-canary-…</code></li><li><code>/dataerasure</code></li><li><code>/rest/order-history</code></li></ul></details></td><td class="count">6</td></tr>
+<tr><td><code class="id">disclosure.version_field</code></td><td><details><summary>Yanıtın en üst düzeyinde bir sürüm alanı var.</summary><ul class="paths"><li><code>/rest/admin/application-version</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">disclosure.weak_password_hashing</code></td><td><details><summary>MD5 ya da SHA-1 özetine benzeyen değerler içeren parola alanları: <code>data[].User.password</code>.</summary><ul class="paths"><li><code>/rest/memories/</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">headers.nosniff</code></td><td><details><summary><code>X-Content-Type-Options</code> yok.</summary><ul class="paths"><li><code>/metrics</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">headers.referrer_policy</code></td><td><details><summary>Geçerli bir <code>Referrer-Policy</code> yok.</summary><ul class="paths"><li><code>/</code></li><li><code>/dataerasure</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/ftp/</code></li></ul></details></td><td class="count">10</td></tr>
+<tr><td><code class="id">redirect.allowlist</code></td><td><details><summary>Yönlendirme uç noktası kullanıcıları koddaki bir hedefe, <code>http://leanpub.com/juice-shop</code> adresine gönderiyor.</summary><ul class="paths"><li><code>/redirect?to=http://leanpub.com/juice-shop</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">redirect.allowlist</code></td><td><details><summary>Yönlendirme uç noktası kullanıcıları koddaki bir hedefe, <code>http://shop.spreadshirt.com/juiceshop</code> adresine gönderiyor.</summary><ul class="paths"><li><code>/redirect?to=http://shop.spreadshirt.com/juiceshop</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">redirect.allowlist</code></td><td><details><summary>Yönlendirme uç noktası kullanıcıları koddaki bir hedefe, <code>http://shop.spreadshirt.de/juiceshop</code> adresine gönderiyor.</summary><ul class="paths"><li><code>/redirect?to=http://shop.spreadshirt.de/juiceshop</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">redirect.allowlist</code></td><td><details><summary>Yönlendirme uç noktası kullanıcıları koddaki bir hedefe, <code>https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm</code> adresine gönderiyor.</summary><ul class="paths"><li><code>/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">redirect.allowlist</code></td><td><details><summary>Yönlendirme uç noktası kullanıcıları koddaki bir hedefe, <code>https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6</code> adresine gönderiyor.</summary><ul class="paths"><li><code>/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">redirect.allowlist</code></td><td><details><summary>Yönlendirme uç noktası kullanıcıları koddaki bir hedefe, <code>https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW</code> adresine gönderiyor.</summary><ul class="paths"><li><code>/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">redirect.allowlist</code></td><td><details><summary>Yönlendirme uç noktası kullanıcıları koddaki bir hedefe, <code>https://github.com/juice-shop/juice-shop</code> adresine gönderiyor.</summary><ul class="paths"><li><code>/redirect?to=https://github.com/juice-shop/juice-shop</code></li></ul></details></td><td class="count">1</td></tr>
+<tr><td><code class="id">redirect.allowlist</code></td><td><details><summary>Yönlendirme uç noktası kullanıcıları koddaki bir hedefe, <code>https://www.stickeryou.com/products/owasp-juice-shop/794</code> adresine gönderiyor.</summary><ul class="paths"><li><code>/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794</code></li></ul></details></td><td class="count">1</td></tr>
+</tbody>
+</table></div>
+
+<h4>Başarılı</h4>
+<div class="scroll"><table>
+<thead><tr><th>Kontrol</th><th>Sonuç</th><th>Güven</th><th class="count">Yol</th></tr></thead>
+<tbody>
+<tr><td><code class="id">headers.nosniff</code></td><td><details><summary><code>X-Content-Type-Options</code> değeri <code>nosniff</code>.</summary><ul class="paths"><li><code>/</code></li><li><code>/.well-known/csaf/provider-metadata.json</code></li><li><code>/.well-known/security.txt</code></li><li><code>/api/Challenges/</code></li><li><code>/api/Challenges/?key=nftMintChallenge</code></li><li><code>/dataerasure</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/admin/application-configuration</code></li><li><code>/rest/continue-code</code></li><li><code>/rest/continue-code-findIt</code></li><li><code>/rest/continue-code-fixIt</code></li><li><code>/rest/country-mapping</code></li><li><code>/rest/deluxe-membership</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/languages</code></li><li><code>/rest/tags</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/robots.txt</code></li><li><code>/api/Addresss</code></li><li><code>/api/Cards</code></li><li><code>/api/Deliverys</code></li><li><code>/api/Feedbacks/</code></li><li><code>/api/Hints/</code></li><li><code>/api/Products/</code></li><li><code>/api/Quantitys/</code></li><li><code>/api/Recycles/</code></li><li><code>/api/SecurityQuestions/</code></li><li><code>/ftp/legal.md</code></li><li><code>/rest/admin/application-version</code></li><li><code>/rest/captcha/</code></li><li><code>/rest/memories/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/order-history/orders</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/rest/wallet/balance</code></li><li><code>/rest/web3/nftUnlocked</code></li><li><code>/ftp/</code></li></ul></details></td><td>güven yüksek</td><td class="count">39</td></tr>
+<tr><td><code class="id">headers.frame_protection</code></td><td><details><summary>Çerçeve içinde gösterme <code>X-Frame-Options</code> ile kısıtlı.</summary><ul class="paths"><li><code>/</code></li><li><code>/dataerasure</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/ftp/</code></li></ul></details></td><td>güven yüksek</td><td class="count">10</td></tr>
+<tr><td><code class="id">headers.permissions_policy</code></td><td><details><summary>Bir <code>Permissions-Policy</code> gönderiliyor.</summary><ul class="paths"><li><code>/</code></li><li><code>/dataerasure</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/ftp/</code></li></ul></details></td><td>güven yüksek</td><td class="count">10</td></tr>
+<tr><td><code class="id">disclosure.sensitive_fields</code></td><td><details><summary>Hassas adlı bir alan yok.</summary><ul class="paths"><li><code>/.well-known/csaf/provider-metadata.json</code></li><li><code>/api/Challenges/</code></li><li><code>/api/Challenges/?key=nftMintChallenge</code></li><li><code>/rest/continue-code</code></li><li><code>/rest/continue-code-findIt</code></li><li><code>/rest/continue-code-fixIt</code></li><li><code>/rest/deluxe-membership</code></li><li><code>/rest/languages</code></li><li><code>/rest/tags</code></li><li><code>/api/Addresss</code></li><li><code>/api/Cards</code></li><li><code>/api/Deliverys</code></li><li><code>/api/Feedbacks/</code></li><li><code>/api/Hints/</code></li><li><code>/api/Products/</code></li><li><code>/api/Quantitys/</code></li><li><code>/api/Recycles/</code></li><li><code>/api/SecurityQuestions/</code></li><li><code>/rest/admin/application-version</code></li><li><code>/rest/captcha/</code></li><li><code>/rest/order-history/orders</code></li><li><code>/rest/wallet/balance</code></li><li><code>/rest/web3/nftUnlocked</code></li></ul></details></td><td>güven yüksek</td><td class="count">23</td></tr>
+<tr><td><code class="id">disclosure.version_field</code></td><td><details><summary>En üst düzeyde bir sürüm alanı yok.</summary><ul class="paths"><li><code>/.well-known/csaf/provider-metadata.json</code></li><li><code>/api/Challenges/</code></li><li><code>/api/Challenges/?key=nftMintChallenge</code></li><li><code>/rest/continue-code</code></li><li><code>/rest/continue-code-findIt</code></li><li><code>/rest/continue-code-fixIt</code></li><li><code>/rest/deluxe-membership</code></li><li><code>/rest/languages</code></li><li><code>/rest/tags</code></li><li><code>/api/Addresss</code></li><li><code>/api/Cards</code></li><li><code>/api/Deliverys</code></li><li><code>/api/Feedbacks/</code></li><li><code>/api/Hints/</code></li><li><code>/api/Products/</code></li><li><code>/api/Quantitys/</code></li><li><code>/api/Recycles/</code></li><li><code>/api/SecurityQuestions/</code></li><li><code>/rest/captcha/</code></li><li><code>/rest/memories/</code></li><li><code>/rest/order-history/orders</code></li><li><code>/rest/wallet/balance</code></li><li><code>/rest/web3/nftUnlocked</code></li></ul></details></td><td>güven yüksek</td><td class="count">23</td></tr>
+<tr><td><code class="id">disclosure.server_header</code></td><td><details><summary><code>Server</code> veya <code>X-Powered-By</code> başlığı yok.</summary><ul class="paths"><li><code>/</code></li><li><code>/.well-known/csaf/provider-metadata.json</code></li><li><code>/.well-known/security.txt</code></li><li><code>/api/Challenges/</code></li><li><code>/api/Challenges/?key=nftMintChallenge</code></li><li><code>/dataerasure</code></li><li><code>/metrics</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/admin/application-configuration</code></li><li><code>/rest/continue-code</code></li><li><code>/rest/continue-code-findIt</code></li><li><code>/rest/continue-code-fixIt</code></li><li><code>/rest/country-mapping</code></li><li><code>/rest/deluxe-membership</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/languages</code></li><li><code>/rest/tags</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/robots.txt</code></li><li><code>/api/Addresss</code></li><li><code>/api/Cards</code></li><li><code>/api/Deliverys</code></li><li><code>/api/Feedbacks/</code></li><li><code>/api/Hints/</code></li><li><code>/api/Products/</code></li><li><code>/api/Quantitys/</code></li><li><code>/api/Recycles/</code></li><li><code>/api/SecurityQuestions/</code></li><li><code>/ftp/legal.md</code></li><li><code>/redirect?to=http://leanpub.com/juice-shop</code></li><li><code>/redirect?to=http://shop.spreadshirt.com/juiceshop</code></li><li><code>/redirect?to=http://shop.spreadshirt.de/juiceshop</code></li><li><code>/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm</code></li><li><code>/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6</code></li><li><code>/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW</code></li><li><code>/redirect?to=https://github.com/juice-shop/juice-shop</code></li><li><code>/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794</code></li><li><code>/rest/admin/application-version</code></li><li><code>/rest/captcha/</code></li><li><code>/rest/memories/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/order-history/orders</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/rest/wallet/balance</code></li><li><code>/rest/web3/nftUnlocked</code></li><li><code>/ftp/</code></li></ul></details></td><td>güven yüksek</td><td class="count">48</td></tr>
+<tr><td><code class="id">disclosure.stack_trace</code></td><td><details><summary>Hata yanıtında bilinen bir stack trace biçimi yok.</summary><ul class="paths"><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/country-mapping</code></li><li><code>/rest/deluxe-membership</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/api/Addresss</code></li><li><code>/api/Cards</code></li><li><code>/rest/order-history/orders</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/rest/wallet/balance</code></li></ul></details></td><td>güven yüksek</td><td class="count">12</td></tr>
+<tr><td><code class="id">disclosure.framework_version</code></td><td><details><summary>Hata yanıtında bilinen bir framework sürümü yok.</summary><ul class="paths"><li><code>/rest/country-mapping</code></li><li><code>/rest/deluxe-membership</code></li><li><code>/rest/image-captcha/</code></li><li><code>/api/Addresss</code></li><li><code>/api/Cards</code></li><li><code>/rest/order-history/orders</code></li><li><code>/rest/wallet/balance</code></li></ul></details></td><td>güven yüksek</td><td class="count">7</td></tr>
+<tr><td><code class="id">disclosure.directory_listing</code></td><td><details><summary>Yanıt bir dizin listesi değil.</summary><ul class="paths"><li><code>/</code></li></ul></details></td><td>güven yüksek</td><td class="count">1</td></tr>
+</tbody>
+</table></div>
+
+<h4>Değerlendirilemeyen</h4>
+<div class="scroll"><table>
+<thead><tr><th>Kontrol</th><th>Sonuç</th><th>Güven</th><th class="count">Yol</th></tr></thead>
+<tbody>
+<tr><td><code class="id">cookies.httponly</code></td><td>Çerez ayarlanmadı. İstekler oturumsuz gönderilir, bu yüzden oturum çerezleri görülemez.</td><td>güven belirsiz</td><td class="count">yol yok</td></tr>
+<tr><td><code class="id">cookies.secure</code></td><td>Çerez ayarlanmadı. İstekler oturumsuz gönderilir, bu yüzden oturum çerezleri görülemez.</td><td>güven belirsiz</td><td class="count">yol yok</td></tr>
+<tr><td><code class="id">cookies.samesite</code></td><td>Çerez ayarlanmadı. İstekler oturumsuz gönderilir, bu yüzden oturum çerezleri görülemez.</td><td>güven belirsiz</td><td class="count">yol yok</td></tr>
+<tr><td><code class="id">cookies.domain</code></td><td>Çerez ayarlanmadı. İstekler oturumsuz gönderilir, bu yüzden oturum çerezleri görülemez.</td><td>güven belirsiz</td><td class="count">yol yok</td></tr>
+<tr><td><code class="id">cors.allow_origin</code></td><td><details><summary><code>Origin</code> başlığı olmadan <code>Access-Control-Allow-Origin</code> gelmedi.</summary><ul class="paths"><li><code>/metrics</code></li></ul></details></td><td>güven belirsiz</td><td class="count">1</td></tr>
+<tr><td><code class="id">disclosure.challenge_answer</code></td><td><details><summary>Captcha, JSON olarak dönmedi.</summary><ul class="paths"><li><code>/rest/image-captcha/</code></li></ul></details></td><td>güven belirsiz</td><td class="count">1</td></tr>
+<tr><td><code class="id">disclosure.version_field</code></td><td><details><summary>Alanların hepsi kaydedilmedi.</summary><ul class="paths"><li><code>/rest/admin/application-configuration</code></li></ul></details></td><td>güven belirsiz</td><td class="count">1</td></tr>
+</tbody>
+</table></div>
+
+<h4>Uygulanamayan</h4>
+<div class="scroll"><table>
+<thead><tr><th>Kontrol</th><th>Neden</th><th class="count">Yol</th></tr></thead>
+<tbody>
+<tr><td><code class="id">headers.hsts</code></td><td><details><summary>Tarayıcılar HTTP üzerinden HSTS başlığını dikkate almaz.</summary><ul class="paths"><li><code>/</code></li><li><code>/.well-known/csaf/provider-metadata.json</code></li><li><code>/.well-known/security.txt</code></li><li><code>/api/Challenges/</code></li><li><code>/api/Challenges/?key=nftMintChallenge</code></li><li><code>/dataerasure</code></li><li><code>/metrics</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/admin/application-configuration</code></li><li><code>/rest/continue-code</code></li><li><code>/rest/continue-code-findIt</code></li><li><code>/rest/continue-code-fixIt</code></li><li><code>/rest/country-mapping</code></li><li><code>/rest/deluxe-membership</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/languages</code></li><li><code>/rest/tags</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/robots.txt</code></li><li><code>/api/Addresss</code></li><li><code>/api/Cards</code></li><li><code>/api/Deliverys</code></li><li><code>/api/Feedbacks/</code></li><li><code>/api/Hints/</code></li><li><code>/api/Products/</code></li><li><code>/api/Quantitys/</code></li><li><code>/api/Recycles/</code></li><li><code>/api/SecurityQuestions/</code></li><li><code>/ftp/legal.md</code></li><li><code>/redirect?to=http://leanpub.com/juice-shop</code></li><li><code>/redirect?to=http://shop.spreadshirt.com/juiceshop</code></li><li><code>/redirect?to=http://shop.spreadshirt.de/juiceshop</code></li><li><code>/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm</code></li><li><code>/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6</code></li><li><code>/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW</code></li><li><code>/redirect?to=https://github.com/juice-shop/juice-shop</code></li><li><code>/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794</code></li><li><code>/rest/admin/application-version</code></li><li><code>/rest/captcha/</code></li><li><code>/rest/memories/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/order-history/orders</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/rest/wallet/balance</code></li><li><code>/rest/web3/nftUnlocked</code></li><li><code>/ftp/</code></li></ul></details></td><td class="count">48</td></tr>
+<tr><td><code class="id">csp.script_src</code></td><td><details><summary>İncelenecek bir CSP yok.</summary><ul class="paths"><li><code>/</code></li><li><code>/dataerasure</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/ftp/</code></li></ul></details></td><td class="count">10</td></tr>
+<tr><td><code class="id">csp.object_src</code></td><td><details><summary>İncelenecek bir CSP yok.</summary><ul class="paths"><li><code>/</code></li><li><code>/dataerasure</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/ftp/</code></li></ul></details></td><td class="count">10</td></tr>
+<tr><td><code class="id">csp.base_uri</code></td><td><details><summary>İncelenecek bir CSP yok.</summary><ul class="paths"><li><code>/</code></li><li><code>/dataerasure</code></li><li><code>/profile</code></li><li><code>/rest/2fa/status</code></li><li><code>/rest/image-captcha/</code></li><li><code>/rest/user/authentication-details/</code></li><li><code>/rest/order-history</code></li><li><code>/rest/passkey/credentials</code></li><li><code>/rest/passkey/register-options</code></li><li><code>/ftp/</code></li></ul></details></td><td class="count">10</td></tr>
+<tr><td><code class="id">disclosure.cache_control</code></td><td><details><summary>Yalnızca hassas alanlar içeren yanıtlarda değerlendirilir.</summary><ul class="paths"><li><code>/.well-known/csaf/provider-metadata.json</code></li><li><code>/api/Challenges/</code></li><li><code>/api/Challenges/?key=nftMintChallenge</code></li><li><code>/rest/continue-code</code></li><li><code>/rest/continue-code-findIt</code></li><li><code>/rest/continue-code-fixIt</code></li><li><code>/rest/deluxe-membership</code></li><li><code>/rest/languages</code></li><li><code>/rest/tags</code></li><li><code>/api/Addresss</code></li><li><code>/api/Cards</code></li><li><code>/api/Deliverys</code></li><li><code>/api/Feedbacks/</code></li><li><code>/api/Hints/</code></li><li><code>/api/Products/</code></li><li><code>/api/Quantitys/</code></li><li><code>/api/Recycles/</code></li><li><code>/api/SecurityQuestions/</code></li><li><code>/rest/admin/application-version</code></li><li><code>/rest/captcha/</code></li><li><code>/rest/order-history/orders</code></li><li><code>/rest/wallet/balance</code></li><li><code>/rest/web3/nftUnlocked</code></li></ul></details></td><td class="count">23</td></tr>
+</tbody>
+</table></div>
+
+<h4>Kuralı olmayan</h4>
+<p>Yok.</p>
+</section>
+
+<section id="surface">
+<h2>Keşfedilen saldırı yüzeyi</h2>
+<p>Uygulamanın JavaScript dosyalarında bulunan adresler. Çoğuna hiç istek gönderilmedi; nedeni listede yazıyor.</p>
+<div class="scroll"><table>
+<thead><tr><th>Kategori</th><th class="count">Bulunan</th><th class="count">İstek gönderilen</th></tr></thead>
+<tbody>
+<tr><td>Sunucu API&#39;si</td><td class="count">105</td><td class="count">31</td></tr>
+<tr><td>Sunucu sayfaları</td><td class="count">20</td><td class="count">16</td></tr>
+<tr><td>Uygulama içi sayfalar (Angular yolları)</td><td class="count">52</td><td class="count">0</td></tr>
+<tr><td>Belirsiz</td><td class="count">11</td><td class="count">0</td></tr>
+<tr><td>Başka sitelere bağlantılar</td><td class="count">108</td><td class="count">0</td></tr>
+<tr><td>Gürültü (gerçek adres değil)</td><td class="count">33</td><td class="count">0</td></tr>
+<tr><td><strong>Toplam</strong></td><td class="count"><strong>329</strong></td><td class="count"><strong>47</strong></td></tr>
+</tbody>
+</table></div>
+<p class="note">Başka sitelere bağlantılar ve gürültü yalnızca sayı olarak gösterilir. Listenin tamamı report.json dosyasında.</p>
+<h4>Adreslere neden istek gönderilmedi</h4>
+<div class="scroll"><table>
+<thead><tr><th>Neden</th><th class="count">Bulunan</th></tr></thead>
+<tbody>
+<tr><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td><td class="count">36</td></tr>
+<tr><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td><td class="count">27</td></tr>
+<tr><td>yalnızca temel adres, doğrudan çağrılmıyor</td><td class="count">19</td></tr>
+<tr><td>adı bir eylem düşündürüyor; onaylanmadı</td><td class="count">4</td></tr>
+<tr><td>asla istek gönderilmeyecekler listesinde</td><td class="count">3</td></tr>
+<tr><td>onaylı listede değil</td><td class="count">2</td></tr>
+<tr><td>adres tamamlanamadı</td><td class="count">1</td></tr>
+<tr><td>robots.txt&#39;te geçiyor; yalnızca kaydedildi, hiç istenmedi</td><td class="count">1</td></tr>
+</tbody>
+</table></div>
+<details>
+<summary>Sunucu API&#39;si (105)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Yol</th><th>Koddaki metotlar</th><th>İstek gönderildi mi?</th></tr></thead>
+<tbody>
+<tr><td><code>/api/Addresss</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/api/Addresss/</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/api/Addresss/{param1}</code></td><td class="mono">DELETE, GET, PUT</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/api/BasketItems</code></td><td class="mono"></td><td>yalnızca temel adres, doğrudan çağrılmıyor</td></tr>
+<tr><td><code>/api/BasketItems/</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/api/BasketItems/{param1}</code></td><td class="mono">DELETE, GET, PUT</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/api/Cards</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/api/Cards/</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/api/Cards/{param1}</code></td><td class="mono">DELETE, GET</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/api/Challenges</code></td><td class="mono"></td><td>yalnızca temel adres, doğrudan çağrılmıyor</td></tr>
+<tr><td><code>/api/Challenges/</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/api/Challenges/?key=nftMintChallenge</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/api/Complaints</code></td><td class="mono"></td><td>yalnızca temel adres, doğrudan çağrılmıyor</td></tr>
+<tr><td><code>/api/Complaints/</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/api/Deliverys</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/api/Deliverys/{param1}</code></td><td class="mono">GET</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/api/Feedbacks</code></td><td class="mono"></td><td>yalnızca temel adres, doğrudan çağrılmıyor</td></tr>
+<tr><td><code>/api/Feedbacks/</code></td><td class="mono">GET, POST</td><td>evet</td></tr>
+<tr><td><code>/api/Feedbacks/{param1}</code></td><td class="mono">DELETE</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor; kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/api/Hints</code></td><td class="mono"></td><td>yalnızca temel adres, doğrudan çağrılmıyor</td></tr>
+<tr><td><code>/api/Hints/</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/api/Hints/{param1}</code></td><td class="mono">PUT</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor; kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/api/Products</code></td><td class="mono"></td><td>yalnızca temel adres, doğrudan çağrılmıyor</td></tr>
+<tr><td><code>/api/Products/</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/api/Products/{param1}</code></td><td class="mono">PUT</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor; kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/api/Products/{param1}?d={dynamic}</code></td><td class="mono">GET</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/api/Quantitys</code></td><td class="mono"></td><td>yalnızca temel adres, doğrudan çağrılmıyor</td></tr>
+<tr><td><code>/api/Quantitys/</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/api/Quantitys/{param1}</code></td><td class="mono">PUT</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor; kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/api/Recycles</code></td><td class="mono"></td><td>yalnızca temel adres, doğrudan çağrılmıyor</td></tr>
+<tr><td><code>/api/Recycles/</code></td><td class="mono">GET, POST</td><td>evet</td></tr>
+<tr><td><code>/api/SecurityAnswers</code></td><td class="mono"></td><td>yalnızca temel adres, doğrudan çağrılmıyor</td></tr>
+<tr><td><code>/api/SecurityAnswers/</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/api/SecurityQuestions</code></td><td class="mono"></td><td>yalnızca temel adres, doğrudan çağrılmıyor</td></tr>
+<tr><td><code>/api/SecurityQuestions/</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/api/Users</code></td><td class="mono"></td><td>yalnızca temel adres, doğrudan çağrılmıyor</td></tr>
+<tr><td><code>/api/Users/</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/api/Users/{param1}</code></td><td class="mono">GET</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/file-upload</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/2fa/disable</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/2fa/setup</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/2fa/status</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/rest/2fa/verify</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/admin</code></td><td class="mono"></td><td>yalnızca temel adres, doğrudan çağrılmıyor</td></tr>
+<tr><td><code>/rest/admin/application-configuration</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/rest/admin/application-version</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/rest/basket/{param1}</code></td><td class="mono">GET</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/rest/basket/{param1}/checkout</code></td><td class="mono">POST</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor; kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/basket/{param1}/coupon/{param2}</code></td><td class="mono">PUT</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor; kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/captcha</code></td><td class="mono"></td><td>yalnızca temel adres, doğrudan çağrılmıyor</td></tr>
+<tr><td><code>/rest/captcha/</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/rest/chat</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/continue-code</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/rest/continue-code-findIt</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/rest/continue-code-findIt/apply/{param1}</code></td><td class="mono">PUT</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor; kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/continue-code-fixIt</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/rest/continue-code-fixIt/apply/{param1}</code></td><td class="mono">PUT</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor; kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/continue-code/apply/{param1}</code></td><td class="mono">PUT</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor; kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/country-mapping</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/rest/deluxe-membership</code></td><td class="mono">GET, POST</td><td>evet</td></tr>
+<tr><td><code>/rest/image-captcha/</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/rest/languages</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/rest/memories</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/memories/</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/rest/order-history</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/rest/order-history/orders</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/rest/order-history/{param1}/delivery-status</code></td><td class="mono">PUT</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor; kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/passkey</code></td><td class="mono"></td><td>yalnızca temel adres, doğrudan çağrılmıyor</td></tr>
+<tr><td><code>/rest/passkey/credentials</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/rest/passkey/credentials/{param1}</code></td><td class="mono">DELETE</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor; kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/passkey/login-options</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/passkey/login-verify</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/passkey/register-options</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/rest/passkey/register-verify</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/products</code></td><td class="mono"></td><td>yalnızca temel adres, doğrudan çağrılmıyor</td></tr>
+<tr><td><code>/rest/products/reviews</code></td><td class="mono">PATCH, POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/products/search?q={dynamic}</code></td><td class="mono">GET</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/rest/products/{param1}/reviews</code></td><td class="mono">GET, PUT</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/rest/repeat-notification</code></td><td class="mono">GET</td><td>asla istek gönderilmeyecekler listesinde; adı bir eylem düşündürüyor; onaylanmadı</td></tr>
+<tr><td><code>/rest/saveLoginIp</code></td><td class="mono">GET</td><td>asla istek gönderilmeyecekler listesinde; adı bir eylem düşündürüyor; onaylanmadı</td></tr>
+<tr><td><code>/rest/tags</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/rest/track-order</code></td><td class="mono"></td><td>yalnızca temel adres, doğrudan çağrılmıyor</td></tr>
+<tr><td><code>/rest/track-order/{param1}</code></td><td class="mono">GET</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/rest/user</code></td><td class="mono"></td><td>yalnızca temel adres, doğrudan çağrılmıyor</td></tr>
+<tr><td><code>/rest/user/authentication-details/</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/rest/user/change-password?current={dynamic}&amp;new={dynamic}&amp;repeat={dynamic}</code></td><td class="mono">GET</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor; adı bir eylem düşündürüyor; onaylanmadı</td></tr>
+<tr><td><code>/rest/user/data-export</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/user/erasure-request</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/user/login</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/user/reset-password</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/user/security-question?email={dynamic}</code></td><td class="mono">GET</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/rest/user/whoami{param1}</code></td><td class="mono">GET</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/rest/wallet/balance</code></td><td class="mono">GET, PUT</td><td>evet</td></tr>
+<tr><td><code>/rest/web3</code></td><td class="mono"></td><td>yalnızca temel adres, doğrudan çağrılmıyor</td></tr>
+<tr><td><code>/rest/web3/nftMintListen</code></td><td class="mono">GET</td><td>asla istek gönderilmeyecekler listesinde; adı bir eylem düşündürüyor; onaylanmadı</td></tr>
+<tr><td><code>/rest/web3/nftUnlocked</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/rest/web3/submitKey</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/web3/walletExploitAddress</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/rest/web3/walletNFTVerify</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/snippets</code></td><td class="mono"></td><td>yalnızca temel adres, doğrudan çağrılmıyor</td></tr>
+<tr><td><code>/snippets/fixes</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/snippets/fixes/{param1}</code></td><td class="mono">GET</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/snippets/verdict</code></td><td class="mono">POST</td><td>kod yalnızca POST gibi yazan metotlar kullanıyor</td></tr>
+<tr><td><code>/snippets/{param1}</code></td><td class="mono">GET</td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>{unresolved}</code></td><td class="mono">GET</td><td>adres tamamlanamadı</td></tr>
+</tbody>
+</table></div>
+</details>
+<details>
+<summary>Sunucu sayfaları (20)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Yol</th><th>Koddaki metotlar</th><th>İstek gönderildi mi?</th></tr></thead>
+<tbody>
+<tr><td><code>/assets/i18n/{param1}.json</code></td><td class="mono"></td><td>GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/assets/public/images/deluxe/blankBoxes.png</code></td><td class="mono">GET</td><td>onaylı listede değil</td></tr>
+<tr><td><code>/assets/public/images/hackingInstructor.png</code></td><td class="mono"></td><td>onaylı listede değil</td></tr>
+<tr><td><code>/dataerasure</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/ftp/</code></td><td class="mono"></td><td>evet</td></tr>
+<tr><td><code>/ftp/legal.md</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/profile</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/redirect?to=http://leanpub.com/juice-shop</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/redirect?to=http://shop.spreadshirt.com/juiceshop</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/redirect?to=http://shop.spreadshirt.de/juiceshop</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/redirect?to=https://github.com/juice-shop/juice-shop</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794</code></td><td class="mono">GET</td><td>evet</td></tr>
+<tr><td><code>/.well-known/security.txt</code></td><td class="mono"></td><td>evet</td></tr>
+<tr><td><code>/.well-known/csaf/provider-metadata.json</code></td><td class="mono"></td><td>evet</td></tr>
+<tr><td><code>/metrics</code></td><td class="mono"></td><td>evet</td></tr>
+<tr><td><code>/robots.txt</code></td><td class="mono"></td><td>evet</td></tr>
+<tr><td><code>/ftp</code></td><td class="mono"></td><td>robots.txt&#39;te geçiyor; yalnızca kaydedildi, hiç istenmedi</td></tr>
+</tbody>
+</table></div>
+</details>
+<details>
+<summary>Uygulama içi sayfalar (Angular yolları) (52)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Yol</th><th>Koddaki metotlar</th><th>İstek gönderildi mi?</th></tr></thead>
+<tbody>
+<tr><td><code>/</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/2fa/enter</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/403</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/about</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/accounting</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/address/create</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/address/edit/{addressId}</code></td><td class="mono"></td><td>sunucu adresi değil; GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/address/edit/{param1}</code></td><td class="mono"></td><td>sunucu adresi değil; GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/address/saved</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/address/select</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/administration</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/basket</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/bee-haven</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/chatbot</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/chatbot/conversation/{id}</code></td><td class="mono"></td><td>sunucu adresi değil; GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/chatbot/conversation/{param1}</code></td><td class="mono"></td><td>sunucu adresi değil; GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/coding-challenge/{challengeKey}</code></td><td class="mono"></td><td>sunucu adresi değil; GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/coding-challenge/{param1}</code></td><td class="mono"></td><td>sunucu adresi değil; GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/complain</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/contact</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/delivery-method</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/deluxe-membership</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/forgot-password</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/hacking-instructor</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/juicy-nft</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/login</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/order-completion/{id}</code></td><td class="mono"></td><td>sunucu adresi değil; GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/order-completion/{param1}</code></td><td class="mono"></td><td>sunucu adresi değil; GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/order-history</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/order-summary</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/payment/deluxe</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/payment/shop</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/payment/wallet</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/payment/{entity}</code></td><td class="mono"></td><td>sunucu adresi değil; GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/photo-wall</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/privacy-security</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/privacy-security/change-password</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/privacy-security/data-export</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/privacy-security/last-login-ip</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/privacy-security/passkeys</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/privacy-security/privacy-policy</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/privacy-security/two-factor-authentication</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/recycle</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/register</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/saved-payment-methods</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/score-board</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/search</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/track-result</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/track-result/new</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/wallet</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/wallet-web3</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/web3-sandbox</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+</tbody>
+</table></div>
+</details>
+<details>
+<summary>Belirsiz (11)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Yol</th><th>Koddaki metotlar</th><th>İstek gönderildi mi?</th></tr></thead>
+<tbody>
+<tr><td><code>/(</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/*</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/.{param1}</code></td><td class="mono"></td><td>sunucu adresi değil; GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+<tr><td><code>/UO~O$^/VO$</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/WO!_$dX$[$dX$^$dX$</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/coding-challenge</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/iQ!fOG27WO4UQ!fOG27WO</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/v3/</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/ws/v3/</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/xQ?MtO&lt;&lt;JgO=</code></td><td class="mono"></td><td>sunucu adresi değil</td></tr>
+<tr><td><code>/{param1}</code></td><td class="mono"></td><td>sunucu adresi değil; GhostMap&#39;in tahmin etmediği bir değer gerekiyor</td></tr>
+</tbody>
+</table></div>
+</details>
+</section>
+
+<section id="limitations">
+<h2>Sınırlamalar</h2>
+<ul>
+<li>GhostMap hiç oturum açmaz. Oturum isteyen sayfalar ve çerezler görülmedi.</li>
+<li>Yalnızca GET ve HEAD istekleri gönderilir. Bir sorunun gerçekten saldırıda kullanılıp kullanılamayacağı test edilmedi.</li>
+<li>Adresler yalnızca uygulamanın JavaScript dosyalarında aranır. Diğerleri bilinmez.</li>
+<li>Hassas alanların değerleri saklanmaz. Rapor bunların gerçek olup olmadığını söyleyemez.</li>
+<li>Origin başlığı gönderilmez. Sunucunun yabancı origin&#39;leri yansıtıp yansıtmadığı (CORS) test edilmedi.</li>
+<li>Source map adresine yalnızca bir kez istek gönderilir. Gerçek bir source map bu yüzden doğrulanmamış olarak listelenirdi.</li>
+<li>İki aynı yanıt kesin kanıt değildir: bir sayfa sonradan yine değişebilir.</li>
+<li>JavaScript&#39;in içindeki riskler, örneğin tarayıcıda saklanan token&#39;lar, henüz incelenmiyor.</li>
+<li>Oturum gerektiren hiçbir şey test edilmedi: başka kullanıcıların verileri, yönetim sayfaları ve bir kullanıcının işlemleri.</li>
+<li>Veri değiştiren hiçbir istek gönderilmedi (POST, PUT, PATCH, DELETE): formlar, kayıtlar, yüklemeler ve siparişler test edilmedi.</li>
+<li>Özel hazırlanmış hiçbir girdi gönderilmedi: enjeksiyon (SQL, NoSQL, XSS, XXE), sahte token&#39;lar ve değiştirilmiş yollar test edilmedi.</li>
+<li>Aktif saldırı yapılmadı: parola tahmini, yük bindirme, zamanlama ya da yarış (race) saldırısı yok.</li>
+<li>Hiçbir yol ya da değer tahmin edilmedi. Uygulamanın kodunda olmayan hiçbir şey istenmedi; bu yüzden gizli dosya ve klasörler olabilir.</li>
+<li>Başka bir araç gerektiren hiçbir şey test edilmedi: cüzdanlar, gerçek bir tarayıcı ya da başka bir sitedeki bir sayfa.</li>
+<li>İnsan yorumu gerektiren hiçbir şey yapılmadı: şifre çözme, görselleri inceleme, metinlerde gizli ipucu arama.</li>
+<li>Uygulama dışından hiçbir bilgi kullanılmadı (OSINT). GhostMap internete bağlanmaz.</li>
+<li>Dizin listesinde adı geçen dosyalar hiçbir zaman istenmez; açıkta duran bir dosyayı indirmek veri çıkarmak olurdu. Adları yalnızca kanıt olarak kaydedilir (D29).</li>
+<li>48 adres, kullanıcı kimliği gibi bir değer istiyor. GhostMap değer tahmin etmediği için bunlara istek gönderilmedi.</li>
+<li>5 istek, uygulamanın çalışırken eklediği parametreler olmadan gönderildi; yanıtlar farklı olabilir.</li>
+<li>Kodda yolu okunamayan 2 route var.</li>
+<li>1 betik başvurusu izlenmedi.</li>
+<li>Uygulamanın çalışma anında aritmetikle kurduğu route&#39;lar çözülmez, çünkü GhostMap hedefin kodunu hiç çalıştırmaz.</li>
+</ul>
+</section>
+
+<section id="accuracy">
+<h2>GhostMap ne kadar isabetli?</h2>
+<p><strong>Resmî ölçüm: referans liste bu çalıştırmadan önce donduruldu.</strong></p>
+<p>Referans liste, Juice Shop <code>20.5.0</code> sürümündeki her challenge&#39;ı (118) adıyla sayar ve pasif gözlemin onu gösterip gösteremeyeceğini belirtir. Bu kurulumda kapalı olan challenge&#39;lar sayılmaz.</p>
+<div class="scroll"><table>
+<tbody>
+<tr><td>Bulundu</td><td class="count">1</td></tr>
+<tr><td>Yalnızca saldırı yüzeyinde</td><td class="count">6</td></tr>
+<tr><td>İlk adım gösterildi</td><td class="count">8</td></tr>
+<tr><td>Kapsam içinde ama kaçırıldı</td><td class="count">1</td></tr>
+<tr><td>Tasarım gereği kapsam dışı</td><td class="count">84</td></tr>
+<tr><td>Burada kapalı, sayılmaz</td><td class="count">18</td></tr>
+</tbody>
+</table></div>
+<p class="note">Bu ilk adımlardan 6 tanesi tek bir gözlemden geliyor: <code>/ftp/</code> dizin listesi.</p>
+<p class="note">Uygulamanın çalışma anında aritmetikle kurduğu route&#39;lar çözülmez, çünkü GhostMap hedefin kodunu hiç çalıştırmaz. Kapsamdaki 1 görev (<code>Blockchain Hype</code>) bu yüzden kaçırıldı.</p>
+<p class="note">Outdated Allowlist envanterde bulundu olarak sayılıyor, çünkü dondurulmuş referans bu görevi bir isteğe bağlıyor. GhostMap redirect allowlist için bir potential bulgu da çıkardı ve bu bulgu bir insan hükmüyle doğrulandı; yine de bulundu sayılmıyor, böylece sayılar dondurulmuş referansa bağlı kalıyor.</p>
+<h4>Bir geliştirme ölçümünden sonra değişen kurallar</h4>
+<ul>
+<li>D11, yönlendirme biçimleri: Bu kural, geliştirme ölçümü Outdated Allowlist&#39;i kaçırılmış (own_policy) gösterdikten sonra değiştirildi; referans listesi değiştirilmedi.</li>
+</ul>
+<h4>Kapsam içindeki challenge&#39;lar</h4>
+<div class="scroll"><table>
+<thead><tr><th>Challenge</th><th>Sonuç</th><th>Neden</th></tr></thead>
+<tbody>
+<tr><td>Blockchain Hype <span class="mono">tokenSaleChallenge</span></td><td>Kapsam içinde ama kaçırıldı</td><td><code>/tokensale-ico-ea</code> JavaScript içinde bulunamadı. 2 yol, çıkarılamadı olarak kaydedildi. </td></tr>
+<tr><td>Web3 Sandbox <span class="mono">web3SandboxChallenge</span></td><td>Yalnızca saldırı yüzeyinde</td><td>–</td></tr>
+<tr><td>Confidential Document <span class="mono">directoryListingChallenge</span></td><td>İlk adım gösterildi</td><td><code>/ftp/acquisitions.md</code> JavaScript içinde bulunamadı. </td></tr>
+<tr><td>Error Handling <span class="mono">errorHandlingChallenge</span></td><td>Bulundu</td><td>–</td></tr>
+<tr><td>Outdated Allowlist <span class="mono">redirectCryptoCurrencyChallenge</span></td><td>Yalnızca saldırı yüzeyinde</td><td>–</td></tr>
+<tr><td>Privacy Policy <span class="mono">privacyPolicyChallenge</span></td><td>Yalnızca saldırı yüzeyinde</td><td>–</td></tr>
+<tr><td>Score Board <span class="mono">scoreBoardChallenge</span></td><td>Yalnızca saldırı yüzeyinde</td><td>–</td></tr>
+<tr><td>Security Policy <span class="mono">securityPolicyChallenge</span></td><td>Yalnızca saldırı yüzeyinde</td><td>–</td></tr>
+<tr><td>Exposed Metrics <span class="mono">exposedMetricsChallenge</span></td><td>Yalnızca saldırı yüzeyinde</td><td>–</td></tr>
+</tbody>
+</table></div>
+<h4>Kapsam dışı, ilk adımı gözlemlenebilen</h4>
+<div class="scroll"><table>
+<thead><tr><th>Challenge</th><th>Sonuç</th><th>Neden</th></tr></thead>
+<tbody>
+<tr><td>CAPTCHA Bypass <span class="mono">captchaBypassChallenge</span></td><td>İlk adım gösterildi</td><td>–</td></tr>
+<tr><td>Easter Egg <span class="mono">easterEggLevelOneChallenge</span></td><td>İlk adım gösterildi</td><td>–</td></tr>
+<tr><td>Forgotten Developer Backup <span class="mono">forgottenDevBackupChallenge</span></td><td>İlk adım gösterildi</td><td>–</td></tr>
+<tr><td>Forgotten Sales Backup <span class="mono">forgottenBackupChallenge</span></td><td>İlk adım gösterildi</td><td>–</td></tr>
+<tr><td>Misplaced Signature File <span class="mono">misplacedSignatureFileChallenge</span></td><td>İlk adım gösterildi</td><td>–</td></tr>
+<tr><td>Poison Null Byte <span class="mono">nullByteChallenge</span></td><td>İlk adım gösterildi</td><td>–</td></tr>
+<tr><td>Security Advisory <span class="mono">csafChallenge</span></td><td>İlk adım gösterildi</td><td>–</td></tr>
+<tr><td>Exposed Credentials <span class="mono">exposedCredentialsChallenge</span></td><td>Tasarım gereği kapsam dışı<br>İlk adım gösterilmedi.</td><td>JavaScript kodundaki gözlemler (D20, kural <code>d</code>) henüz yok. </td></tr>
+<tr><td>Leaked API Key <span class="mono">leakedApiKeyChallenge</span></td><td>Tasarım gereği kapsam dışı<br>İlk adım gösterilmedi.</td><td>JavaScript kodundaki gözlemler (D20, kural <code>d</code>) henüz yok. </td></tr>
+</tbody>
+</table></div>
+<h4>Kapsam dışı, nedene göre</h4>
+<p>Bir challenge&#39;ın birden çok nedeni olabilir. GhostMap tasarım gereği bunlar için modül eklemez.</p>
+<div class="scroll"><table>
+<tbody>
+<tr><td>veri değiştiren istekler gerektirir (örneğin POST)</td><td class="count">52</td></tr>
+<tr><td>özel hazırlanmış bir girdi (payload) gerektirir</td><td class="count">39</td></tr>
+<tr><td>oturum açılmış olmasını gerektirir</td><td class="count">21</td></tr>
+<tr><td>insan yorumu gerektirir (çözme, görsel inceleme, okuma)</td><td class="count">16</td></tr>
+<tr><td>uygulama dışından bilgi gerektirir (OSINT)</td><td class="count">10</td></tr>
+<tr><td>kodda olmayan bir yol ya da değer gerektirir</td><td class="count">6</td></tr>
+<tr><td>başka bir araç gerektirir (cüzdan, tarayıcı, başka bir site)</td><td class="count">5</td></tr>
+<tr><td>aktif bir saldırı gerektirir (tahmin, yük bindirme, zamanlama)</td><td class="count">5</td></tr>
+</tbody>
+</table></div>
+<h4>Hiçbir challenge&#39;a karşılık gelmeyen bulgular</h4>
+<p>Her birini bir insan değerlendirir: gerçek bir zayıflık mı, yanlış alarm mı.</p>
+<div class="scroll"><table>
+<thead><tr><th>Bulgular</th><th>Yol</th><th>Karar</th></tr></thead>
+<tbody>
+<tr><td>Güvenlik sorularının cevapları herkese açık</td><td><code>/rest/admin/application-configuration</code></td><td>Gerçek zayıflık<br><span class="note">reveals the answer to the Geo Stalking challenge through a different weakness.</span></td></tr>
+<tr><td>Kullanıcı verileri oturum açmadan okunabiliyor</td><td><code>/rest/memories/</code></td><td>Gerçek zayıflık<br><span class="note">filled personal data fields shown with evidence.</span></td></tr>
+<tr><td>Tarayıcıya hangi betiklerin çalışabileceği söylenmiyor</td><td><code>/</code></td><td>Gerçek zayıflık<br><span class="note">hardening gap, not a challenge.</span></td></tr>
+<tr><td>Her web sitesi sunucunun yanıtlarını okuyabiliyor</td><td><code>/</code></td><td>Gerçek zayıflık<br><span class="note">no credentials, limited impact.</span></td></tr>
+<tr><td>Sayfalar, adreslerinin ne kadarını paylaşacağını belirtmiyor</td><td><code>/</code></td><td>Gerçek zayıflık<br><span class="note">low-impact hardening gap.</span></td></tr>
+<tr><td>Hata sayfaları framework adını ve sürümünü yazıyor</td><td><code>/profile</code></td><td>Gerçek zayıflık<br><span class="note">low-impact information disclosure.</span></td></tr>
+<tr><td>Uygulamanın sürümünü herkes okuyabiliyor</td><td><code>/rest/admin/application-version</code></td><td>Gerçek zayıflık<br><span class="note">low-impact information disclosure.</span></td></tr>
+<tr><td>Tarayıcı dosya türünü tahmin edebiliyor</td><td><code>/metrics</code></td><td>Gerçek zayıflık<br><span class="note">low-impact hardening gap.</span></td></tr>
+<tr><td>Zayıf parola özeti</td><td><code>/rest/memories/</code></td><td>Gerçek zayıflık<br><span class="note">Human verdict: İdil read the Juice Shop source, copied with docker cp from her own local container; the detection code never reads it (D27). Tool kept it as potential because a 32-hex shape alone cannot prove MD5. I confirmed it in the Juice Shop build: lib/insecurity.js line 56 hashes with createHash(&#39;md5&#39;) and no salt, and models/user.js line 91 applies it to the password field. Juice Shop tags that line for its Password Strength challenge, which stays out_of_scope (it needs login attempts); the reference list was not changed. Status stays potential in the tool output.</span></td></tr>
+<tr><td>Yönlendirme izin listesi</td><td><code>/redirect?to=http://leanpub.com/juice-shop</code></td><td>Gerçek zayıflık<br><span class="note">Human verdict. The tool left &#39;is each destination still needed?&#39; to a human. On review, the Juice Shop challenge description says these crypto-currency addresses are no longer promoted, so the allowlist holds entries that should be removed. Status stays potential in the tool output.</span></td></tr>
+</tbody>
+</table></div>
+<h4>İki benzetilmiş naif tarayıcıyla karşılaştırma</h4>
+<p>İkisi de aynı kayıtlı yanıtlar üzerinde yapılmış benzetimdir, gerçek araçlar değildir; onlar için hiçbir istek gönderilmedi. GhostMap&#39;in kontrollerini kullanırlar, ama değerlendirmesini kullanmazlar.</p>
+<table>
+<thead><tr><th></th><th>Raporlanan</th><th>Aynı neden, başka yol</th><th>Yanlış alarmlar</th></tr></thead>
+<tbody>
+<tr><td>GhostMap (bulgular ve olası bulgular)</td><td>13</td><td>–</td><td>gerçek zayıflık: 13 bulgudan 13 (listede olmayan 10, challenge&#39;larla eşleşen 3)</td></tr>
+<tr><td>Benzetilmiş naif tarayıcı (a): güven katmanı ve kanarya isteği yok. Her 200 yanıtı &#34;var&#34; diye raporlanır; bir kontrolün bulduğu her sorun her yol için ayrı raporlanır.</td><td>118</td><td>81</td>
+<td>1</td></tr>
+<tr><td>Benzetilmiş naif tarayıcı (b): (a) gibi; ayrıca GhostMap&#39;in kontrollerinin &#34;geçerli değil&#34; dediği her sonuç da sorun olarak raporlanır, örneğin HTTP üzerinde HSTS.</td><td>219</td><td>111</td>
+<td>72</td></tr>
+</tbody>
+</table>
+<p>Gerçek başlık tarayıcıları JSON yanıtlarda da CSP veya çerçeve korumasının eksik olduğunu raporlayabilir; bu benzetim bu tür satırları saymaz, bu yüzden yanlış alarm sayıları bilerek temkinlidir.</p>
+<p class="note">Ayrıntılar, her aday ve kanıt kimliğiyle: <code>docs/accuracy/naive-2026-12-18-official.md</code></p>
+<p class="note">Referans liste: SHA-256 <code>dc5e57e09438faf2282e267550b27bb3f74b2ea7471295b38403c18783a4abd4</code>. Yöntem: docs/accuracy.md.</p>
+</section>
+
+<section class="bottom">
+<div>
+<h2>Kontroller</h2>
+<p>173 başarılı, 101 başarısız, 7 değerlendirilemeyen, 101 uygulanamayan. Her kontrol, yol başına bir kez sayılır.</p>
+</div>
+<div>
+<h2>Kapsam</h2>
+<p>Yalnızca <code>http://127.0.0.1:3000/</code>. En fazla 150 istekten 126 tanesi kullanıldı, aralarında en az <code>0.2</code> saniye var. Yönlendirmeler izlenmez.</p>
+</div>
+<div>
+<h2>Kanıtı doğrulayın</h2>
+<p>Her kanıt kimliği (E-0001 gibi), hash zincirindeki bir kayıttır. Bu komut sonradan yapılan her değişikliği bulur:</p>
+<p><code>ghostmap verify evidence/raw/2026-12-18-official --expected-head 4864738c40051236c2e775f973fd3d78448a8c2ffa5f5ac57283767855a4902b</code></p>
+</div>
+<div>
+<h2>Çalışma koşulları (bir kişi kaydetti; mühürlü kanıtın parçası değil)</h2>
+<ul>
+<li>Kali sanal makinesi, SSH erişimi için ev ağına köprü bağdaştırıcıyla bağlıydı. Bu, challenge rehberinin köprü ağ kullanılmamasını söyleyen izolasyon önerisinden bir sapmadır.</li>
+<li>Juice Shop yalnızca 127.0.0.1:3000&#39;de yayınlandı. Host makinenin tarayıcısından erişilemediği bir kişi tarafından kontrol edildi (kurulum sırasında, 2026-12-15&#39;te doğrulandı; 2026-12-18&#39;de yeniden kontrol edildi).</li>
+<li>Taramadan önce varsayılan rota yoktu: --official başlangıçta IPv4 ve IPv6&#39;yı denetledi, 1.1.1.1&#39;e ulaşılamıyordu.</li>
+<li>Taramadan sonra IPv4 tablosunda hâlâ varsayılan rota yoktu. IPv6 tablosu taramadan sonra ayrıca kontrol edilmedi.</li>
+<li>Varsayılan rotalar tarama bittikten sonra DHCP ile geri geldi.</li>
+<li>Aynı adla ikinci bir başlatma, hiçbir şey gönderilmeden reddedildi; kanıtın üzerine asla yazılmaz.</li>
+<li>verify ve measure ağ geri geldikten sonra çalıştı; ikisi de yalnızca yerel dosya okur ve hiçbir şey göndermez.</li>
+<li>Container&#39;ı yeniden başlatmak Juice Shop&#39;un skor tablosunu sıfırlamaz. Bu yüzden resmi tarama, önceki geliştirme taramalarında çözülmüş görevlerle başladı (kanıt: ilk /rest/continue-code yanıtı, trial-4&#39;ün redirect isteklerinden sonraki yanıtıyla aynı). Bulgular ve doğruluk sonuçları skor tablosu durumuna bağlı değil. Sonraki taramalarda temiz bir durumdan başlamak için container yeniden başlatılmamalı, yeniden oluşturulmalı (önce docker rm, sonra docker run).</li>
+</ul>
+</div>
+</section>
+</main>
+<footer>
+<p class="versions">GhostMap <code>0.1.0</code> · tarama <code>2026-12-18 14:02 UTC</code> · commit <code>b11c7497e82f</code></p>
+
+</footer>
+</div>
+</body>
+</html>

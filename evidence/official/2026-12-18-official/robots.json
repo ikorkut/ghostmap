@@ -1,0 +1,39 @@
+{
+  "candidates": [
+    {
+      "category": "server_page",
+      "extraction_confidence": "low",
+      "has_runtime_params": false,
+      "http_methods": [],
+      "noise_rule": null,
+      "parametric": false,
+      "path": "/ftp",
+      "policy_blocks": [
+        "robots_txt_inventory_only"
+      ],
+      "probe_block_reasons": [
+        "robots_txt_inventory_only"
+      ],
+      "probe_eligible": false,
+      "probe_notes": [],
+      "query": [],
+      "request_target": "/ftp",
+      "service_base": false,
+      "sources": [
+        {
+          "column": 0,
+          "file_url": "http://127.0.0.1:3000/robots.txt",
+          "has_runtime_params": false,
+          "http_method": null,
+          "line": 2,
+          "offset": 24,
+          "pattern": "R_robots_txt",
+          "snippet": "Disallow: /ftp"
+        }
+      ],
+      "unresolved": false,
+      "unresolved_reasons": []
+    }
+  ],
+  "evidence_id": "E-0031"
+}

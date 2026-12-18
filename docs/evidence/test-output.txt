@@ -1,0 +1,129 @@
+GhostMap test run
+=================
+Date (UTC): 2026-12-18T17:41:47Z
+Commit:     27f684cf80f3469f484eb0f1ff69d3bd9fb95fc8 (working tree clean)
+Python:     3.14.7, pytest 9.1.1, respx 0.23.1
+Network:    none; unit tests use respx mocks and synthetic fixtures (CLAUDE.md rule 7)
+
+$ .venv/bin/pytest -q
+........................................................................ [ 97%]
+..............................                                           [100%]
+1398 passed in 23.35s
+
+R4: the four required cases and the tests that cover them
+---------------------------------------------------------
+(Each list is run again below with -v; parametrized tests show one line per case.
+ Parameter IDs longer than 60 characters were shortened after the run; nothing else was changed.)
+
+1. Faulty response
+  tests/test_http.py::test_body_over_limit_fails_and_uses_budget
+  tests/test_http.py::test_failure_kind
+  tests/test_prober.py::test_broken_compression_does_not_stop_the_run
+  tests/test_fingerprint.py::test_invalid_json_has_no_shape
+  tests/test_disclosure.py::test_missing_body_is_inconclusive
+  tests/test_assessment.py::test_denied_access_with_500_is_passed_on
+
+  $ .venv/bin/pytest -v <the tests above>
+  tests/test_http.py::test_body_over_limit_fails_and_uses_budget PASSED
+  tests/test_http.py::test_failure_kind[cause0-timeout] PASSED
+  tests/test_http.py::test_failure_kind[cause1-timeout] PASSED
+  tests/test_http.py::test_failure_kind[cause2-connection_error] PASSED
+  tests/test_http.py::test_failure_kind[cause3-invalid_response] PASSED
+  tests/test_prober.py::test_broken_compression_does_not_stop_the_run PASSED
+  tests/test_fingerprint.py::test_invalid_json_has_no_shape[{broken] PASSED
+  tests/test_fingerprint.py::test_invalid_json_has_no_shape[] PASSED
+  tests/test_fingerprint.py::test_invalid_json_has_no_shape[\xff\xff] PASSED
+  tests/test_fingerprint.py::test_invalid_json_has_no_shape[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[… (100000 characters, shortened)] PASSED
+  tests/test_disclosure.py::test_missing_body_is_inconclusive PASSED
+  tests/test_assessment.py::test_denied_access_with_500_is_passed_on PASSED
+  ============================== 12 passed in 0.52s ==============================
+
+2. Timeout
+  tests/test_http.py::test_transport_error_becomes_request_failed
+  tests/test_http.py::test_failure_kind
+  tests/test_http.py::test_failed_request_is_not_retried
+  tests/test_http.py::test_default_timeouts
+  tests/test_http.py::test_custom_timeouts
+  tests/test_prober.py::test_three_failures_in_a_row_stop_the_run
+
+  $ .venv/bin/pytest -v <the tests above>
+  tests/test_http.py::test_transport_error_becomes_request_failed[error0] PASSED
+  tests/test_http.py::test_transport_error_becomes_request_failed[error1] PASSED
+  tests/test_http.py::test_transport_error_becomes_request_failed[error2] PASSED
+  tests/test_http.py::test_failure_kind[cause0-timeout] PASSED
+  tests/test_http.py::test_failure_kind[cause1-timeout] PASSED
+  tests/test_http.py::test_failure_kind[cause2-connection_error] PASSED
+  tests/test_http.py::test_failure_kind[cause3-invalid_response] PASSED
+  tests/test_http.py::test_failed_request_is_not_retried PASSED
+  tests/test_http.py::test_default_timeouts PASSED
+  tests/test_http.py::test_custom_timeouts PASSED
+  tests/test_prober.py::test_three_failures_in_a_row_stop_the_run[error0] PASSED
+  tests/test_prober.py::test_three_failures_in_a_row_stop_the_run[error1] PASSED
+  ============================== 12 passed in 0.29s ==============================
+
+3. Repeated finding
+  tests/test_trust.py::test_sensitive_fields_are_one_finding_per_path
+  tests/test_trust.py::test_everything_else_is_one_finding_per_problem
+  tests/test_trust.py::test_directory_listing_is_one_finding_per_folder
+  tests/test_prober.py::test_same_request_from_two_candidates_is_sent_once_per_pass
+  tests/test_collector.py::test_shared_chunk_is_fetched_once
+  tests/test_accuracy_naive.py::test_a_candidate_decided_as_duplicate_is_counted_as_duplicate
+
+  $ .venv/bin/pytest -v <the tests above>
+  tests/test_trust.py::test_sensitive_fields_are_one_finding_per_path PASSED
+  tests/test_trust.py::test_everything_else_is_one_finding_per_problem PASSED
+  tests/test_trust.py::test_directory_listing_is_one_finding_per_folder PASSED
+  tests/test_prober.py::test_same_request_from_two_candidates_is_sent_once_per_pass PASSED
+  tests/test_collector.py::test_shared_chunk_is_fetched_once PASSED
+  tests/test_accuracy_naive.py::test_a_candidate_decided_as_duplicate_is_counted_as_duplicate PASSED
+  ============================== 6 passed in 0.40s ===============================
+
+4. Out-of-scope address
+  tests/test_scope.py::test_check_url_rejects_other_targets
+  tests/test_scope.py::test_check_url_rejects_parser_tricks
+  tests/test_scope.py::test_check_redirect_out_of_scope_is_recorded_not_raised
+  tests/test_http.py::test_out_of_scope_url_is_not_sent
+  tests/test_http.py::test_off_scope_redirect_is_recorded_not_followed
+  tests/test_collector.py::test_out_of_scope_base_url_raises_without_request
+  tests/test_collector.py::test_cross_origin_import_is_never_requested
+  tests/test_prober.py::test_off_scope_redirect_is_recorded_and_not_followed
+
+  $ .venv/bin/pytest -v <the tests above>
+  tests/test_scope.py::test_check_url_rejects_other_targets[] PASSED
+  tests/test_scope.py::test_check_url_rejects_other_targets[/api/Users] PASSED
+  tests/test_scope.py::test_check_url_rejects_other_targets[https://127.0.0.1:3000/] PASSED
+  tests/test_scope.py::test_check_url_rejects_other_targets[ftp://127.0.0.1:3000/] PASSED
+  tests/test_scope.py::test_check_url_rejects_other_targets[http://127.0.0.1/] PASSED
+  tests/test_scope.py::test_check_url_rejects_other_targets[http://127.0.0.1:80/] PASSED
+  tests/test_scope.py::test_check_url_rejects_other_targets[http://127.0.0.1:3001/] PASSED
+  tests/test_scope.py::test_check_url_rejects_other_targets[http://127.0.0.2:3000/] PASSED
+  tests/test_scope.py::test_check_url_rejects_other_targets[http://0.0.0.0:3000/] PASSED
+  tests/test_scope.py::test_check_url_rejects_other_targets[http://127.1:3000/] PASSED
+  tests/test_scope.py::test_check_url_rejects_other_targets[http://[::1]:3000/] PASSED
+  tests/test_scope.py::test_check_url_rejects_other_targets[http://localhost.:3000/] PASSED
+  tests/test_scope.py::test_check_url_rejects_other_targets[http://localhost.evil.com:3000/] PASSED
+  tests/test_scope.py::test_check_url_rejects_other_targets[http://127.0.0.1.nip.io:3000/] PASSED
+  tests/test_scope.py::test_check_url_rejects_other_targets[http://evil.com:3000/] PASSED
+  tests/test_scope.py::test_check_url_rejects_other_targets[https://demo.owasp-juice.shop/] PASSED
+  tests/test_scope.py::test_check_url_rejects_parser_tricks[http://user@127.0.0.1:3000/] PASSED
+  tests/test_scope.py::test_check_url_rejects_parser_tricks[http://user:pass@localhost:3000/] PASSED
+  tests/test_scope.py::test_check_url_rejects_parser_tricks[http://127.0.0.1:3000@evil.com/] PASSED
+  tests/test_scope.py::test_check_url_rejects_parser_tricks[http://127.0.0.1:3000\\@evil.com/] PASSED
+  tests/test_scope.py::test_check_url_rejects_parser_tricks[http://127.0.0.1:3000/ path] PASSED
+  tests/test_scope.py::test_check_url_rejects_parser_tricks[http://127.0.0.1:3000/\npath] PASSED
+  tests/test_scope.py::test_check_url_rejects_parser_tricks[http://127.0.0.1:3000/\tpath] PASSED
+  tests/test_scope.py::test_check_redirect_out_of_scope_is_recorded_not_raised[https://evil.com/] PASSED
+  tests/test_scope.py::test_check_redirect_out_of_scope_is_recorded_not_raised[//evil.com/path] PASSED
+  tests/test_scope.py::test_check_redirect_out_of_scope_is_recorded_not_raised[https://127.0.0.1:3000/] PASSED
+  tests/test_scope.py::test_check_redirect_out_of_scope_is_recorded_not_raised[http://127.0.0.1:8080/] PASSED
+  tests/test_scope.py::test_check_redirect_out_of_scope_is_recorded_not_raised[http://127.0.0.1:3000@evil.com/] PASSED
+  tests/test_http.py::test_out_of_scope_url_is_not_sent PASSED
+  tests/test_http.py::test_off_scope_redirect_is_recorded_not_followed[301] PASSED
+  tests/test_http.py::test_off_scope_redirect_is_recorded_not_followed[302] PASSED
+  tests/test_http.py::test_off_scope_redirect_is_recorded_not_followed[303] PASSED
+  tests/test_http.py::test_off_scope_redirect_is_recorded_not_followed[307] PASSED
+  tests/test_http.py::test_off_scope_redirect_is_recorded_not_followed[308] PASSED
+  tests/test_collector.py::test_out_of_scope_base_url_raises_without_request PASSED
+  tests/test_collector.py::test_cross_origin_import_is_never_requested PASSED
+  tests/test_prober.py::test_off_scope_redirect_is_recorded_and_not_followed PASSED
+  ============================== 37 passed in 0.50s ==============================

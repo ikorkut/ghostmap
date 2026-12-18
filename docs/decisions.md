@@ -931,5 +931,8 @@ ancestor of `74c93f7`, the commit that added `measure`, so no measurement could 
   no port forwarding and no public service, and a check that no other device can reach the target. The Kali VM was
   bridged to the home network, for SSH. Juice Shop was published only on `127.0.0.1:3000` (`docker inspect`: port binding
   `127.0.0.1:3000`). İdil checked during setup on 2026-12-15, and again on 2026-12-18, that the host machine's browser
-  could not open port 3000 on the VM's home-network address. The official run was made with the default routes removed. The bridged adapter is not hidden: two more run conditions
-  (`bridged_vm`, `loopback_only`) say it in the report, and the README says it under the official run's environment.
+  could not open port 3000 on the VM's home-network address. The official run was made with the default routes removed.
+  Tailscale was also switched off before the official run (`sudo tailscale down`) and on again after it ended; İdil
+  recorded this by hand, it is not a run condition in the report. The bridged adapter is not hidden: two more run
+  conditions (`bridged_vm`, `loopback_only`) say it in the report, and the README says it under the official run's
+  environment.

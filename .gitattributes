@@ -1,0 +1,2 @@
+# The sealed official evidence is checked by its SHA-256 hashes: keep its bytes exactly as committed.
+evidence/official/** -text

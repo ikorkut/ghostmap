@@ -1,0 +1,270 @@
+{
+  "approved_by": "İdil Korkut",
+  "approved_on": "2026-12-17",
+  "files": [
+    {
+      "sha256": "729bcc56409945b2bfc604f03e0d16a74e637ed5a2943b193f856dcddfd60264",
+      "url": "http://127.0.0.1:3000/about.component-IIqZi-j4.js"
+    },
+    {
+      "sha256": "4d4949fe2a7984a0644c5005c0ff66f017dbcc10c2c7354c22edeba70b281c88",
+      "url": "http://127.0.0.1:3000/chunk-ChpS9ZCw.js"
+    },
+    {
+      "sha256": "97f1c69840855dfd1497f72d325d97f1c93caf45ed10ee0599c2967757a8b8aa",
+      "url": "http://127.0.0.1:3000/chunk-DBPdFzgj.js"
+    },
+    {
+      "sha256": "1ac6ae38c5973c6d41999534cc3cdf38bb227bdf06dfd0c6d6c2ca8587372b8d",
+      "url": "http://127.0.0.1:3000/chunk-DLd71CGW.js"
+    },
+    {
+      "sha256": "4546571781a8d7bd092564e662b344ba04bd1cd441066d43c56b45dcf9876b11",
+      "url": "http://127.0.0.1:3000/chunk-DUxhVIAN.js"
+    },
+    {
+      "sha256": "141d3aef8fbb7b3bf594bea40210df8491bbdf97c399a33c7b27dcb978247cad",
+      "url": "http://127.0.0.1:3000/chunk-LgKEbQmx.js"
+    },
+    {
+      "sha256": "ebae935f2baeb979266199427c631c063681ed14ee0f4816fd2fbd3c26740026",
+      "url": "http://127.0.0.1:3000/chunk-efcD3uPo.js"
+    },
+    {
+      "sha256": "ab22879bcceba403f1cdbc94bad698e6d1e357dee85d9d12a3972eb60a68a57b",
+      "url": "http://127.0.0.1:3000/coding-challenge-page.component-BOWkjkOR.js"
+    },
+    {
+      "sha256": "b5b2c663c63a35de3bc67a2a42effb3e5b61cf79474ef9d6d5f1066ae8f9b3c3",
+      "url": "http://127.0.0.1:3000/confetti-CBIxuiwe.js"
+    },
+    {
+      "sha256": "c8775c70bf0bf9d80a02fd0be92be92c8ceb82e9e2c4c27fd7e30020f85a5453",
+      "url": "http://127.0.0.1:3000/faucet.module-CoXa6ab1.js"
+    },
+    {
+      "sha256": "30be8a68d3535fac52e44e019696108ad9304cb8584969dd7a4c4aa0b3e6b6ea",
+      "url": "http://127.0.0.1:3000/hacking-instructor-DbmTMcjp.js"
+    },
+    {
+      "sha256": "fb1826ca37a7dfe5427735856de50d55a038d728f2cf2441595b2cf40aa3f36c",
+      "url": "http://127.0.0.1:3000/main.js"
+    },
+    {
+      "sha256": "15c6f58707b9b19116fde3a3f6a0ce9cf83427d64a91e95cb91fe1056c3da616",
+      "url": "http://127.0.0.1:3000/polyfills.js"
+    },
+    {
+      "sha256": "b24284cecb366d7ec1875c7b05fe9d6d8df07baa76d67b61f5859d054f5de457",
+      "url": "http://127.0.0.1:3000/recycle.component-JGiJ1XBA.js"
+    },
+    {
+      "sha256": "68e9792c539bcfd8cb3a9516d0b216cfa70fcbd0fc02738f58ee7196f91e29fb",
+      "url": "http://127.0.0.1:3000/rolldown-runtime-BoHGiXSq.js"
+    },
+    {
+      "sha256": "f9a518486ced55510682d2a2b5896b6a1d2cb9566c46291994180863810d894b",
+      "url": "http://127.0.0.1:3000/scripts.js"
+    },
+    {
+      "sha256": "7b256f9f0d7574af03876b40a80d3eb5a630e885d52f2963207614c6cec57b91",
+      "url": "http://127.0.0.1:3000/wallet-web3.module-DwWXfKLX.js"
+    },
+    {
+      "sha256": "76b506c4b5f51cf7489f03b6b76bf65b4f099e5b12609fb21a5b0089b0d75a6b",
+      "url": "http://127.0.0.1:3000/web3-sandbox.module-DhjOzxRO.js"
+    }
+  ],
+  "requests": [
+    {
+      "reason": "Service base that the code calls directly with GET.",
+      "request": "/api/Addresss"
+    },
+    {
+      "reason": "Service base that the code calls directly with GET.",
+      "request": "/api/Cards"
+    },
+    {
+      "reason": "Constant path, called with GET in find().",
+      "request": "/api/Challenges/"
+    },
+    {
+      "reason": "Reads the challenge list with a filter written in the code.",
+      "request": "/api/Challenges/?key=nftMintChallenge"
+    },
+    {
+      "reason": "Service base that the code calls directly with GET.",
+      "request": "/api/Deliverys"
+    },
+    {
+      "reason": "Constant path, called with GET; its POST is not used.",
+      "request": "/api/Feedbacks/"
+    },
+    {
+      "reason": "Constant path, called with GET in getAll().",
+      "request": "/api/Hints/"
+    },
+    {
+      "reason": "Constant path, called with GET.",
+      "request": "/api/Products/"
+    },
+    {
+      "reason": "Constant path, called with GET in getAll().",
+      "request": "/api/Quantitys/"
+    },
+    {
+      "reason": "Constant path, called with GET; its POST is not used.",
+      "request": "/api/Recycles/"
+    },
+    {
+      "reason": "Constant path, called with GET in find().",
+      "request": "/api/SecurityQuestions/"
+    },
+    {
+      "reason": "Reads a status in status().",
+      "request": "/rest/2fa/status"
+    },
+    {
+      "reason": "Reads the configuration in getApplicationConfiguration().",
+      "request": "/rest/admin/application-configuration"
+    },
+    {
+      "reason": "The name indicates that it reads the version.",
+      "request": "/rest/admin/application-version"
+    },
+    {
+      "reason": "A real browser sends the same request; the effect is negligible.",
+      "request": "/rest/captcha/"
+    },
+    {
+      "reason": "Reads a code from the response in continueCode().",
+      "request": "/rest/continue-code"
+    },
+    {
+      "reason": "Reads a code from the response in continueCodeFindIt().",
+      "request": "/rest/continue-code-findIt"
+    },
+    {
+      "reason": "Constant path, called with GET.",
+      "request": "/rest/continue-code-fixIt"
+    },
+    {
+      "reason": "Reads mapping data in getCountryMapping().",
+      "request": "/rest/country-mapping"
+    },
+    {
+      "reason": "GET reads the status in deluxeStatus(); its POST is not used.",
+      "request": "/rest/deluxe-membership"
+    },
+    {
+      "reason": "A real browser sends the same request; the effect is negligible.",
+      "request": "/rest/image-captcha/"
+    },
+    {
+      "reason": "Constant path, called with GET.",
+      "request": "/rest/languages"
+    },
+    {
+      "reason": "Constant path, called with GET.",
+      "request": "/rest/memories/"
+    },
+    {
+      "reason": "Service base that the code calls directly with GET.",
+      "request": "/rest/order-history"
+    },
+    {
+      "reason": "Constant path, called with GET.",
+      "request": "/rest/order-history/orders"
+    },
+    {
+      "reason": "Reads a list in listCredentials().",
+      "request": "/rest/passkey/credentials"
+    },
+    {
+      "reason": "A real browser sends the same request; the effect is negligible.",
+      "request": "/rest/passkey/register-options"
+    },
+    {
+      "reason": "Constant path, called with GET.",
+      "request": "/rest/tags"
+    },
+    {
+      "reason": "Constant path, called with GET in find().",
+      "request": "/rest/user/authentication-details/"
+    },
+    {
+      "reason": "GET reads the balance; its PUT is not used.",
+      "request": "/rest/wallet/balance"
+    },
+    {
+      "reason": "The name indicates a status query.",
+      "request": "/rest/web3/nftUnlocked"
+    },
+    {
+      "reason": "GET only opens the form page.",
+      "request": "/dataerasure"
+    },
+    {
+      "reason": "The browser is sent to this page by the code.",
+      "request": "/profile"
+    },
+    {
+      "reason": "A redirect variant written in the code (D11, B); the redirect is not followed.",
+      "request": "/redirect?to=https://github.com/juice-shop/juice-shop"
+    },
+    {
+      "reason": "Terms of use document that the application links publicly in its interface; starting point of the parent-folder rule (D30).",
+      "request": "/ftp/legal.md"
+    },
+    {
+      "reason": "Parent folder of the approved /ftp/legal.md (D30); needed for the directory listing check; files in it are never requested (D29).",
+      "request": "/ftp/"
+    },
+    {
+      "reason": "A redirect variant written in the code (D11, B), main.js offset 1086613; the redirect is not followed.",
+      "request": "/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm"
+    },
+    {
+      "reason": "A redirect variant written in the code (D11, B), main.js offset 1086869; the redirect is not followed.",
+      "request": "/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW"
+    },
+    {
+      "reason": "A redirect variant written in the code (D11, B), main.js offset 1087128; the redirect is not followed.",
+      "request": "/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6"
+    },
+    {
+      "reason": "A redirect variant written in the code (D11, B), main.js offset 1089242; the redirect is not followed.",
+      "request": "/redirect?to=http://shop.spreadshirt.com/juiceshop"
+    },
+    {
+      "reason": "A redirect variant written in the code (D11, B), main.js offset 1089335; the redirect is not followed.",
+      "request": "/redirect?to=http://shop.spreadshirt.de/juiceshop"
+    },
+    {
+      "reason": "A redirect variant written in the code (D11, B), main.js offset 1089397; the redirect is not followed.",
+      "request": "/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794"
+    },
+    {
+      "reason": "A redirect variant written in the code (D11, B), main.js offset 1089514; the redirect is not followed.",
+      "request": "/redirect?to=http://leanpub.com/juice-shop"
+    }
+  ],
+  "standard_requests": [
+    {
+      "reason": "Contact and policy for security reports (RFC 9116; RFC 8615 for /.well-known/).",
+      "request": "/.well-known/security.txt"
+    },
+    {
+      "reason": "Where a provider publishes its security advisories (CSAF 2.0, section 7.1.1; RFC 8615).",
+      "request": "/.well-known/csaf/provider-metadata.json"
+    },
+    {
+      "reason": "Usual address of Prometheus metrics (exposition format convention).",
+      "request": "/metrics"
+    },
+    {
+      "reason": "Crawler rules (RFC 9309); the paths in it go into the inventory only.",
+      "request": "/robots.txt"
+    }
+  ]
+}

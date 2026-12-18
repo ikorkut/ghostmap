@@ -88,3 +88,8 @@ Material for the narrative README that will be written before the submission. Ev
 - **Writing down a deviation:** the challenge guide says not to use a bridged network. İdil's VM was bridged, for SSH. The
   target was bound to `127.0.0.1` only and the official run had no default route, but that does not make it what the
   guide asked for. İdil chose to write the deviation into the report and the README instead of leaving it out.
+  Tailscale, a second way into the VM, was switched off with `sudo tailscale down` for the official run and on again after it.
+- **Publishing the evidence:** before the official evidence went into the public repository, every file was scanned for
+  anything personal or secret. The only IP addresses were the target, Docker's default gateway inside a Juice Shop error
+  title and a public resolver named in a run condition. Anyone can now run `verify` on the same bytes and get the same
+  head hash: the claim "tamper-evident" can be checked by a stranger, not only by its author.
