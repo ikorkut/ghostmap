@@ -15,6 +15,7 @@ from ghostmap.evidence import CHAIN_FILE, verify
 from ghostmap.extractor import derived_from
 from ghostmap.models import MATCHING_LEVELS, CheckResult, SourceLocation
 from ghostmap.prober import area_of
+from ghostmap.standard_paths import source_kind
 from ghostmap.trust import Assessment, PathFacts, evaluate
 
 DENIED_TEXT = "Blocked illegal activity"
@@ -78,7 +79,8 @@ def _sources(extraction: dict[str, Any]) -> dict[str, tuple[SourceLocation, ...]
         target = candidate["request_target"]
         places = tuple(
             SourceLocation(
-                file_url=s["file_url"], offset=s["offset"], derived_from=derived_from(target, s, extraction["candidates"])
+                file_url=s["file_url"], offset=s["offset"], derived_from=derived_from(target, s, extraction["candidates"]),
+                **source_kind(s),
             )
             for s in candidate["sources"]
         )

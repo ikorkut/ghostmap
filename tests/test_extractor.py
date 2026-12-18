@@ -690,7 +690,8 @@ def test_same_path_different_category_stays_separate() -> None:
     assert by_path(result, "/profile", "client_route")
 
 
-def test_only_first_redirect_variant_is_eligible() -> None:
+def test_every_redirect_variant_from_the_code_is_eligible() -> None:
+    """D11, changed (B): each constant `to` value of the code; GhostMap invents none."""
     result = run(
         file(
             "a.js",
@@ -699,10 +700,17 @@ def test_only_first_redirect_variant_is_eligible() -> None:
         )
     )
     redirects = [c for c in result.candidates if c.path == "/redirect"]
-    eligible = [c.request_target for c in redirects if c.probe_eligible]
-    assert eligible == ["/redirect?to=https://github.com/juice-shop/juice-shop"]
-    assert all("redirect_variant_inventory_only" in c.probe_block_reasons for c in redirects if not c.probe_eligible)
-    assert len(redirects) == 3
+    assert sorted(c.request_target for c in redirects if c.probe_eligible) == [
+        "/redirect?to=https://example.org/x", "/redirect?to=https://github.com/juice-shop/juice-shop",
+        "/redirect?to=https://owasp.org",
+    ]  # fmt: skip
+    assert not any("redirect_variant_inventory_only" in c.probe_block_reasons for c in redirects)
+
+
+def test_a_redirect_value_from_runtime_stays_blocked() -> None:
+    result = run(file("a.js", "{url:`./redirect?to=${this.target}`}"))
+    redirects = [c for c in result.candidates if c.path == "/redirect"]
+    assert redirects and not any(c.probe_eligible for c in redirects)
 
 
 def test_unextractable_matcher_record() -> None:

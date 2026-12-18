@@ -3,7 +3,8 @@
 **Status:** read and approved by İdil on 2026-12-16. `trust.py` implements exactly this document, nothing more.
 Added after that reading: T-CONF-11, T-IMP-41 and the note on the origin `null` (approved by İdil), section 9 (pending
 review), and on 2026-12-17 the rules for directory listings and weak password hashing (T-CONF-12, T-IMP-42 to T-IMP-44,
-T-GRP-13, T-GRP-14, T-REM-15, T-REM-16; decided by İdil).
+T-GRP-13, T-GRP-14, T-REM-15, T-REM-16; decided by İdil), and the redirect allowlist rules (T-IMP-45, T-GRP-15,
+T-REM-17).
 
 These rules were drafted in discussion with AI assistants (a chat assistant and Claude Code). Every rule was decided and
 approved by İdil, who can explain each of them.
@@ -103,6 +104,7 @@ How much does it matter? Each problem has a default level; context can change it
 | T-IMP-42 | Directory listing | medium | The content of a folder is listed publicly; this makes it easy to find files that should be hidden. | decided by İdil |
 | T-IMP-43 | Directory listing with at least one `sensitive_looking` name | high | What is at risk can be seen concretely. | decided by İdil |
 | T-IMP-44 | Weak password hashing: a password field (`password`, `passwd`, `pwd`) with MD5-like or SHA-1-like values | medium | After a leak the passwords can be cracked easily. | decided by İdil |
+| T-IMP-45 | Redirect endpoint accepts external destinations written in the code (3xx, Location exactly the `to` value) | low | Every accepted destination is a place the application sends users to under its own name; whether each is still needed is a human judgement. | level by İdil, rationale drafted by AI, reviewed by İdil |
 
 Limits: GhostMap sends no `Origin` header (D22), so it cannot observe a reflected origin itself.
 
@@ -131,6 +133,11 @@ makes it potential (T-STAT-2). Note in the rationale: "File contents were delibe
 **Weak password hashing:** always potential (T-STAT-2): that the value is a password hash is an assumption. *(decided by
 İdil)*
 
+**Redirect allowlist:** always potential (T-STAT-2). GhostMap cannot know whether a destination is outdated or still
+needed; that is a human judgement. The confidence stays as T-CONF-1 gives it (high when both attempts answered with
+the same 3xx and the same Location). If the two attempts differ, or one of them failed, the check result is
+`inconclusive` (T-STAT-4). *(level by İdil, rationale drafted by AI, reviewed by İdil)*
+
 `false_alarm` and `pass` stay separate: the number of avoided false alarms is one of the main metrics of the report.
 
 ## 4. Grouping: one finding per root cause
@@ -152,6 +159,7 @@ own evidence IDs and is listed below the finding.
 | T-GRP-11 | Every other problem without its own rule: one finding per problem | the problem, with all its paths | – | proposed by AI, approved by İdil, reviewed by İdil |
 | T-GRP-13 | Weak password hashing: a separate finding per path. Root cause: how passwords are stored; the exposure of user data is an access problem. The two findings link to each other in the report. | weak hashing | – | decided by İdil |
 | T-GRP-14 | Directory listing: one finding per folder | listing, with its names | – | proposed by AI, approved by İdil |
+| T-GRP-15 | Redirect allowlist: one finding for the redirect endpoint. Text: "The redirect allowlist accepts N external destinations; review whether each is still needed." N counts the different destinations accepted in both attempts. The finding never uses the word "outdated". | every accepted destination as a path | – | level by İdil, rationale drafted by AI, reviewed by İdil |
 
 **T-GRP-9, several paths in one finding:** the finding has the confidence, impact and status of the path with the highest
 impact. Every path keeps its own values and is listed with them. *(proposed by AI, approved by İdil, reviewed by İdil)*
@@ -346,6 +354,16 @@ sources such as `*`, `https:` and `data:`. Set `object-src 'none'` and `base-uri
 **Principle:** Store passwords with a slow, salted algorithm; MD5 and SHA-1 are not suitable for passwords.
 
 **Example:** bcrypt, scrypt or Argon2.
+
+### T-REM-17: redirect allowlist (T-IMP-45)
+
+**Principle:** Keep the list of allowed redirect destinations short and review it regularly; remove destinations that are
+no longer needed, or link to external sites directly instead of through the redirect.
+
+**Example:** Keep the allowlist in one reviewed configuration file, and compare the full destination exactly, not with a
+prefix or substring match.
+
+**Note:** GhostMap did not test whether the allowlist can be bypassed; that would require inventing values.
 
 ## 8. Notes for the "Limitations" section of the report
 

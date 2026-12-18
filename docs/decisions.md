@@ -311,6 +311,18 @@ into exploitation testing.
 - GhostMap never builds query values; it only uses values copied from the code (D4).
 - The redirect response is recorded and never followed (`http.py`, CLAUDE.md rule 3).
 
+**Changed 2026-12-17 (B), decided by İdil**
+Every `/redirect?to=` variant whose `to` value is written in the code may be probed; the block reason
+`redirect_variant_inventory_only` is no longer given (older evidence still shows it). Reason: checking every redirect
+destination of the application's own code is an allowlist check that is done in real assessments too; no value is
+invented, only the values of the code are used, and redirects are never followed. The strict rule above stays.
+
+This rule was changed after the development measurement showed Outdated Allowlist as missed (own_policy); the
+reference list was not changed. The report says this in its accuracy section.
+
+The answers are judged by the check `redirect.allowlist` and the trust rules T-IMP-45, T-GRP-15 and T-REM-17. If the two
+attempts differ or one failed, the result is `inconclusive`.
+
 ---
 
 ## D12. Other extraction outputs
@@ -838,3 +850,34 @@ The cache rule is limited to sensitive responses so that it does not warn about 
   (file:offset)". It is read back from the stored extraction (same place, file in that folder), so older runs show it too.
 - **Not changed:** `acquisitions.md` is not marked as sensitive-looking; no word for one application is added.
 - Decided by İdil, 2026-12-17.
+
+## D36. Standard paths (not from the JavaScript)
+
+**Decision (İdil, 2026-12-17)**
+A fixed list in `src/ghostmap/standard_paths.py`, each path with the document it comes from:
+
+| Path | Source |
+|---|---|
+| `/.well-known/security.txt` | RFC 9116 (RFC 8615 for `/.well-known/`) |
+| `/.well-known/csaf/provider-metadata.json` | CSAF 2.0, section 7.1.1 (RFC 8615) |
+| `/metrics` | Prometheus exposition convention |
+| `/robots.txt` | RFC 9309 |
+
+The list grows only with İdil's approval: a test compares it with section 7 of the rules of engagement. The paths are
+approved in their own list (`standard_requests`), not tied to the JavaScript manifest. Paths named in `robots.txt` go
+into the inventory only, with `robots.txt` and the line as their source, and are never requested; their names are
+shown, only query values are masked as usual (D31).
+
+**The expectation was written before any measurement.** The frozen reference list (commit `bd78ec8`, file SHA-256
+`63f7331c2138a3829cb435b2728001500ca9df9d2f2000c00722870bd16d3ec0`, canonical digest
+`dc5e57e09438faf2282e267550b27bb3f74b2ea7471295b38403c18783a4abd4`) already contains these notes. `bd78ec8` is an
+ancestor of `74c93f7`, the commit that added `measure`, so no measurement could have shaped them:
+
+- `securityPolicyChallenge`: "`/.well-known/security.txt` (RFC 9116; RFC 8615 for `/.well-known/`) from a fixed
+  standard-paths list. Not in the client code; needs RoE approval."
+- `exposedMetricsChallenge`: "`/metrics` (Prometheus convention) from a fixed standard-paths list. Not in the client
+  code; needs RoE approval."
+- `csafChallenge` (out of scope, first step): "First step: `/.well-known/csaf/provider-metadata.json` (CSAF 2.0; RFC 8615)
+  from a fixed standard-paths list. Solving means sending a hash through a form."
+
+`/robots.txt` is not in the reference list; it only adds paths to the inventory.

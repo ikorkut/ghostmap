@@ -49,6 +49,7 @@ IMPACT_LEVELS: dict[str, str] = {
     "T-IMP-42": "medium",
     "T-IMP-43": "high",
     "T-IMP-44": "medium",
+    "T-IMP-45": "low",
 }
 
 # "As T-IMP-7." in the document: the same reason as that rule.
@@ -78,6 +79,7 @@ REMEDIATION_PARTS: dict[str, tuple[str, ...]] = {
     "T-REM-14": ("principle", "example"),
     "T-REM-15": ("principle", "example_general"),  # "example_general": not only for Express/Node
     "T-REM-16": ("principle", "example_general"),
+    "T-REM-17": ("principle", "example_general", "limit"),  # "limit": what GhostMap did not test
 }
 
 # Express/Node. Code is not translated.

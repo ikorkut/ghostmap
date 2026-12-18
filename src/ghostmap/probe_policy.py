@@ -112,6 +112,8 @@ class ApprovedProbes(BaseModel):
     approved_on: date
     files: tuple[ApprovedFile, ...] = Field(min_length=1)  # the manifest, sorted by URL
     requests: tuple[ApprovedRequest, ...] = Field(min_length=1)
+    # D36: standard paths, not tied to the JavaScript manifest; only paths of the fixed list in standard_paths.py.
+    standard_requests: tuple[ApprovedRequest, ...] = ()
 
     @model_validator(mode="after")
     def _check_requests(self) -> ApprovedProbes:
@@ -121,6 +123,20 @@ class ApprovedProbes(BaseModel):
         for target in targets:
             if is_denylisted(target.split("?", 1)[0]):
                 raise ValueError(f"denylisted request in the approved list: {target}")
+        return self
+
+    @model_validator(mode="after")
+    def _check_standard_requests(self) -> ApprovedProbes:
+        from ghostmap.standard_paths import STANDARD_TARGETS  # noqa: PLC0415 - the module imports the models
+
+        targets = [entry.request for entry in self.standard_requests]
+        if len(set(targets)) != len(targets):
+            raise ValueError("duplicate standard request in the approved list")
+        for target in targets:
+            if target not in STANDARD_TARGETS:
+                raise ValueError(f"not a path of the fixed standard list: {target}")
+            if any(entry.request == target for entry in self.requests):
+                raise ValueError(f"approved twice, as code request and as standard path: {target}")
         return self
 
     @model_validator(mode="after")
@@ -148,7 +164,7 @@ class ApprovedProbes(BaseModel):
         return differences
 
     def allows(self, request_target: str) -> bool:
-        return any(entry.request == request_target for entry in self.requests)
+        return any(entry.request == request_target for entry in (*self.requests, *self.standard_requests))
 
 
 def load_approved_probes(path: Path) -> ApprovedProbes:

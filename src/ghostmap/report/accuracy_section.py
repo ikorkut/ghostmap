@@ -57,6 +57,8 @@ class AccuracySection(_Model):
     not_on_list: list[NotOnList]
     ghostmap_reported: int  # findings and potential findings
     naive: list[NaiveSummary] = []
+    shared_first_steps: list[Message] = []  # several first steps that come from one observation
+    rule_changes: list[Message] = []  # rules changed after a development measurement, said openly
 
     def ghostmap_verdict(self) -> Message:
         """How many of GhostMap's findings are real: matched challenges plus findings off the list judged real."""

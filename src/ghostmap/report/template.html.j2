@@ -90,7 +90,7 @@
 <dd class="mono">{{ ids((f.paths|selectattr("target_path", "equalto", f.target_path)|map(attribute="evidence_id")|sum(start=[]))|unique|list, ", ") }}</dd>
 {% if f.source %}
 <dt>{{ t("ui.found_in") }}</dt>
-<dd class="mono">{% for source in f.source %}{% if source.derived_from %}{{ t("ui.derived_from", path=source.derived_from, place=place(source)) }}{% else %}{{ place(source) }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</dd>
+<dd class="mono">{% for source in f.source %}{% if source.derived_from %}{{ t("ui.derived_from", path=source.derived_from, place=place(source)) }}{% elif source.document %}{{ t("ui.source.standard", document=source.document) }}{% elif source.robots_line %}{{ t("ui.source.robots", line=source.robots_line) }}{% else %}{{ place(source) }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</dd>
 {% endif %}
 </dl>
 </details>
@@ -324,6 +324,15 @@
 {% endfor %}
 </tbody>
 </table></div>
+{% for item in a.shared_first_steps %}<p class="note">{{ m(item) }}</p>
+{% endfor %}
+{% if a.rule_changes %}
+<h4>{{ t("ui.accuracy.rule_changes_heading") }}</h4>
+<ul>
+{% for item in a.rule_changes %}<li>{{ m(item) }}</li>
+{% endfor %}
+</ul>
+{% endif %}
 {% for heading, rows in (("in_scope_heading", a.challenges|selectattr("in_scope")|list), ("first_step_heading", a.challenges|rejectattr("in_scope")|selectattr("first_step")|rejectattr("result", "equalto", "not_counted")|list)) %}
 <h4>{{ t("ui.accuracy." ~ heading) }}</h4>
 <div class="scroll"><table>

@@ -19,6 +19,7 @@ from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Annotated, Any, Literal
+from urllib.parse import urljoin
 
 import typer
 
@@ -35,6 +36,7 @@ from ghostmap.probe_policy import ApprovedProbes, load_approved_probes
 from ghostmap.prober import probe
 from ghostmap.report import build_report, write_built, write_report
 from ghostmap.scope import ScopeGuard
+from ghostmap.standard_paths import ROBOTS_PATH, is_robots, robots_paths, with_standard_paths
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SCAN_EXIT_CODES = {"completed": 0, "failed": 1, "incomplete": 2, "aborted": 2, "re-approval required": 3}
@@ -187,6 +189,8 @@ def _pipeline(client: GhostMapClient, approved: ApprovedProbes, evidence: Eviden
     collection = collect(client, DEFAULT_BASE_URL)
     collection_id = evidence.add_artifact("collection.json", collection.model_dump(mode="json")).evidence_id
     extraction = with_parent_folders(extract(collection), approved.allows)  # D30: only from approved files
+    # D36, after the parent folders: a folder is never derived from a standard path.
+    extraction = with_standard_paths(extraction, collection.base_url)
     evidence.add_artifact("extraction.json", extraction.model_dump(mode="json"))
     differences = approved.manifest_differences((file.url, file.sha256) for file in collection.files)
     evidence.append("manifest_check", {"matches": not differences, "differences": differences})
@@ -196,6 +200,9 @@ def _pipeline(client: GhostMapClient, approved: ApprovedProbes, evidence: Eviden
         Response("/", collection_id, collection.index_status, collection.index_headers, body=collection.index_html)
     ]
 
+    failed: set[str] = set()  # request targets with a failed attempt
+    robots: dict[str, bytes] = {}  # evidence ID -> body of an answered robots.txt (D36)
+
     def record_attempt(role: str, label: str | None, attempt: ProbeAttempt) -> None:
         record = evidence.append("attempt", {"role": role, "label": label, **attempt.model_dump(mode="json")})
         if role == "probe":
@@ -203,6 +210,11 @@ def _pipeline(client: GhostMapClient, approved: ApprovedProbes, evidence: Eviden
         response = attempt_response(record.evidence_id, record.payload, attempt.body)
         if response is not None:
             responses.append(response)
+        elif role == "probe":
+            failed.add(attempt.request_target)
+        if role == "probe" and response is not None and response.status_code == 200 and attempt.body is not None:
+            if is_robots(attempt.request_target, next(iter(response.values("content-type")), None)):
+                robots[record.evidence_id] = attempt.body
 
     result = probe(client, collection, extraction.candidates, approved, on_attempt=record_attempt)
     for observation in result.observations:
@@ -213,8 +225,12 @@ def _pipeline(client: GhostMapClient, approved: ApprovedProbes, evidence: Eviden
         "baseline_check",
         {"result": result.baseline_check, "warnings": result.warnings, "approved_not_found": result.approved_not_found},
     )
-    for check_result in run_checks(responses):
+    for check_result in run_checks(responses, failed):
         evidence.append("check", check_result.model_dump(mode="json"))
+    if robots:  # inventory only, never requested (D36); the first answer counts
+        evidence_id, body = next(iter(robots.items()))
+        named = robots_paths(body, urljoin(collection.base_url, ROBOTS_PATH))
+        evidence.add_artifact("robots.json", {"evidence_id": evidence_id, "candidates": [c.model_dump(mode="json") for c in named]})
     return result
 
 

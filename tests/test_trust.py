@@ -82,7 +82,7 @@ def table_rows(prefix: str) -> list[list[str]]:
 
 def test_impact_levels_and_reasons_are_those_of_the_document() -> None:
     rows = {rule: (level, reason) for rule, _, level, reason, _ in table_rows("T-IMP-")}
-    assert len(rows) == 44
+    assert len(rows) == 45
     assert {rule: level for rule, (level, _) in rows.items() if level in {"high", "medium", "low", "none"}} == IMPACT_LEVELS
     assert {r: m[1] for r, (_, text) in rows.items() if (m := re.fullmatch(r"As (T-IMP-\d+)\.", text))} == SAME_REASON
     # T-IMP-29 is a definition; the reason of T-IMP-23 is an instruction for the rationale.
@@ -94,7 +94,7 @@ def test_impact_levels_and_reasons_are_those_of_the_document() -> None:
 
 LABELS = {
     "principle": "**Principle:** ", "example": "**Example (Express/Node):** ", "note": "**Note on styles:** ",
-    "warning": "**Warning:** ", "example_general": "**Example:** ",
+    "warning": "**Warning:** ", "example_general": "**Example:** ", "limit": "**Note:** ",
 }  # fmt: skip
 
 

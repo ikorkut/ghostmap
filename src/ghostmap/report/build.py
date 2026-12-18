@@ -19,6 +19,7 @@ from ghostmap.assessment import assess_evidence
 from ghostmap.evidence import CHAIN_FILE, verify
 from ghostmap.extractor import derived_from
 from ghostmap.models import Category, CheckResult, Confidence, Finding, Message, SourceLocation
+from ghostmap.standard_paths import source_kind
 from ghostmap.trust import Assessment
 
 SCHEMA_VERSION = "1"
@@ -153,7 +154,8 @@ def build_report(folder: Path, expected_head: str | None = None, report_commit: 
     assessment = assess_evidence(folder, expected_head)
     collection = _read(folder, "collection.json")
     approved = _read(folder, "approved_probes.json")
-    surface = _surface(_read(folder, "extraction.json"), records)
+    robots = _read(folder, "robots.json")["candidates"] if (folder / "robots.json").exists() else []
+    surface = _surface(_read(folder, "extraction.json"), records, robots)
     run = _run_info(records, report_commit)
 
     by_status = {status: [f for f in assessment.findings if f.status == status] for status in _statuses(assessment)}
@@ -167,7 +169,7 @@ def build_report(folder: Path, expected_head: str | None = None, report_commit: 
         compared_with_external_head=expected_head is not None,
         late_redactions=checked.late_redactions,
     )
-    requests = {entry["request"] for entry in approved["requests"]}
+    requests = {entry["request"] for entry in [*approved["requests"], *approved.get("standard_requests", [])]}
     summary = Summary(
         findings=_counts(findings),
         potential=_counts(potential),
@@ -248,10 +250,17 @@ def _run_info(records: list[dict[str, Any]], report_commit: str | None) -> RunIn
     )
 
 
-def _surface(extraction: dict[str, Any], records: list[dict[str, Any]]) -> AttackSurface:
+def _surface(
+    extraction: dict[str, Any], records: list[dict[str, Any]], robots: list[dict[str, Any]] | None = None
+) -> AttackSurface:
+    """``robots``: paths named in robots.txt (D36). Inventory only; a path that is already listed stays as it is."""
     observed = {r["payload"]["request_target"]: r["payload"] for r in records if r["type"] == "observation"}
+    known = {candidate["request_target"] for candidate in extraction["candidates"]}
+    named = [c | {"probe_notes": []} for c in robots or [] if c["request_target"] not in known]
+    for candidate in named:
+        observed.setdefault(candidate["request_target"], {"status": "not_probed", "not_probed_reasons": candidate["probe_block_reasons"]})
     items = []
-    for candidate in extraction["candidates"]:
+    for candidate in [*extraction["candidates"], *named]:
         observation = observed.get(candidate["request_target"], {})
         items.append(
             SurfaceItem(
@@ -279,7 +288,7 @@ def _surface(extraction: dict[str, Any], records: list[dict[str, Any]]) -> Attac
 
 def _location(source: dict[str, Any], target: str | None = None, candidates: list[dict[str, Any]] | None = None) -> SourceLocation:
     origin = derived_from(target, source, candidates) if target is not None and candidates else None
-    return SourceLocation(file_url=source["file_url"], offset=source["offset"], derived_from=origin)
+    return SourceLocation(file_url=source["file_url"], offset=source["offset"], derived_from=origin, **source_kind(source))
 
 
 def _limitations(surface: AttackSurface, scripts_skipped: int, evidence: EvidenceInfo) -> list[Message]:

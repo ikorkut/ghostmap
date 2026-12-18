@@ -258,3 +258,51 @@ def test_a_finding_on_a_folder_matches_with_or_without_slash(run) -> None:
     assert found["x"].result == "found"
     _, found = results(run, challenge("y", {"kind": "request", "paths": ["/main.js.map/"]}))
     assert found["y"].result == "missed"  # a file path is compared exactly
+
+
+def test_first_steps_from_one_observation_are_named_once(run) -> None:
+    section, found = results(run, challenge("a", first=CORS), challenge("b", first=CORS), challenge("c", first=CORS))
+    assert [found[k].result for k in "abc"] == ["found_first_step"] * 3
+    assert [(m.key, m.params) for m in section.shared_first_steps] == [
+        ("ui.accuracy.shared_first_step.generic", {"count": 3, "check": "cors.allow_origin", "path": "/rest/memories/"})
+    ]
+
+
+def test_a_single_first_step_or_one_that_was_not_shown_needs_no_note(run) -> None:
+    unseen = {"kind": "finding", "check_id": "cors.allow_origin", "paths": ["/nowhere"]}
+    section, _ = results(run, challenge("a", first=CORS), challenge("b", first=unseen), challenge("c", first=unseen))
+    assert section.shared_first_steps == []
+
+
+def test_a_shared_directory_listing_uses_the_observed_folder() -> None:
+    """İdil's sentence: "Six of these first steps come from one observation: the /ftp/ directory listing." """
+    from ghostmap.i18n import load
+
+    text = load("en").text(Message(key="ui.accuracy.shared_first_step.directory_listing", params={"count": 6, "path": "/ftp/"}))
+    assert text == "6 of these first steps come from one observation: the /ftp/ directory listing."
+
+
+def test_the_change_of_d11_is_said_in_every_section(run) -> None:
+    from ghostmap.i18n import load
+
+    section, _ = results(run, challenge("a", CORS))
+    assert [m.key for m in section.rule_changes] == ["ui.accuracy.rule_change.d11"]
+    assert ("This rule was changed after the development measurement showed Outdated Allowlist as missed (own_policy); "
+            "the reference list was not changed.") in load("en").text(section.rule_changes[0])
+
+
+def test_a_shared_first_step_names_the_path_that_was_observed(run) -> None:
+    written = {"kind": "finding", "check_id": "cors.allow_origin", "paths": ["/rest/memories"]}  # no slash in the list
+    section, _ = results(run, challenge("a", first=written), challenge("b", first=written))
+    assert section.shared_first_steps[0].params["path"] == "/rest/memories/"
+
+
+def test_the_notes_are_shown_in_both_languages(tmp_path: Path, run) -> None:
+    report, _ = run
+    section, _ = results(run, challenge("a", first=CORS), challenge("b", first=CORS))
+    files = write_built(report, tmp_path / "out", LANGUAGES, section)
+    html = {p.name: p.read_text() for p in files if p.suffix == ".html"}
+    assert "2 of these first steps come from one observation" in html["report.en.html"]
+    assert "Bu ilk adımlardan 2 tanesi tek bir gözlemden geliyor" in html["report.tr.html"]
+    assert "Rule changes after a development measurement" in html["report.en.html"]
+    assert "Outdated Allowlist" in html["report.en.html"] and "Outdated Allowlist" in html["report.tr.html"]

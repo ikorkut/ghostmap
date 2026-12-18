@@ -21,6 +21,7 @@ from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Generic, Literal, TypeVar
+from urllib.parse import urlsplit
 
 from ghostmap.checks.csp import BROAD
 from ghostmap.checks.disclosure import last_part, words_of
@@ -47,6 +48,7 @@ DEFAULT_RESPONSE_CHECK = "probe.default_response"  # an approved path that only 
 # Derived from disclosure.sensitive_fields when a password field has MD5- or SHA-1-like values (D32, T-GRP-13).
 WEAK_HASHING_CHECK = "disclosure.weak_password_hashing"
 LISTING_CHECK = "disclosure.directory_listing"
+REDIRECT_CHECK = "redirect.allowlist"
 
 _CONFIDENCE_ORDER = ("inconclusive", "low", "medium", "high")
 _IMPACT_ORDER = ("none", "low", "medium", "high")
@@ -214,6 +216,7 @@ _NO_FRAME_PROTECTION = Problem("no_frame_protection", ("T-REM-11",))
 _WEAK_SCRIPTS = Problem("weak_csp_scripts", ("T-REM-12",))
 _LISTING = Problem("directory_listing", ("T-REM-15",), "T-GRP-14")
 _WEAK_HASHING = Problem("weak_password_hashing", ("T-REM-16",), "T-GRP-13")
+_REDIRECT = Problem("redirect_allowlist", ("T-REM-17",), "T-GRP-15")
 
 # Rules for the main page, for error pages and for all other pages.
 PageRules = tuple[str, str, str]
@@ -258,6 +261,7 @@ _PROBLEMS: dict[str, tuple[Problem, str | PageRules]] = {
     "check.disclosure.source_map_readable": (_P("source_map", ("T-REM-14",)), "T-IMP-25"),
     "check.disclosure.directory_listing": (_LISTING, "T-IMP-42"),  # or T-IMP-43, see _directory_listing
     "check.disclosure.weak_password_hashing": (_WEAK_HASHING, "T-IMP-44"),
+    "check.redirect.external_accepted": (_REDIRECT, "T-IMP-45"),
 }
 # The same for cookies, where the name decides: session cookie, other cookie (T-IMP-29).
 _NO_HTTPONLY = (
@@ -406,6 +410,8 @@ def final_status(case: Case, confidence: ObservationConfidence) -> Decision[Find
     if case.outcome == "issue":
         if case.check_id == WEAK_HASHING_CHECK:  # that the value is a password hash is an assumption
             return _decide("potential", ("T-STAT-2",), "status.assumed_password_hash")
+        if case.check_id == REDIRECT_CHECK:  # whether a destination is still needed is a human judgement
+            return _decide("potential", ("T-STAT-2",), "status.destination_needs_review")
         listing = ("status.contents_not_requested",) if case.check_id == LISTING_CHECK else ()
         if confidence == "high":
             return _decide("finding", ("T-STAT-1",), "status.shown_directly", *listing)
@@ -644,6 +650,14 @@ def _add(groups: dict[object, _Group], case: Case, assessed: PathAssessment, iss
         params = {"fields": list(case.message.params["fields"])} if problem is _WEAK_HASHING else {}  # type: ignore[arg-type]
         group = groups.setdefault((problem, case.target_path), _new_group(problem, **params))
         group.remediation += [r for r in problem.remediation if r not in group.remediation]
+    elif problem is _REDIRECT:  # T-GRP-15: one finding for the redirect endpoint
+        endpoint = urlsplit(case.target_path or "").path
+        group = groups.setdefault((problem, endpoint), _Group(title=_say("finding.redirect_allowlist.title"), rules=[problem.grouping]))
+        group.remediation += [r for r in problem.remediation if r not in group.remediation]
+        group.paths.append(assessed)
+        destinations = {p.target_path for p in group.paths}
+        group.description = _say("finding.redirect_allowlist.description", count=len(destinations))
+        return
     else:
         remediation = problem.remediation
         if problem is _VERSION and ("disclosure.stack_trace", case.target_path) in issues:

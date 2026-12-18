@@ -291,6 +291,7 @@ def test_every_reason_and_value_has_a_text() -> None:
         "category_not_probeable", "parametric", "unresolved", "service_base_not_called", "method_outside_policy",
         "masked_query_value", "redirect_variant_inventory_only", "denylisted", "needs_review", NOT_APPROVED,
         "re_approval_required", "budget_exhausted", "rate_limited", "target_unavailable", "no_baseline",
+        "robots_txt_inventory_only",
     }  # fmt: skip
     stored = {key.removeprefix("ui.reason.") for key in load("en").messages if key.startswith("ui.reason.")}
     assert stored == reasons
@@ -576,3 +577,21 @@ def test_a_derived_folder_names_the_file_it_comes_from(tmp_path: Path) -> None:
     assert "derived from <code>/ftp/legal.md</code> (<code>main.js:7</code>)" in render_html(page, "en", ["en"])
     assert "türetildiği dosya: <code>/ftp/legal.md</code> (<code>main.js:7</code>)" in render_html(page, "tr", ["tr"])
     assert "derived_from" not in source.model_copy(update={"derived_from": None}).model_dump_json()
+
+
+@pytest.mark.parametrize(
+    ("update", "en", "tr"),
+    [
+        ({"document": "RFC 9116"}, "standard path: <code>RFC 9116</code>", "standart yol: <code>RFC 9116</code>"),
+        ({"robots_line": 3}, "robots.txt line 3", "robots.txt, satır 3"),
+    ],
+)
+def test_a_source_outside_the_javascript_is_named(tmp_path: Path, update: dict, en: str, tr: str) -> None:
+    """D36: a standard path names its document, a robots.txt path its line; never a place in a script."""
+    from ghostmap.report.render import render_html  # noqa: PLC0415
+
+    report = build_report(write(tmp_path))
+    source = report.findings[0].source[0].model_copy(update=update)
+    page = report.model_copy(update={"findings": [report.findings[0].model_copy(update={"source": [source]})]})
+    english, turkish = render_html(page, "en", ["en"]), render_html(page, "tr", ["tr"])
+    assert en in english and tr in turkish and "main.js:7" not in english.split("Found in the JavaScript at", 1)[1][:300]

@@ -1,7 +1,7 @@
 # Türkçe metinler: inceleme listesi
 
 Durum: drafted by AI, reviewed by İdil.
-İncelenmesi bekleyen yeni metinler: 131 (⏳ ile işaretli).
+İncelenmesi bekleyen yeni metinler: 152 (⏳ ile işaretli).
 
 Bu dosya `tr.json` ve `en.json` dosyalarından üretilir; elle değiştirilmez. Düzeltmeler
 `src/ghostmap/i18n/tr.json` dosyasına yazılır. `{fields}` gibi parçaların yerine raporda değer gelir;
@@ -86,6 +86,9 @@ bunlara ek eklenmez.
 | `finding.weak_password_hashing.title` ⏳ | Weak password hashing | Zayıf parola özeti |
 | `finding.weak_password_hashing.description` ⏳ | Password fields hold values that look like MD5 or SHA-1 hashes: {fields}. Such hashes are fast to crack. | Parola alanlarında MD5 ya da SHA-1 özetine benzeyen değerler var: {fields}. Bu tür özetler hızla kırılabilir. |
 | `finding.user_data.description_without_shapes` ⏳ | The server sends user records to anyone who asks. These fields with sensitive names are filled: {fields}. GhostMap does not store the values. | Sunucu, kullanıcı kayıtlarını isteyen herkese gönderiyor. Hassas adlı şu alanlar dolu: {fields}. GhostMap değerleri saklamaz. |
+| `finding.redirect_allowlist.title` ⏳ | Redirect allowlist | Yönlendirme izin listesi |
+| `finding.redirect_allowlist.description.one` ⏳ | The redirect allowlist accepts {count} external destination; review whether it is still needed. | Yönlendirme izin listesi {count} dış hedefi kabul ediyor; hâlâ gerekip gerekmediğini gözden geçirin. |
+| `finding.redirect_allowlist.description.other` ⏳ | The redirect allowlist accepts {count} external destinations; review whether each is still needed. | Yönlendirme izin listesi {count} dış hedefi kabul ediyor; her birinin hâlâ gerekip gerekmediğini gözden geçirin. |
 
 ## Çözüm önerileri (T-REM)
 
@@ -121,6 +124,9 @@ bunlara ek eklenmez.
 | `remediation.T-REM-15.example_general` ⏳ | Do not use `serve-index` in Express; nginx `autoindex off`; Apache `Options -Indexes`. | Express'te `serve-index` kullanmayın; nginx'te `autoindex off`; Apache'de `Options -Indexes`. |
 | `remediation.T-REM-16.principle` ⏳ | Store passwords with a slow, salted algorithm; MD5 and SHA-1 are not suitable for passwords. | Parolaları yavaş ve tuzlanmış bir algoritmayla saklayın; MD5 ve SHA-1 parolalar için uygun değildir. |
 | `remediation.T-REM-16.example_general` ⏳ | bcrypt, scrypt or Argon2. | bcrypt, scrypt ya da Argon2. |
+| `remediation.T-REM-17.principle` ⏳ | Keep the list of allowed redirect destinations short and review it regularly; remove destinations that are no longer needed, or link to external sites directly instead of through the redirect. | İzin verilen yönlendirme hedeflerinin listesini kısa tutun ve düzenli olarak gözden geçirin; artık gerekmeyen hedefleri kaldırın ya da dış sitelere yönlendirme yerine doğrudan bağlantı verin. |
+| `remediation.T-REM-17.example_general` ⏳ | Keep the allowlist in one reviewed configuration file, and compare the full destination exactly, not with a prefix or substring match. | İzin listesini gözden geçirilen tek bir yapılandırma dosyasında tutun ve hedefin tamamını birebir karşılaştırın; önek ya da alt dize eşleşmesi kullanmayın. |
+| `remediation.T-REM-17.limit` ⏳ | GhostMap did not test whether the allowlist can be bypassed; that would require inventing values. | GhostMap izin listesinin atlatılıp atlatılamayacağını denemedi; bunun için değer uydurmak gerekirdi. |
 
 ## Etki gerekçeleri (T-IMP)
 
@@ -164,6 +170,7 @@ bunlara ek eklenmez.
 | `impact.T-IMP-42` ⏳ | The content of a folder is listed publicly; this makes it easy to find files that should be hidden. | Bir klasörün içeriği herkese açık listeleniyor; bu, gizli kalması gereken dosyaların bulunmasını kolaylaştırır. |
 | `impact.T-IMP-43` ⏳ | What is at risk can be seen concretely. | Risk altındaki şey somut olarak görülüyor. |
 | `impact.T-IMP-44` ⏳ | After a leak the passwords can be cracked easily. | Bir sızıntıda parolalar kolayca kırılabilir. |
+| `impact.T-IMP-45` ⏳ | Every accepted destination is a place the application sends users to under its own name; whether each is still needed is a human judgement. | Kabul edilen her hedef, uygulamanın kullanıcıları kendi adıyla gönderdiği bir yerdir; her birine hâlâ gerek olup olmadığı bir insan yargısıdır. |
 
 ## Güven gerekçeleri (T-CONF)
 
@@ -203,6 +210,7 @@ bunlara ek eklenmez.
 | `status.assumed_password_hash` ⏳ | That the values are password hashes is an assumption. | Değerlerin parola özeti olması bir varsayım. |
 | `rationale.password_looks_hashed.md5` ⏳ | The password field looks like an MD5-like hash; that it really is a hash was not verified (see: Weak password hashing). | Parola alanı MD5 benzeri bir özete benziyor; gerçekten bir özet olduğu doğrulanmadı (bkz. Zayıf parola özeti). |
 | `rationale.password_looks_hashed.sha1` ⏳ | The password field looks like a SHA-1-like hash; that it really is a hash was not verified (see: Weak password hashing). | Parola alanı SHA-1 benzeri bir özete benziyor; gerçekten bir özet olduğu doğrulanmadı (bkz. Zayıf parola özeti). |
+| `status.destination_needs_review` ⏳ | Whether a destination is still needed is a human judgement; GhostMap cannot know it. | Bir hedefin hâlâ gerekip gerekmediği bir insan yargısıdır; GhostMap bunu bilemez. |
 
 ## Doğruluk ölçümü
 
@@ -271,6 +279,10 @@ bunlara ek eklenmez.
 | `ui.accuracy.naive.conservative` ⏳ | Real header scanners may also report missing CSP or frame protection on JSON responses; this simulation does not count such rows, so its false-alarm numbers are deliberately conservative. | Gerçek başlık tarayıcıları JSON yanıtlarda da CSP veya çerçeve korumasının eksik olduğunu raporlayabilir; bu benzetim bu tür satırları saymaz, bu yüzden yanlış alarm sayıları bilerek temkinlidir. |
 | `ui.accuracy.naive.ghostmap_real` ⏳ | {real} of {total} findings are real weaknesses ({off_list} not on the list, {matched} matched challenges) | gerçek zayıflık: {total} bulgudan {real} (listede olmayan {off_list}, challenge'larla eşleşen {matched}) |
 | `ui.accuracy.naive.verdicts_pending` ⏳ | not known yet: verdicts are pending (see above) | henüz bilinmiyor: kararlar bekleniyor (yukarıya bakın) |
+| `ui.accuracy.shared_first_step.directory_listing` ⏳ | {count} of these first steps come from one observation: the {path} directory listing. | Bu ilk adımlardan {count} tanesi tek bir gözlemden geliyor: {path} dizin listesi. |
+| `ui.accuracy.shared_first_step.generic` ⏳ | {count} of these first steps come from one observation: {check} on {path}. | Bu ilk adımlardan {count} tanesi tek bir gözlemden geliyor: {path} üzerindeki {check} sonucu. |
+| `ui.accuracy.rule_changes_heading` ⏳ | Rule changes after a development measurement | Bir geliştirme ölçümünden sonra değişen kurallar |
+| `ui.accuracy.rule_change.d11` ⏳ | D11, redirect variants: This rule was changed after the development measurement showed Outdated Allowlist as missed (own_policy); the reference list was not changed. | D11, yönlendirme biçimleri: Bu kural, geliştirme ölçümü Outdated Allowlist'i kaçırılmış (own_policy) gösterdikten sonra değiştirildi; referans listesi değiştirilmedi. |
 
 ## Arayüz
 
@@ -438,6 +450,10 @@ bunlara ek eklenmez.
 | `ui.unknown_path.pair` ⏳ | any unknown {first} or {second} path | bilinmeyen herhangi bir {first} ya da {second} yolu |
 | `ui.unknown_path.many` ⏳ | any unknown path below {areas} | şu alanlarda bilinmeyen herhangi bir yol: {areas} |
 | `ui.canary_tag` ⏳ | canary | kanarya |
+| `ui.fix.limit` ⏳ | Note: | Not: |
+| `ui.source.standard` ⏳ | standard path: {document} | standart yol: {document} |
+| `ui.source.robots` ⏳ | robots.txt line {line} | robots.txt, satır {line} |
+| `ui.reason.robots_txt_inventory_only` ⏳ | named in robots.txt; recorded only, never requested | robots.txt'te geçiyor; yalnızca kaydedildi, hiç istenmedi |
 
 ## Kontrol sonuçları
 
@@ -520,6 +536,11 @@ bunlara ek eklenmez.
 | `check.disclosure.directory_listing` ⏳ | The answer is a directory listing: anyone can see the names of the files in this folder. GhostMap never requests the listed files (D29). | Yanıt bir dizin listesi: bu klasördeki dosyaların adlarını herkes görebiliyor. GhostMap listedeki dosyaları hiçbir zaman istemez (D29). |
 | `check.disclosure.no_directory_listing` ⏳ | The answer is not a directory listing. | Yanıt bir dizin listesi değil. |
 | `check.disclosure.weak_password_hashing` ⏳ | Password fields with values that look like MD5 or SHA-1 hashes: {fields}. | MD5 ya da SHA-1 özetine benzeyen değerler içeren parola alanları: {fields}. |
+| `check.redirect.external_accepted` ⏳ | The redirect endpoint sends users to {destination}, a destination written in the code. | Yönlendirme uç noktası kullanıcıları koddaki bir hedefe, {destination} adresine gönderiyor. |
+| `check.redirect.refused` ⏳ | The redirect endpoint did not send users to {destination}. | Yönlendirme uç noktası kullanıcıları {destination} adresine göndermedi. |
+| `check.redirect.attempts_differ` ⏳ | The two attempts for {destination} answered differently; the result is not judged. | {destination} için iki deneme farklı yanıt verdi; sonuç değerlendirilmedi. |
+| `check.redirect.attempt_failed` ⏳ | An attempt for {destination} failed or was repeated; the result is not judged. | {destination} için bir deneme başarısız oldu ya da tekrarlandı; sonuç değerlendirilmedi. |
+| `check.redirect.no_response` ⏳ | No redirect request with a destination from the code was answered. | Koddan gelen bir hedefle yapılan hiçbir yönlendirme isteği yanıt almadı. |
 
 ## Kontrol notları
 

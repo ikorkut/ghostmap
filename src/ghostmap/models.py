@@ -353,6 +353,9 @@ class SourceLocation(BaseModel):
     offset: int
     # A derived parent folder (D30): the approved file it comes from. The place above is that file's place.
     derived_from: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    # D36: a standard path names its document instead of a place in the JavaScript; robots.txt names its line.
+    document: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    robots_line: int | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class Rationale(BaseModel):

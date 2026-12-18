@@ -58,3 +58,7 @@ Material for the narrative README that will be written before the submission. Ev
   alone cannot prove MD5. İdil copied the Juice Shop source out of her own local container (`docker cp`) and found the
   unsalted MD5 in `lib/insecurity.js` and its use on the password field in `models/user.js`. Her verdict is "real"; the tool
   output stays potential, the detection code still never reads the source (D27), and the reference list did not change.
+- **A rule changed after seeing the score, and the report says so:** the development measurement showed Outdated
+  Allowlist as missed because of GhostMap's own D11 rule (only one redirect variant). İdil changed the rule so that every
+  redirect destination written in the code is checked, but the reference list stayed frozen, and every accuracy section
+  now states the change. The redirect finding is only potential and never says "outdated": that is a human judgement.

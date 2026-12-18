@@ -199,6 +199,11 @@ def _parse_query(raw_query: str) -> tuple[tuple[QueryParam, ...], bool]:
     return tuple(params), dynamic
 
 
+def query_params(raw_query: str) -> tuple[QueryParam, ...]:
+    """The parameters of a query that is not from JavaScript (robots.txt): secret-looking values are masked."""
+    return _parse_query(raw_query)[0]
+
+
 def _finish_path(raw_path: str, raw_query: str) -> NormalizedUrl:
     path = re.sub(r"/{2,}", "/", raw_path) or "/"
     if not path.startswith("/"):
@@ -1060,7 +1065,7 @@ def extract(collection: CollectionResult) -> ExtractionResult:
         # One resolved occurrence is enough: the path is then known.
         entry["unresolved"] = all(reason is not None for reason in entry["reasons"])
 
-    redirect_blocked = _redirect_variants(merged, order)
+    # D11 (changed 2026-12-17, B): every /redirect?to= variant with a value written in the code may be probed.
     candidates = [
         Candidate(
             path=entry["found"].path,
@@ -1073,7 +1078,6 @@ def extract(collection: CollectionResult) -> ExtractionResult:
             unresolved_reasons=sorted(set(entry["reasons"])) if entry["unresolved"] else [],
             service_base=entry["service_base"],
             noise_rule=entry["found"].noise_rule,
-            policy_blocks=["redirect_variant_inventory_only"] if key in redirect_blocked else [],
             sources=entry["sources"],
         )
         for key, entry in merged.items()
@@ -1095,19 +1099,6 @@ def _join_unclassified(merged: dict[tuple, dict], order: dict[tuple, tuple[int, 
             del order[key]
             route["sources"].extend(entry["sources"])
             route["reasons"].extend(entry["reasons"])
-
-
-def _redirect_variants(merged: dict[tuple, dict], order: dict[tuple, tuple[int, int]]) -> set[tuple]:
-    """D11: of all ``/redirect?to=…`` candidates only the first one in code order may be probed."""
-    redirects = [
-        key
-        for key, entry in merged.items()
-        if entry["found"].path.endswith("/redirect")
-        and entry["found"].category in ("server_api", "server_page")
-        and any(q.name == "to" for q in entry["found"].query)
-    ]
-    redirects.sort(key=lambda key: order[key])
-    return set(redirects[1:])
 
 
 # --- parent folders (step 4(b), D30) ---------------------------------------------------------------

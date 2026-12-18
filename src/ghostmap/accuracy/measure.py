@@ -105,6 +105,10 @@ class _Facts:
         return _same_place(path, [p.target_path for f in self.report.inconclusive for p in f.paths if p.target_path])
 
 
+# Rules that were changed after a development measurement had shown a challenge as missed. Said in every report.
+RULE_CHANGES = ("ui.accuracy.rule_change.d11",)
+
+
 def measure(
     report: Report, evidence_folder: Path, reference: Reference, label: Label, verdicts: Verdicts | None = None
 ) -> AccuracySection:
@@ -127,7 +131,30 @@ def measure(
         challenges=results,
         not_on_list=_not_on_list(facts, reference, verdicts),
         ghostmap_reported=len(report.findings) + len(report.potential),
+        shared_first_steps=_shared_first_steps(reference, results, facts),
+        rule_changes=[_say(key) for key in RULE_CHANGES],
     )
+
+
+def _shared_first_steps(reference: Reference, results: list[ChallengeResult], facts: _Facts) -> list[Message]:
+    """First steps counted for several challenges, but seen in one observation: the reader must not count them twice."""
+    shown = {r.key for r in results if r.result == "found_first_step"}
+    groups: Counter[tuple[str, str | None, tuple[str, ...]]] = Counter()
+    for challenge in reference.challenges:
+        step = challenge.first_step
+        if challenge.key in shown and step is not None:
+            groups[(step.kind, step.check_id, tuple(step.paths))] += 1
+    found = []
+    for (kind, check, paths), count in groups.items():
+        if count < 2:
+            continue
+        observed = next((p for _, c, p in facts.shown if c == check and _same_place(p, list(paths))), None)
+        path = observed or (paths[0] if paths else "")
+        if check == "disclosure.directory_listing":
+            found.append(_say("ui.accuracy.shared_first_step.directory_listing", count=count, path=path))
+        else:
+            found.append(_say("ui.accuracy.shared_first_step.generic", count=count, check=check or kind, path=path))
+    return found
 
 
 def load_verdicts(path: Path) -> Verdicts | None:
