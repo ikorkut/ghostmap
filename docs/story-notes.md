@@ -62,3 +62,11 @@ Material for the narrative README that will be written before the submission. Ev
   Allowlist as missed because of GhostMap's own D11 rule (only one redirect variant). İdil changed the rule so that every
   redirect destination written in the code is checked, but the reference list stayed frozen, and every accuracy section
   now states the change. The redirect finding is only potential and never says "outdated": that is a human judgement.
+- **Read-only requests changed the target:** in trial-4 the answer of `/api/Challenges/` differed between the two attempts.
+  The first attempt came before GhostMap's redirect requests, the second and third after them, and the second and third were
+  identical. Most likely the redirect requests marked challenges as solved in Juice Shop's score board during the scan. Even
+  GET requests that only read can change the state of the target, which is why every official run starts from a freshly
+  restarted container.
+- **A measurement that was too kind:** İdil asked which record made Security Policy and Exposed Metrics "found". The answer was
+  an answered request, but GhostMap had no finding that says "security.txt exists" or "metrics are public". By the method's own
+  definition that is `found_in_inventory`. The count was corrected (found 4 → 1); the reference list stayed frozen.
