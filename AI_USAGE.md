@@ -327,3 +327,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** `LICENSE`, `.gitignore`, `README.md`, `README.tr.md`, `docs/backlog.md`, `docs/aciklamalar.md`
 - **AI generated:** A read-only check of the whole history (identities, secrets and personal data, binary files, ignore rules) and of the working tree before publication; the MIT license text, the License sections, the gitignore change and the backlog note.
 - **İdil changed/decided:** Chose MIT; decided to publish the repository as it is, keeping the old commits and the hash mapping table; asked for the gitignore and path changes.
+
+## 2026-12-18 — network setup as run conditions
+
+- **Module/files:** `src/ghostmap/accuracy/measure.py`, `src/ghostmap/i18n/en.json`, `src/ghostmap/i18n/tr.json`, `tests/test_accuracy_measure.py`, `docs/accuracy/verdicts-2026-12-18-official.json`, `docs/decisions.md` (D38), `docs/story-notes.md`, `docs/turkce-metinler.md`
+- **AI generated:** Two fixed run condition keys (`bridged_vm`, `loopback_only`) with English and Turkish texts, a test, the D38 addition and the story note.
+- **İdil changed/decided:** Decided to state the bridged VM openly as a deviation from the guide's isolation advice; gave the facts (SSH over the bridge, loopback-only binding, host browser check during setup on 2026-12-15, repeated on 2026-12-18).

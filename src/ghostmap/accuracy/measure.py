@@ -48,6 +48,8 @@ class Verdict(BaseModel):
 RunNote = Literal["ui.accuracy.note.outdated_allowlist_potential"]
 # What a person saw around the run, outside the sealed evidence (İdil, 2026-12-18; D38). Fixed texts only.
 RunCondition = Literal[
+    "ui.run_condition.bridged_vm",
+    "ui.run_condition.loopback_only",
     "ui.run_condition.no_route_before",
     "ui.run_condition.ipv4_checked_after",
     "ui.run_condition.routes_back_after",

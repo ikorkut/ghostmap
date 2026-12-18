@@ -68,6 +68,8 @@
   "ui.accuracy.note.outdated_allowlist_potential"
  ],
  "conditions": [
+  "ui.run_condition.bridged_vm",
+  "ui.run_condition.loopback_only",
   "ui.run_condition.no_route_before",
   "ui.run_condition.ipv4_checked_after",
   "ui.run_condition.routes_back_after",

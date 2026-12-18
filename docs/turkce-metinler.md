@@ -1,7 +1,7 @@
 # Türkçe metinler: inceleme listesi
 
 Durum: drafted by AI, reviewed by İdil.
-İncelenmesi bekleyen yeni metinler: 164 (⏳ ile işaretli).
+İncelenmesi bekleyen yeni metinler: 166 (⏳ ile işaretli).
 
 Bu dosya `tr.json` ve `en.json` dosyalarından üretilir; elle değiştirilmez. Düzeltmeler
 `src/ghostmap/i18n/tr.json` dosyasına yazılır. `{fields}` gibi parçaların yerine raporda değer gelir;
@@ -460,9 +460,11 @@ bunlara ek eklenmez.
 | `ui.source.robots` ⏳ | robots.txt line {line} | robots.txt, satır {line} |
 | `ui.reason.robots_txt_inventory_only` ⏳ | named in robots.txt; recorded only, never requested | robots.txt'te geçiyor; yalnızca kaydedildi, hiç istenmedi |
 | `ui.limit.runtime_routes` ⏳ | Routes that the application builds at runtime with arithmetic are not resolved, because GhostMap never runs the target's code. | Uygulamanın çalışma anında aritmetikle kurduğu route'lar çözülmez, çünkü GhostMap hedefin kodunu hiç çalıştırmaz. |
+| `ui.run_condition.bridged_vm` ⏳ | The Kali VM was connected to the home network with a bridged adapter, for SSH access. This departs from the challenge guide's isolation advice, which says not to use a bridged network. | Kali sanal makinesi, SSH erişimi için ev ağına köprü bağdaştırıcıyla bağlıydı. Bu, challenge rehberinin köprü ağ kullanılmamasını söyleyen izolasyon önerisinden bir sapmadır. |
 | `ui.run_condition.heading` ⏳ | Run conditions (recorded by a person; not part of the sealed evidence) | Çalışma koşulları (bir kişi kaydetti; mühürlü kanıtın parçası değil) |
 | `ui.run_condition.no_route_before` ⏳ | Before the scan there was no default route: --official checked IPv4 and IPv6 at the start, and 1.1.1.1 was unreachable. | Taramadan önce varsayılan rota yoktu: --official başlangıçta IPv4 ve IPv6'yı denetledi, 1.1.1.1'e ulaşılamıyordu. |
 | `ui.run_condition.ipv4_checked_after` ⏳ | After the scan the IPv4 table still had no default route. The IPv6 table was not checked again after the scan. | Taramadan sonra IPv4 tablosunda hâlâ varsayılan rota yoktu. IPv6 tablosu taramadan sonra ayrıca kontrol edilmedi. |
+| `ui.run_condition.loopback_only` ⏳ | Juice Shop was published only on 127.0.0.1:3000. A person checked that the host machine's browser could not reach it (verified during setup on 2026-12-15 and re-checked on 2026-12-18). | Juice Shop yalnızca 127.0.0.1:3000'de yayınlandı. Host makinenin tarayıcısından erişilemediği bir kişi tarafından kontrol edildi (kurulum sırasında, 2026-12-15'te doğrulandı; 2026-12-18'de yeniden kontrol edildi). |
 | `ui.run_condition.routes_back_after` ⏳ | The default routes came back through DHCP after the scan had ended. | Varsayılan rotalar tarama bittikten sonra DHCP ile geri geldi. |
 | `ui.run_condition.second_start_refused` ⏳ | A second start with the same name was refused before anything was sent; evidence is never overwritten. | Aynı adla ikinci bir başlatma, hiçbir şey gönderilmeden reddedildi; kanıtın üzerine asla yazılmaz. |
 | `ui.run_condition.offline_tools_after` ⏳ | verify and measure ran after the network was back; both read only local files and send nothing. | verify ve measure ağ geri geldikten sonra çalıştı; ikisi de yalnızca yerel dosya okur ve hiçbir şey göndermez. |

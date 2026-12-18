@@ -85,3 +85,6 @@ Material for the narrative README that will be written before the submission. Ev
   container's files, so the challenges solved by the development runs were still solved. İdil had assumed a restart resets
   the score board and wrote that into the rules of engagement; she corrected her own sentence instead of hiding it. The
   results do not depend on the score board, and future runs will recreate the container.
+- **Writing down a deviation:** the challenge guide says not to use a bridged network. İdil's VM was bridged, for SSH. The
+  target was bound to `127.0.0.1` only and the official run had no default route, but that does not make it what the
+  guide asked for. İdil chose to write the deviation into the report and the README instead of leaving it out.

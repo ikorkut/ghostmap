@@ -392,3 +392,14 @@ def test_run_conditions_are_fixed_texts_in_the_run_information(tmp_path: Path, r
     assert "sealed evidence" not in plain["report.en.html"]
     with pytest.raises(ValueError):
         Verdicts(run=RUN, decided_by="İdil", date="2026-01-02", verdicts=[], conditions=["The network was off."])
+
+
+def test_network_setup_is_a_run_condition_in_both_languages(tmp_path: Path, run) -> None:
+    """The bridged VM is a deviation from the guide's isolation advice; it is said openly, next to the loopback check."""
+    report, _ = run
+    keys = ["ui.run_condition.bridged_vm", "ui.run_condition.loopback_only"]
+    decided = Verdicts(run=RUN, decided_by="İdil", date="2026-01-02", verdicts=[], conditions=keys)
+    files = write_built(report, tmp_path, LANGUAGES, results(run, verdicts=decided)[0])
+    html = {p.name: p.read_text() for p in files if p.suffix == ".html"}
+    assert "bridged adapter" in html["report.en.html"] and "re-checked on 2026-12-18" in html["report.en.html"]
+    assert "köprü bağdaştırıcıyla" in html["report.tr.html"] and "127.0.0.1:3000" in html["report.tr.html"]
