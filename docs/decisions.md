@@ -752,6 +752,8 @@ The cache rule is limited to sensitive responses so that it does not warn about 
   context". Every candidate goes to İdil with its evidence ID and reason; only her approved list counts.
 - **Where:** `reports/<run>/naive.json` and `naive.md`, a document in `docs/accuracy/`, and a short paragraph in the HTML accuracy
   section (only through `measure`), next to GhostMap's numbers. Decided by İdil.
+- **Changed 2026-12-18:** the first potential check result (redirect allowlist) showed that potential findings were counted
+  as dropped. GhostMap's own numbers do not change. Decided by İdil.
 
 
 ## D29. Files named in a directory listing are never requested

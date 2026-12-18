@@ -66,8 +66,15 @@ def test_issues_are_reported_once_for_every_path(run) -> None:
 
 def test_what_trust_did_not_report_is_dropped_by_trust_not_false(run) -> None:
     report, folder = run
-    found = classes(simulate(report.model_copy(update={"findings": []}), folder).findings["naive_judging"])
+    found = classes(simulate(report.model_copy(update={"findings": [], "potential": []}), folder).findings["naive_judging"])
     assert {c for (kind, _, _), c in found.items() if kind == "issue"} == {"dropped_by_trust"}
+
+
+def test_a_potential_finding_is_reported_by_ghostmap(run) -> None:
+    """D28, changed 2026-12-18: the redirect allowlist showed potential findings counted as dropped."""
+    report, folder = run
+    moved = report.model_copy(update={"findings": [], "potential": [*report.potential, *report.findings]})
+    assert classes(simulate(moved, folder).findings["naive_judging"]) == classes(simulate(report, folder).findings["naive_judging"])
 
 
 def test_the_context_variant_adds_every_not_applicable_result(run) -> None:

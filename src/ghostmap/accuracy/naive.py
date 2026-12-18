@@ -142,9 +142,11 @@ def _from_checks(
     results: list[CheckResult], outcome: str, canaries: set[str], seen: dict[str, set[str]], report: Report
 ) -> list[NaiveFinding]:
     """One naive finding per check and path. Its evidence IDs are those of the check that belong to this path."""
-    deciding = {(f.check_id, f.target_path) for f in report.findings}
-    reported = {(p.check_id, p.target_path) for f in report.findings for p in f.paths}
-    reported |= {(_contribution_check(c.message.key), c.target_path) for f in report.findings for c in f.contributing}
+    # Potential findings are reported too (D28, changed 2026-12-18).
+    shown = [*report.findings, *report.potential]
+    deciding = {(f.check_id, f.target_path) for f in shown}
+    reported = {(p.check_id, p.target_path) for f in shown for p in f.paths}
+    reported |= {(_contribution_check(c.message.key), c.target_path) for f in shown for c in f.contributing}
     found = []
     for result in results:
         if result.outcome != outcome:
