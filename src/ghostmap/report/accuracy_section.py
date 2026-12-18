@@ -63,7 +63,8 @@ class AccuracySection(_Model):
     runtime_routes: list[Message] = []  # D37: missed because the route is built at runtime
     shared_first_steps: list[Message] = []  # several first steps that come from one observation
     rule_changes: list[Message] = []
-    notes: list[Message] = []  # from the verdict file  # rules changed after a development measurement, said openly
+    notes: list[Message] = []  # from the verdict file
+    conditions: list[Message] = []  # run conditions a person recorded; not in the sealed evidence (D38)  # rules changed after a development measurement, said openly
 
     def ghostmap_verdict(self) -> Message:
         """How many of GhostMap's findings are real: matched challenges plus findings off the list judged real."""

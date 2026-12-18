@@ -402,6 +402,15 @@
 <p>{{ t("ui.footer.verify_text") }}</p>
 <p><code>ghostmap verify {{ r.evidence.folder }} --expected-head {{ r.evidence.head_hash }}</code></p>
 </div>
+{% if a and a.conditions %}
+<div>
+<h2>{{ t("ui.run_condition.heading") }}</h2>
+<ul>
+{% for item in a.conditions %}<li>{{ m(item) }}</li>
+{% endfor %}
+</ul>
+</div>
+{% endif %}
 </section>
 </main>
 <footer>

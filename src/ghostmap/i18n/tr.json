@@ -144,6 +144,12 @@
    "ui.listing.sensitive_looking",
    "ui.reason.robots_txt_inventory_only",
    "ui.related",
+   "ui.run_condition.heading",
+   "ui.run_condition.ipv4_checked_after",
+   "ui.run_condition.no_route_before",
+   "ui.run_condition.offline_tools_after",
+   "ui.run_condition.routes_back_after",
+   "ui.run_condition.second_start_refused",
    "ui.shape.bcrypt_like.text",
    "ui.shape.email.text",
    "ui.shape.hex_hash_md5_like.text",
@@ -684,6 +690,12 @@
   "ui.accuracy.note.outdated_allowlist_potential": "Outdated Allowlist envanterde bulundu olarak sayılıyor, çünkü dondurulmuş referans bu görevi bir isteğe bağlıyor. GhostMap redirect allowlist için bir potential bulgu da çıkardı ve bu bulgu bir insan hükmüyle doğrulandı; yine de bulundu sayılmıyor, böylece sayılar dondurulmuş referansa bağlı kalıyor.",
   "ui.limit.runtime_routes": "Uygulamanın çalışma anında aritmetikle kurduğu route'lar çözülmez, çünkü GhostMap hedefin kodunu hiç çalıştırmaz.",
   "ui.accuracy.runtime_routes.one": "Uygulamanın çalışma anında aritmetikle kurduğu route'lar çözülmez, çünkü GhostMap hedefin kodunu hiç çalıştırmaz. Kapsamdaki {count} görev ({names}) bu yüzden kaçırıldı.",
-  "ui.accuracy.runtime_routes.other": "Uygulamanın çalışma anında aritmetikle kurduğu route'lar çözülmez, çünkü GhostMap hedefin kodunu hiç çalıştırmaz. Kapsamdaki {count} görev ({names}) bu yüzden kaçırıldı."
+  "ui.accuracy.runtime_routes.other": "Uygulamanın çalışma anında aritmetikle kurduğu route'lar çözülmez, çünkü GhostMap hedefin kodunu hiç çalıştırmaz. Kapsamdaki {count} görev ({names}) bu yüzden kaçırıldı.",
+  "ui.run_condition.heading": "Çalışma koşulları (bir kişi kaydetti; mühürlü kanıtın parçası değil)",
+  "ui.run_condition.no_route_before": "Taramadan önce varsayılan rota yoktu: --official başlangıçta IPv4 ve IPv6'yı denetledi, 1.1.1.1'e ulaşılamıyordu.",
+  "ui.run_condition.ipv4_checked_after": "Taramadan sonra IPv4 tablosunda hâlâ varsayılan rota yoktu. IPv6 tablosu taramadan sonra ayrıca kontrol edilmedi.",
+  "ui.run_condition.routes_back_after": "Varsayılan rotalar tarama bittikten sonra DHCP ile geri geldi.",
+  "ui.run_condition.second_start_refused": "Aynı adla ikinci bir başlatma, hiçbir şey gönderilmeden reddedildi; kanıtın üzerine asla yazılmaz.",
+  "ui.run_condition.offline_tools_after": "verify ve measure ağ geri geldikten sonra çalıştı; ikisi de yalnızca yerel dosya okur ve hiçbir şey göndermez."
  }
 }

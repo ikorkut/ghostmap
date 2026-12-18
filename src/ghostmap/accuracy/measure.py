@@ -46,6 +46,14 @@ class Verdict(BaseModel):
 
 # A fixed text a verdict file may add to the accuracy section (İdil, 2026-12-18).
 RunNote = Literal["ui.accuracy.note.outdated_allowlist_potential"]
+# What a person saw around the run, outside the sealed evidence (İdil, 2026-12-18; D38). Fixed texts only.
+RunCondition = Literal[
+    "ui.run_condition.no_route_before",
+    "ui.run_condition.ipv4_checked_after",
+    "ui.run_condition.routes_back_after",
+    "ui.run_condition.second_start_refused",
+    "ui.run_condition.offline_tools_after",
+]
 
 
 class Verdicts(BaseModel):
@@ -59,6 +67,7 @@ class Verdicts(BaseModel):
     verdicts: list[Verdict]
     # Notes the person adds to the accuracy section; fixed texts only, they never change a count.
     notes: list[RunNote] = []
+    conditions: list[RunCondition] = []
 
 
 _FILE_NAME = re.compile(r"[^/.][^/]*\.[A-Za-z0-9]+")
@@ -142,6 +151,7 @@ def measure(
         runtime_routes=_runtime_routes(results),
         rule_changes=[_say(key) for key in RULE_CHANGES],
         notes=[_say(key) for key in (verdicts.notes if verdicts else [])],
+        conditions=[_say(key) for key in (verdicts.conditions if verdicts else [])],
     )
 
 

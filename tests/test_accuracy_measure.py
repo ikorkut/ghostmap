@@ -375,3 +375,20 @@ def test_a_runtime_route_miss_out_of_scope_is_not_named(run) -> None:
     assert section.runtime_routes[0].params["count"] == 2
     section, found = results(hidden, challenge("z", None, {"kind": "inventory", "paths": ["/nowhere"]}))
     assert section.runtime_routes == []  # out of scope: only a first step
+
+
+def test_run_conditions_are_fixed_texts_in_the_run_information(tmp_path: Path, run) -> None:
+    """D38: what a person saw around the run; never free text, shown apart from the evidence."""
+    report, _ = run
+    keys = ["ui.run_condition.no_route_before", "ui.run_condition.ipv4_checked_after"]
+    decided = Verdicts(run=RUN, decided_by="İdil", date="2026-01-02", verdicts=[], conditions=keys)
+    section, _ = results(run, verdicts=decided)
+    assert [m.key for m in section.conditions] == keys and results(run)[0].conditions == []
+    files = write_built(report, tmp_path, LANGUAGES, section)
+    html = {p.name: p.read_text() for p in files if p.suffix == ".html"}
+    assert "not part of the sealed evidence" in html["report.en.html"]
+    assert "IPv6 tablosu taramadan sonra ayrıca kontrol edilmedi" in html["report.tr.html"]
+    plain = {p.name: p.read_text() for p in write_built(report, tmp_path / "plain", LANGUAGES, results(run)[0]) if p.suffix == ".html"}
+    assert "sealed evidence" not in plain["report.en.html"]
+    with pytest.raises(ValueError):
+        Verdicts(run=RUN, decided_by="İdil", date="2026-01-02", verdicts=[], conditions=["The network was off."])
