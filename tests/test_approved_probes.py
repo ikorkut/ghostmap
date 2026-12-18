@@ -33,7 +33,8 @@ def data(**overrides) -> dict:
 
 
 def test_document_lists_the_same_requests_and_reasons() -> None:
-    rows = re.findall(r"^\| \d+ \| `([^`]+)`[ †‡]*\| (.+?) \|$", DOCUMENT, re.M)
+    probe_list = DOCUMENT.split("## 4. Approved probe list", 1)[1].split("\n## 5.", 1)[0]
+    rows = re.findall(r"^\| \d+ \| `([^`]+)`[ †‡]*\| (.+?) \|$", probe_list, re.M)
     in_document = [(request, reason.replace("`", "")) for request, reason in rows]
     assert in_document == [(entry.request, entry.reason) for entry in load_approved_probes(POLICY_FILE).requests]
 
@@ -115,3 +116,40 @@ def test_invalid_file_is_an_error(tmp_path: Path, overrides: dict) -> None:
     path.write_text(json.dumps(data(**overrides)), encoding="utf-8")
     with pytest.raises(ValidationError):
         load_approved_probes(path)
+
+
+def test_standard_paths_are_the_fixed_list_in_document_file_and_code() -> None:
+    """D36: the list in the code cannot grow without the rules of engagement and the approved file."""
+    from ghostmap.standard_paths import STANDARD_PATHS
+
+    section = DOCUMENT.split("## 7. Standard paths", 1)[1]
+    rows = re.findall(r"^\| \d+ \| `([^`]+)` \| (.+?) \| (.+?) \|$", section, re.M)
+    assert rows == [(e.path, e.document, e.reason) for e in STANDARD_PATHS]
+    approved = load_approved_probes(POLICY_FILE)
+    assert [(e.request, e.reason) for e in approved.standard_requests] == [(e.path, e.reason) for e in STANDARD_PATHS]
+    numbers = [int(n) for n in re.findall(r"^\| (\d+) \| `", DOCUMENT, re.M)]
+    assert numbers == list(range(1, len(numbers) + 1)) and numbers[-1] == len(approved.requests) + len(approved.standard_requests)
+
+
+@pytest.mark.parametrize(
+    "standard",
+    [
+        [{"request": "/.well-known/other.txt", "reason": "x"}],  # not on the fixed list
+        [{"request": "/metrics", "reason": "x"}, {"request": "/metrics", "reason": "y"}],  # twice
+    ],
+)
+def test_only_paths_of_the_fixed_list_can_be_approved_as_standard_paths(standard: list) -> None:
+    with pytest.raises(ValidationError):
+        ApprovedProbes.model_validate(data(standard_requests=standard))
+
+
+def test_a_standard_path_cannot_also_be_a_code_request() -> None:
+    with pytest.raises(ValidationError, match="approved twice"):
+        base = data()
+        ApprovedProbes.model_validate(base | {"requests": [*base["requests"], {"request": "/metrics", "reason": "x"}],
+                                              "standard_requests": [{"request": "/metrics", "reason": "x"}]})
+
+
+def test_an_approved_standard_path_is_allowed() -> None:
+    approved = ApprovedProbes.model_validate(data(standard_requests=[{"request": "/metrics", "reason": "x"}]))
+    assert approved.allows("/metrics") and not approved.allows("/.well-known/security.txt")

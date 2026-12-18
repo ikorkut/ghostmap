@@ -210,7 +210,7 @@
     },
     {
       "request": "/redirect?to=https://github.com/juice-shop/juice-shop",
-      "reason": "The only redirect variant that is probed (D11); the redirect is not followed."
+      "reason": "A redirect variant written in the code (D11, B); the redirect is not followed."
     },
     {
       "request": "/ftp/legal.md",
@@ -219,6 +219,52 @@
     {
       "request": "/ftp/",
       "reason": "Parent folder of the approved /ftp/legal.md (D30); needed for the directory listing check; files in it are never requested (D29)."
+    },
+    {
+      "request": "/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm",
+      "reason": "A redirect variant written in the code (D11, B), main.js offset 1086613; the redirect is not followed."
+    },
+    {
+      "request": "/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW",
+      "reason": "A redirect variant written in the code (D11, B), main.js offset 1086869; the redirect is not followed."
+    },
+    {
+      "request": "/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6",
+      "reason": "A redirect variant written in the code (D11, B), main.js offset 1087128; the redirect is not followed."
+    },
+    {
+      "request": "/redirect?to=http://shop.spreadshirt.com/juiceshop",
+      "reason": "A redirect variant written in the code (D11, B), main.js offset 1089242; the redirect is not followed."
+    },
+    {
+      "request": "/redirect?to=http://shop.spreadshirt.de/juiceshop",
+      "reason": "A redirect variant written in the code (D11, B), main.js offset 1089335; the redirect is not followed."
+    },
+    {
+      "request": "/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794",
+      "reason": "A redirect variant written in the code (D11, B), main.js offset 1089397; the redirect is not followed."
+    },
+    {
+      "request": "/redirect?to=http://leanpub.com/juice-shop",
+      "reason": "A redirect variant written in the code (D11, B), main.js offset 1089514; the redirect is not followed."
+    }
+  ],
+  "standard_requests": [
+    {
+      "request": "/.well-known/security.txt",
+      "reason": "Contact and policy for security reports (RFC 9116; RFC 8615 for /.well-known/)."
+    },
+    {
+      "request": "/.well-known/csaf/provider-metadata.json",
+      "reason": "Where a provider publishes its security advisories (CSAF 2.0, section 7.1.1; RFC 8615)."
+    },
+    {
+      "request": "/metrics",
+      "reason": "Usual address of Prometheus metrics (exposition format convention)."
+    },
+    {
+      "request": "/robots.txt",
+      "reason": "Crawler rules (RFC 9309); the paths in it go into the inventory only."
     }
   ]
 }

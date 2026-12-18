@@ -5,7 +5,8 @@ What GhostMap may send to the target, and what it may not. Background: D5–D8, 
 
 - **Approved by:** İdil Korkut
 - **Approval date:** 2026-12-17
-- **History:** first approval 2026-12-16 (34 requests); requests 35 and 36 added 2026-12-17 (see below).
+- **History:** first approval 2026-12-16 (34 requests); requests 35 and 36 added 2026-12-17; requests 37–43 added
+  2026-12-17 after the change of D11 (see below); standard paths 44–47 added 2026-12-17 (section 7).
 - **Based on:** the JavaScript file manifest below
 
 | File | SHA-256 |
@@ -48,6 +49,13 @@ unchanged.
 approved it: the parent folder of the approved `/ftp/legal.md`, needed for the directory listing check (step 4(a)). The
 files in it are never requested (D29).
 
+**2026-12-17, redirect variants (D11 changed, B).** Every `/redirect?to=` variant whose `to` value is written in the
+code may now be probed. İdil approved requests 37–43 (`main.js`, offsets in the table). The `to` value is never chosen
+by GhostMap, the redirect is never followed, and no request is sent to the hosts named in `to`. Requesting a
+crypto-currency address marks a challenge as solved in Juice Shop's own score board; this changes no user data. The
+official run starts from a freshly restarted Juice Shop container, so score board state is the same at the start of
+every run. The file manifest is unchanged.
+
 The approval covers the requests listed here, for exactly these files. If any JavaScript file is changed,
 added or removed, or the extractor finds a new candidate, a new approval is needed.
 
@@ -73,7 +81,10 @@ same-origin scripts, at most 25), 6 canary requests at the start, 3 canary reque
 source map request (D6, D7, D8).
 
 Each approved request is sent twice, in two separate passes. A third attempt is made only if the two
-results differ or one of them failed. The largest possible total is 137 of 150 requests (D8).
+results differ or one of them failed. With 47 approved requests (43 from the code, 4 standard paths), both passes
+need at most 25 + 6 + 1 + 2 × 47 + 3 = 129 of 150 requests. Third attempts come after both passes and use what is
+left (at most 21); the 3 closing canaries are always kept back. If more than 21 third attempts were needed, the run
+would stop as incomplete (D8).
 
 Probing stops early on a 429 response or after 3 timeouts or connection errors in a row.
 
@@ -92,7 +103,7 @@ possible outgoing connections of the target application itself (for example its 
 For the official run, the final evidence head hash is also shared outside the repository (in the submission
 message to the organiser and in the PDF report) as an external anchor.
 
-## 4. Approved probe list (36)
+## 4. Approved probe list (43)
 
 † The code sends this request with runtime `params`. GhostMap omits them and invents no values. The report
 shows: "probe differs from the code's request: runtime params omitted" (D15).
@@ -141,9 +152,16 @@ shows: "probe differs from the code's request: runtime params omitted" (D15).
 |---|---|---|
 | 32 | `/dataerasure` ‡ | GET only opens the form page. |
 | 33 | `/profile` | The browser is sent to this page by the code. |
-| 34 | `/redirect?to=https://github.com/juice-shop/juice-shop` | The only redirect variant that is probed (D11); the redirect is not followed. |
+| 34 | `/redirect?to=https://github.com/juice-shop/juice-shop` | A redirect variant written in the code (D11, B); the redirect is not followed. |
 | 35 | `/ftp/legal.md` | Terms of use document that the application links publicly in its interface; starting point of the parent-folder rule (D30). |
 | 36 | `/ftp/` | Parent folder of the approved /ftp/legal.md (D30); needed for the directory listing check; files in it are never requested (D29). |
+| 37 | `/redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm` | A redirect variant written in the code (D11, B), main.js offset 1086613; the redirect is not followed. |
+| 38 | `/redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW` | A redirect variant written in the code (D11, B), main.js offset 1086869; the redirect is not followed. |
+| 39 | `/redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6` | A redirect variant written in the code (D11, B), main.js offset 1087128; the redirect is not followed. |
+| 40 | `/redirect?to=http://shop.spreadshirt.com/juiceshop` | A redirect variant written in the code (D11, B), main.js offset 1089242; the redirect is not followed. |
+| 41 | `/redirect?to=http://shop.spreadshirt.de/juiceshop` | A redirect variant written in the code (D11, B), main.js offset 1089335; the redirect is not followed. |
+| 42 | `/redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794` | A redirect variant written in the code (D11, B), main.js offset 1089397; the redirect is not followed. |
+| 43 | `/redirect?to=http://leanpub.com/juice-shop` | A redirect variant written in the code (D11, B), main.js offset 1089514; the redirect is not followed. |
 
 ## 5. Approved by hand
 
@@ -166,3 +184,19 @@ These paths are never probed. A manual approval does not override this list
 | `/rest/web3/nftMintListen` | The name suggests that it starts an operation with side effects, and it may make the server connect to an external network, which conflicts with the isolated-environment rule. |
 | `/rest/saveLoginIp` | The name says that it writes data. |
 | `/rest/repeat-notification` | It triggers an operation, and its information value is low. |
+
+## 7. Standard paths (not from the JavaScript)
+
+These paths are not in the client code; they come from published standards and conventions (D36). They are approved in
+their own list (`standard_requests` in [policy/approved_probes.json](../policy/approved_probes.json)), which is not tied
+to the JavaScript manifest.
+
+| # | Request | Source | Reason |
+|---|---|---|---|
+| 44 | `/.well-known/security.txt` | RFC 9116 | Contact and policy for security reports (RFC 9116; RFC 8615 for /.well-known/). |
+| 45 | `/.well-known/csaf/provider-metadata.json` | CSAF 2.0 | Where a provider publishes its security advisories (CSAF 2.0, section 7.1.1; RFC 8615). |
+| 46 | `/metrics` | Prometheus | Usual address of Prometheus metrics (exposition format convention). |
+| 47 | `/robots.txt` | RFC 9309 | Crawler rules (RFC 9309); the paths in it go into the inventory only. |
+
+Paths named in robots.txt go into the inventory only and are never requested. This list is fixed in
+`src/ghostmap/standard_paths.py` and grows only with İdil's approval.
