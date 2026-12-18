@@ -696,6 +696,7 @@
   "ui.run_condition.ipv4_checked_after": "Taramadan sonra IPv4 tablosunda hâlâ varsayılan rota yoktu. IPv6 tablosu taramadan sonra ayrıca kontrol edilmedi.",
   "ui.run_condition.routes_back_after": "Varsayılan rotalar tarama bittikten sonra DHCP ile geri geldi.",
   "ui.run_condition.second_start_refused": "Aynı adla ikinci bir başlatma, hiçbir şey gönderilmeden reddedildi; kanıtın üzerine asla yazılmaz.",
-  "ui.run_condition.offline_tools_after": "verify ve measure ağ geri geldikten sonra çalıştı; ikisi de yalnızca yerel dosya okur ve hiçbir şey göndermez."
+  "ui.run_condition.offline_tools_after": "verify ve measure ağ geri geldikten sonra çalıştı; ikisi de yalnızca yerel dosya okur ve hiçbir şey göndermez.",
+  "ui.run_condition.score_board_kept": "Container'ı yeniden başlatmak Juice Shop'un skor tablosunu sıfırlamaz. Bu yüzden resmi tarama, önceki geliştirme taramalarında çözülmüş görevlerle başladı (kanıt: ilk /rest/continue-code yanıtı, trial-4'ün redirect isteklerinden sonraki yanıtıyla aynı). Bulgular ve doğruluk sonuçları skor tablosu durumuna bağlı değil. Sonraki taramalarda temiz bir durumdan başlamak için container yeniden başlatılmamalı, yeniden oluşturulmalı (önce docker rm, sonra docker run)."
  }
 }

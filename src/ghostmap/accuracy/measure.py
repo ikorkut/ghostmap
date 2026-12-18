@@ -53,6 +53,7 @@ RunCondition = Literal[
     "ui.run_condition.routes_back_after",
     "ui.run_condition.second_start_refused",
     "ui.run_condition.offline_tools_after",
+    "ui.run_condition.score_board_kept",
 ]
 
 

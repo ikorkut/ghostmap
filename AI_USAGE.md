@@ -309,3 +309,9 @@ Record of AI assistance in this project. Each entry: date, module/files, what th
 - **Module/files:** `src/ghostmap/accuracy/measure.py`, `src/ghostmap/report/{accuracy_section.py,template.html.j2}`, `src/ghostmap/i18n/{en,tr}.json`, `tests/test_accuracy_measure.py`, `evidence/heads/2026-12-18-official.json`, `docs/accuracy/*-2026-12-18-official.*`, `docs/{decisions,story-notes,aciklamalar,turkce-metinler}.md`
 - **AI generated:** The comparison with trial-4 (from the evidence and reports, no request sent); verdict and naive review proposals carried over from trial-4; run conditions as fixed texts in the verdict file; D38; tests.
 - **İdil changed/decided:** Ran the official scan offline and recorded the network facts, including the unchecked IPv6 table after the scan; asked for them to be written honestly into the report.
+
+## 2026-12-18 — score board note corrected
+
+- **Module/files:** `docs/rules-of-engagement.md`, `docs/decisions.md` (D38), `docs/story-notes.md`, `src/ghostmap/accuracy/measure.py`, `src/ghostmap/i18n/{en,tr}.json`, `docs/accuracy/verdicts-2026-12-18-official.json`, `docs/turkce-metinler.md`
+- **AI generated:** Found in the evidence that a container restart kept the score board (continue-code hashes, `docker inspect`); the D38 correction, the story note, the run condition and the Turkish translation.
+- **İdil changed/decided:** Wrote the corrected RoE sentence and named the old one her own wrong assumption; chose not to claim "recreated"; changed "score board" to "skor tablosu" in the Turkish text.

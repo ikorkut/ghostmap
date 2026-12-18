@@ -920,3 +920,10 @@ ancestor of `74c93f7`, the commit that added `measure`, so no measurement could 
 - **Where this is shown:** these facts are not in the sealed evidence; GhostMap checks the routes only at the start. A person
   records them in the verdict file as fixed texts (`conditions`, keys from `RunCondition`), and the measured report shows them
   under "Run conditions (recorded by a person; not part of the sealed evidence)". Free text is refused.
+- **Correction, score board (2026-12-18):** RoE section 3 said the official run "starts from a freshly restarted Juice Shop
+  container, so score board state is the same at the start of every run". That was İdil's assumption and it was wrong:
+  `docker restart` keeps the container's files, and Juice Shop keeps solved challenges in them. The evidence shows it: the
+  official run's first `/rest/continue-code` answer (`E-0022`) has the same hash as trial-4's answer after its redirect
+  requests (`E-0069`), not as trial-4's first answer (`E-0022`). `docker inspect` confirmed the restart (container started 43
+  seconds before the scan, created on 2026-12-15). Findings and accuracy results do not depend on score board state. The RoE
+  sentence and the run conditions now say so; future runs recreate the container (`docker rm`, then `docker run`).

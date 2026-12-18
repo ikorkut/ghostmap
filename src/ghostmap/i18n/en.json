@@ -696,6 +696,7 @@
   "ui.run_condition.ipv4_checked_after": "After the scan the IPv4 table still had no default route. The IPv6 table was not checked again after the scan.",
   "ui.run_condition.routes_back_after": "The default routes came back through DHCP after the scan had ended.",
   "ui.run_condition.second_start_refused": "A second start with the same name was refused before anything was sent; evidence is never overwritten.",
-  "ui.run_condition.offline_tools_after": "verify and measure ran after the network was back; both read only local files and send nothing."
+  "ui.run_condition.offline_tools_after": "verify and measure ran after the network was back; both read only local files and send nothing.",
+  "ui.run_condition.score_board_kept": "A container restart does not reset Juice Shop's score board. The official run therefore started with challenges already solved by earlier development runs (evidence: the first /rest/continue-code response matches trial-4's response after its redirect requests). Findings and accuracy results do not depend on score board state. To start from a clean state in future runs, recreate the container (docker rm, then docker run) instead of restarting it."
  }
 }

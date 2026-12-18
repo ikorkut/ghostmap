@@ -52,9 +52,12 @@ files in it are never requested (D29).
 **2026-12-17, redirect variants (D11 changed, B).** Every `/redirect?to=` variant whose `to` value is written in the
 code may now be probed. İdil approved requests 37–43 (`main.js`, offsets in the table). The `to` value is never chosen
 by GhostMap, the redirect is never followed, and no request is sent to the hosts named in `to`. Requesting a
-crypto-currency address marks a challenge as solved in Juice Shop's own score board; this changes no user data. The
-official run starts from a freshly restarted Juice Shop container, so score board state is the same at the start of
-every run. The file manifest is unchanged.
+crypto-currency address marks a challenge as solved in Juice Shop's own score board; this changes no user data.
+*Corrected 2026-12-18 (D38):* A container restart does not reset Juice Shop's score board. The official run therefore
+started with challenges already solved by earlier development runs (evidence: the first `/rest/continue-code` response
+matches trial-4's response after its redirect requests). Findings and accuracy results do not depend on score board
+state. To start from a clean state in future runs, recreate the container (`docker rm`, then `docker run`) instead of
+restarting it. The file manifest is unchanged.
 
 The approval covers the requests listed here, for exactly these files. If any JavaScript file is changed,
 added or removed, or the extractor finds a new candidate, a new approval is needed.

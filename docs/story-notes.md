@@ -66,7 +66,7 @@ Material for the narrative README that will be written before the submission. Ev
   The first attempt came before GhostMap's redirect requests, the second and third after them, and the second and third were
   identical. Most likely the redirect requests marked challenges as solved in Juice Shop's score board during the scan. Even
   GET requests that only read can change the state of the target, which is why every official run starts from a freshly
-  restarted container.
+  restarted container. *(This last part was wrong; see "A restart is not a reset" below.)*
 - **A measurement that was too kind:** İdil asked which record made Security Policy and Exposed Metrics "found". The answer was
   an answered request, but GhostMap had no finding that says "security.txt exists" or "metrics are public". By the method's own
   definition that is `found_in_inventory`. The count was corrected (found 4 → 1); the reference list stayed frozen.
@@ -80,3 +80,8 @@ Material for the narrative README that will be written before the submission. Ev
   overwritten.
 - **Same results as trial-4:** the official run gave the same findings, inventory, accuracy counts and naive candidates as the
   development run. The only differences are the random canary path and two fewer third attempts.
+- **A restart is not a reset:** comparing the official run with trial-4 showed that the official run's first
+  `/rest/continue-code` answer was the same as trial-4's answer *after* its redirect requests. `docker restart` had kept the
+  container's files, so the challenges solved by the development runs were still solved. İdil had assumed a restart resets
+  the score board and wrote that into the rules of engagement; she corrected her own sentence instead of hiding it. The
+  results do not depend on the score board, and future runs will recreate the container.
